@@ -39,6 +39,9 @@ ok(awsHeroActions.includes('href="/snapshot"'), 'AWS hero must offer a free snap
 ok(awsPaidLink.includes('data-track="primary_cta_click"') && awsPaidLink.includes('data-offer="investigation"'), 'AWS hero paid link must preserve the offer, source and click attribution');
 const awsClosing = aws.match(/<div class="cta-panel">(.*?)<\/section>/s)?.[1] || '';
 ok(awsClosing.includes('href="/snapshot"') && awsClosing.includes(awsPaidEnquiry) && awsClosing.includes('data-track="book_call_click"'), 'AWS closing CTA must offer snapshot, paid enquiry and booking');
+const awsExample = aws.match(/<h2>Worked example<\/h2>(.*?)<\/section>/s)?.[1] || '';
+const awsSample = [...awsExample.matchAll(/<a [^>]*>/g)].find(([link]) => link.includes('href="/sample-report"'))?.[0] || '';
+ok(awsSample.includes('data-track="sample_report_click"') && awsSample.includes('data-offer="investigation"'), 'AWS worked example must link to the attributed sample report');
 for (const route of ['/postgresql-concurrency-and-locking-a-comprehensive-guide', '/sharding-postgresql-techniques-for-horizontal-scalability', '/postgresql-14-eol', '/insights/pg-upgrade-check-failures']) {
   const routes = page(route).match(/<p class="small article-offer-routes">(.*?)<\/p>/s)?.[1] || '';
   ok(['href="/snapshot"', 'href="/postgresql-performance-investigation"', 'href="/postgresql-upgrade-readiness"'].every((href) => routes.includes(href)) && routes.includes('$450') && routes.includes('$600'), route + ' callout should list all three ways to start with prices');
