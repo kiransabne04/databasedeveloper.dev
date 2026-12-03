@@ -13,7 +13,7 @@ const faq = [
   },
   {
     q: 'When is AWS RDS and Aurora PostgreSQL 14 end of life?',
-    a: `There are two AWS dates. RDS for PostgreSQL 14 and Aurora PostgreSQL 14 reach end of standard support on ${f.rdsStandardSupportEnd}. After that, instances still on 14 move into paid RDS Extended Support, which runs until ${f.rdsExtendedSupportEnd}. Some RDS and Aurora 14 minor versions reach end of standard support earlier.`
+    a: `There are two AWS dates. RDS for PostgreSQL 14 and Aurora PostgreSQL 14 reach end of standard support on ${f.rdsStandardSupportEnd}. Eligible databases that stay on 14 with Extended Support enabled start incurring charges on ${f.rdsExtendedSupportYear1Start}. Extended Support ends on ${f.rdsExtendedSupportEnd}. Some RDS and Aurora 14 minor versions reach end of standard support earlier.`
   },
   {
     q: 'Will PostgreSQL 14 stop working after end of life?',
@@ -21,11 +21,11 @@ const faq = [
   },
   {
     q: 'What happens to RDS and Aurora PostgreSQL 14 instances?',
-    a: `Nothing changes on ${f.communityEol}. Standard support continues until ${f.rdsStandardSupportEnd}. From ${f.rdsExtendedSupportYear1Start}, instances still on 14 with Extended Support enabled (the default) are enrolled in paid RDS Extended Support, billed per vCPU-hour, until ${f.rdsExtendedSupportEnd}. Some minor versions reach end of standard support earlier.`
+    a: `Nothing changes on ${f.communityEol}. Standard support continues until ${f.rdsStandardSupportEnd}. From ${f.rdsExtendedSupportYear1Start}, instances still on 14 with Extended Support enabled (the default) are enrolled in paid RDS Extended Support, billed per vCPU-hour for provisioned instances or per ACU-hour consumed for Aurora Serverless v2. If you disabled enrollment, AWS can upgrade the database automatically after standard support ends. Some minor versions reach end of standard support earlier.`
   },
   {
     q: 'Which version should I upgrade PostgreSQL 14 to?',
-    a: 'For most teams, PostgreSQL 17 or 18. PostgreSQL 18 has support until November 2030 and PostgreSQL 17 until November 2029. Pick the newest version that your platform, extensions, drivers, CDC tooling and ORM all support, then test it against a workload baseline.'
+    a: 'For most teams, PostgreSQL 17 or 18. PostgreSQL 18 has support until November 2030 and PostgreSQL 17 until November 2029. Choose a target your platform, extensions, drivers, CDC tooling and ORM support, then test it against a workload baseline.'
   },
   {
     q: 'Can I upgrade directly from PostgreSQL 14 to 18?',
@@ -42,14 +42,14 @@ const faq = [
   description={description}
   eyebrow="PostgreSQL upgrades · End of life"
   published="2026-10-13"
-  updated="2026-11-26"
+  updated="2026-12-03"
   offer="upgrade"
   schemaType="Article"
   faq={faq}
   ctaTitle="Still running PostgreSQL 14 in production?"
   ctaDescription="Send your platform, current minor version and extension list. A readiness review ranks the blockers per cluster, captures a performance baseline and gives you a dated, reversible upgrade plan."
 >
-  <p class="notice"><strong>Short answer:</strong> PostgreSQL 14 receives its final community release on <strong>{f.communityEol}</strong>. Your servers will not stop, but no further bug or security fixes will be published for the 14 branch. On AWS RDS and Aurora, standard support runs until <strong>{f.rdsStandardSupportEnd}</strong> and paid Extended Support starts on {f.rdsExtendedSupportYear1Start}. On Azure Flexible Server, standard support ends on {f.azureStandardSupportEnd}. Move to the final 14 minor release now, and plan the major upgrade from an inventory and a workload baseline rather than from the calendar.</p>
+  <p class="notice"><strong>Short answer:</strong> PostgreSQL 14 received its final community release on <strong>{f.communityEol}</strong>. Your servers will not stop, but no further bug or security fixes will be published for the 14 branch. On AWS RDS and Aurora, standard support runs until <strong>{f.rdsStandardSupportEnd}</strong> and paid Extended Support starts on {f.rdsExtendedSupportYear1Start}. On Azure Flexible Server, standard support ends on {f.azureStandardSupportEnd}. Check the latest eligible 14.x release for your platform, then inventory dependencies and capture a workload baseline before choosing the major upgrade path.</p>
 
   <nav class="notice" aria-label="On this page">
     <strong>On this page</strong>
@@ -102,22 +102,29 @@ const faq = [
   <p>Nothing changes on the community date. AWS keeps PostgreSQL 14 in standard support until {f.rdsStandardSupportEnd}. After that:</p>
   <ul>
     <li><strong>Automatic enrollment in Extended Support.</strong> Instances and clusters created or restored with Extended Support enabled are enrolled from {f.rdsExtendedSupportYear1Start}. Enabled is the default unless the instance was created with <code>--engine-lifecycle-support open-source-rds-extended-support-disabled</code>. AWS says enrollment does not change the engine or affect uptime.</li>
-    <li><strong>Billing per vCPU-hour</strong> on every instance that runs 14: writers, Multi-AZ standbys and read replicas. Year 3 pricing is higher from {f.rdsExtendedSupportYear3Start}. The <a href="/insights/rds-aurora-postgresql-14-extended-support-cost">Extended Support cost guide</a> shows how to price your own fleet.</li>
+    <li><strong>Billing depends on capacity.</strong> Count vCPU-hours on enrolled provisioned writers, Multi-AZ standbys and read replicas, or consumed ACU-hours on Aurora Serverless v2. Year 3 pricing is higher from {f.rdsExtendedSupportYear3Start}. The <a href="/insights/rds-aurora-postgresql-14-extended-support-cost">Extended Support cost guide</a> shows how to price your own fleet.</li>
     <li><strong>Opting out is an upgrade.</strong> You can change <code>EngineLifecycleSupport</code> at any time. If you disable it on an instance already past its end of standard support, AWS upgrades it automatically to the next supported major version. That is an unplanned major upgrade, which is the outcome to avoid.</li>
-    <li><strong>Earlier minor-version deadlines.</strong> On RDS, minors {f.rdsEarlyMinorEnds}, and 14.21 is marked as not available for new instances. On Aurora, {f.auroraEarlyMinorEnds}. Aurora lists the minors eligible for Extended Support as "to be determined". See <a href="/insights/postgresql-14-minor-version-deadlines">what happens at a minor-version deadline</a>.</li>
+    <li><strong>Earlier minor-version deadlines.</strong> On RDS, minors {f.rdsEarlyMinorEnds}, and 14.21 is marked as not available for new instances. On Aurora, {f.auroraEarlyMinorEnds}. Aurora lists 14.6 as eligible for Extended Support and says other eligible minors are to be determined. See <a href="/insights/postgresql-14-minor-version-deadlines">what happens at a minor-version deadline</a>.</li>
   </ul>
-  <p>List your PostgreSQL 14 instances and their lifecycle setting in one call:</p>
+  <p>Inventory PostgreSQL 14 instances and clusters. Check enrollment on the cluster for Aurora and RDS Multi-AZ DB clusters.</p>
 <pre><code>{`aws rds describe-db-instances \\
   --query "DBInstances[?Engine=='postgres' || Engine=='aurora-postgresql'] \\
     | [?starts_with(EngineVersion, '14.')] \\
-    .[DBInstanceIdentifier, Engine, EngineVersion, DBInstanceClass, MultiAZ, EngineLifecycleSupport]" \\
+    .[DBInstanceIdentifier, Engine, EngineVersion, DBInstanceClass, MultiAZ, DBClusterIdentifier, EngineLifecycleSupport]" \\
+  --output table
+
+# Aurora and RDS Multi-AZ DB clusters: enrollment is set on the cluster
+aws rds describe-db-clusters \\
+  --query "DBClusters[?Engine=='postgres' || Engine=='aurora-postgresql'] \\
+    | [?starts_with(EngineVersion, '14.')] \\
+    .[DBClusterIdentifier, Engine, EngineVersion, EngineLifecycleSupport]" \\
   --output table
 
 # Valid upgrade targets for your exact source minor
 aws rds describe-db-engine-versions --engine postgres --engine-version 14.25 \\
   --query 'DBEngineVersions[].ValidUpgradeTarget[?IsMajorVersionUpgrade == \`true\`].EngineVersion' \\
   --output text`}</code></pre>
-  <p class="small muted">Run the first command per region. For Aurora targets use <code>--engine aurora-postgresql</code> and your cluster's version.</p>
+  <p class="small muted">Run the commands in every Region you use. For Aurora targets use <code>--engine aurora-postgresql</code> and your cluster's version.</p>
 
   <h3>Azure Database for PostgreSQL Flexible Server</h3>
   <p>Standard support ends on {f.azureStandardSupportEnd}. Eligible servers move into paid Extended Support from {f.azureExtendedSupportStart} until {f.azureExtendedSupportEnd}. Microsoft's FAQ says you cannot opt out other than by upgrading to a supported version. Azure supports in-place major version upgrades for Flexible Server; test one on a restored copy first, because the server is unavailable while it runs.</p>
@@ -207,14 +214,14 @@ FROM pg_database WHERE datallowconn ORDER BY pg_database_size(datname) DESC;`}</
     <table>
       <thead><tr><th scope="col">Target</th><th scope="col">Community support until</th><th scope="col">Consider it when</th></tr></thead>
       <tbody>
-        <tr><td>PostgreSQL 18</td><td>14 November 2030</td><td>Your platform, extensions, drivers and CDC tool support it. You get the longest runway, and pg_upgrade to 18 transfers most optimizer statistics.</td></tr>
+        <tr><td>PostgreSQL 18</td><td>14 November 2030</td><td>Your platform, extensions, drivers and CDC tool support it. It currently has the longest support runway of the majors listed by RDS and Aurora. Self-managed pg_upgrade to 18 transfers most optimizer statistics.</td></tr>
         <tr><td>PostgreSQL 17</td><td>8 November 2029</td><td>A required extension, vendor certification or tool does not support 18 yet. You want a version that has had more minor releases.</td></tr>
-        <tr><td>PostgreSQL 19</td><td>19 November 2031</td><td>Self-managed servers only for now, and only after your extensions, drivers and CDC tool support it. It was released on {f.pg19Release}; the RDS and Aurora release calendars did not list it on {f.verifiedOn}.</td></tr>
+        <tr><td>PostgreSQL 19</td><td>19 November 2031</td><td>Self-managed <a href="https://www.postgresql.org/docs/19/pgupgrade.html">pg_upgrade to 19</a> supports a direct upgrade from 14. Verify extensions, drivers and CDC first. The RDS and Aurora calendars did not list 19 on 3 December 2026.</td></tr>
         <tr><td>PostgreSQL 15 or 16</td><td>November 2027 / 2028</td><td>Only when a hard dependency forces it. You will be planning the next major upgrade within one or two years.</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Going straight from 14 to 18 is supported by pg_upgrade, logical replication and the managed services, and is usually less total work than stepping through each version: you test one combined change instead of four. Do not pick a version from the release notes alone. The question that matters is whether your queries keep their plans. In a <a href="/insights/postgresql-slow-after-major-upgrade">reproduced 14-to-17 upgrade</a>, a join went from 222 ms to 904 ms because statistics were missing after pg_upgrade.</p>
+  <p>Self-managed PostgreSQL can go directly from 14 to 17 or 18 with the target version’s <code>pg_upgrade</code>. On RDS and Aurora, AWS lists direct paths from many 14.x minors to 17 or 18. Verify the exact source and target minor in your Region, then check <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">Blue/Green eligibility separately</a> if that is your preferred path. Do not pick a version from the release notes alone. Test whether plan changes affect latency or resource use. In a <a href="/insights/postgresql-slow-after-major-upgrade">reproduced 14-to-17 upgrade</a>, a join went from 222 ms to 904 ms because statistics were missing after pg_upgrade.</p>
   <p>When several clusters, CDC or extension support make the choice uncertain, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> checks the target against your own extensions, drivers and busiest queries before you commit to it.</p>
 
   <h2 id="breaks">What breaks between 14 and 18</h2>
@@ -245,7 +252,7 @@ FROM pg_database WHERE datallowconn ORDER BY pg_database_size(datname) DESC;`}</
 
   <h2 id="plan">A 90-day plan</h2>
   <ol>
-    <li><strong>Week 1:</strong> apply the final 14 minor. Run the inventory script on every cluster. List the owners of each CDC slot, extension and client.</li>
+    <li><strong>Week 1:</strong> check whether the current minor needs a tested patch update before the major upgrade. Run the inventory script on every cluster. List the owners of each CDC slot, extension and client.</li>
     <li><strong>Week 2:</strong> capture a workload baseline: <code>pg_stat_statements</code> top statements by total time over a normal day, plus plans for the 10 most important queries (<a href="/insights/postgresql-slow-queries-pg-stat-statements">how</a>).</li>
     <li><strong>Weeks 3–6:</strong> rehearse on a restored copy. Fix check failures, update extensions, run the test suite, compare plans and latency with the baseline.</li>
     <li><strong>Weeks 7–10:</strong> upgrade the least critical environment, then production, with rollback criteria written before the window: which latency or error numbers trigger a rollback.</li>
