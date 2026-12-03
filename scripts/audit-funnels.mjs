@@ -27,6 +27,18 @@ for (const [route, offer] of [
 const investigation = main('/postgresql-performance-investigation');
 ok(investigation.includes('href="/snapshot"') && investigation.includes(enquiry('investigation', '/postgresql-performance-investigation')), 'Investigation needs snapshot and direct paid route');
 ok(investigation.includes('href="/aws-rds-aurora-postgresql"'), 'Investigation should link to the RDS/Aurora evidence page');
+const awsRoute = '/aws-rds-aurora-postgresql';
+const aws = main(awsRoute);
+const symptoms = main('/').match(/Sound familiar\?<\/h2>(.*?)<\/section>/s)?.[1] || '';
+ok(symptoms.includes('href="/snapshot"') && symptoms.includes('href="' + awsRoute + '"'), 'Homepage symptoms need both snapshot and AWS service links');
+ok(main('/').split('href="' + awsRoute + '"').length === 2, 'Homepage main content should link to the AWS service once');
+const awsHeroActions = aws.match(/<div class="actions">(.*?)<\/div>/s)?.[1] || '';
+const awsPaidEnquiry = enquiry('investigation', awsRoute);
+const awsPaidLink = [...awsHeroActions.matchAll(/<a [^>]*>/g)].find(([link]) => link.includes(awsPaidEnquiry))?.[0] || '';
+ok(awsHeroActions.includes('href="/snapshot"'), 'AWS hero must offer a free snapshot');
+ok(awsPaidLink.includes('data-track="primary_cta_click"') && awsPaidLink.includes('data-offer="investigation"'), 'AWS hero paid link must preserve the offer, source and click attribution');
+const awsClosing = aws.match(/<div class="cta-panel">(.*?)<\/section>/s)?.[1] || '';
+ok(awsClosing.includes('href="/snapshot"') && awsClosing.includes(awsPaidEnquiry) && awsClosing.includes('data-track="book_call_click"'), 'AWS closing CTA must offer snapshot, paid enquiry and booking');
 for (const route of ['/postgresql-concurrency-and-locking-a-comprehensive-guide', '/sharding-postgresql-techniques-for-horizontal-scalability', '/postgresql-14-eol', '/insights/pg-upgrade-check-failures']) {
   const routes = page(route).match(/<p class="small article-offer-routes">(.*?)<\/p>/s)?.[1] || '';
   ok(['href="/snapshot"', 'href="/postgresql-performance-investigation"', 'href="/postgresql-upgrade-readiness"'].every((href) => routes.includes(href)) && routes.includes('$450') && routes.includes('$600'), route + ' callout should list all three ways to start with prices');

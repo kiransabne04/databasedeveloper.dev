@@ -8,6 +8,8 @@ const {
   primaryTrack = 'primary_cta_click',
   secondaryLabel,
   secondaryHref,
+  secondaryTrack = secondaryHref === '/sample-report' ? 'sample_report_click' : undefined,
+  secondaryOffer,
   supportingText
 } = Astro.props;
 ---
@@ -19,7 +21,7 @@ const {
     <slot />
     <div class="actions">
       <a class="button primary" data-track={primaryTrack} href={primaryHref}>{primaryLabel}</a>
-      {secondaryLabel && secondaryHref && <a class="button ghost" data-track={secondaryHref === '/sample-report' ? 'sample_report_click' : undefined} href={secondaryHref}>{secondaryLabel}</a>}
+      {secondaryLabel && secondaryHref && <a class="button ghost" data-track={secondaryTrack} data-offer={secondaryOffer} href={secondaryHref}>{secondaryLabel}</a>}
     </div>
     {supportingText && <p class="small muted hero-supporting">{supportingText}</p>}
   </div>
