@@ -1,6 +1,5 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import ArticleOffer from '../../components/ArticleOffer.astro';
 import { pg14Facts } from '../../data/facts';
 
 // Illustrative fleets at the US East rates on AWS's pricing page: $0.100 per vCPU-hour in
@@ -15,7 +14,7 @@ const usd = (value: number) => `$${Math.round(value).toLocaleString('en-US')}`;
 const faq = [
   {
     q: 'When does RDS Extended Support for PostgreSQL 14 start charging?',
-    a: `On ${pg14Facts.rdsExtendedSupportYear1Start}, for RDS for PostgreSQL and Aurora PostgreSQL alike. Standard support ends on ${pg14Facts.rdsStandardSupportEnd}, and any instance still on major version 14 is enrolled automatically unless enrollment was disabled.`
+    a: `On ${pg14Facts.rdsExtendedSupportYear1Start}, for RDS for PostgreSQL and Aurora PostgreSQL alike. Standard support ends on ${pg14Facts.rdsStandardSupportEnd}, and AWS starts charging eligible PostgreSQL 14 databases that are enrolled. AWS enables enrollment by default. If you opted out and stay on 14 past standard support, AWS can upgrade the database automatically.`
   },
   {
     q: 'How much does RDS Extended Support cost for PostgreSQL 14?',
@@ -23,7 +22,7 @@ const faq = [
   },
   {
     q: 'Can I opt out of RDS Extended Support?',
-    a: `You can set EngineLifecycleSupport to open-source-rds-extended-support-disabled, but AWS documents that disabling enrollment on a resource already past end of standard support upgrades it automatically to the next supported major version. The only opt-out without an unplanned upgrade is to upgrade before ${pg14Facts.rdsStandardSupportEnd}.`
+    a: `You can set EngineLifecycleSupport to open-source-rds-extended-support-disabled, but AWS documents that disabling enrollment on a resource already past end of standard support upgrades it automatically to the next supported major version. To control the target and timing, complete the upgrade by ${pg14Facts.rdsStandardSupportEnd}. Deleting a database you no longer need also ends its Extended Support charges.`
   },
   {
     q: 'Are Multi-AZ standbys and read replicas charged?',
@@ -47,15 +46,15 @@ const faq = [
   },
   {
     q: 'Which version should I upgrade to before Extended Support starts?',
-    a: 'On RDS and Aurora today you can choose 15 to 18. PostgreSQL 15 reaches community end of life in November 2027, so 17 or 18 avoids planning another upgrade within a year. Test extensions, client drivers and replication or CDC tools against the target first.'
+    a: 'AWS documents 17 and 18 as direct targets for many PostgreSQL 14 versions. Check ValidUpgradeTarget for your engine, source minor version and Region. Compare the support runway and test extensions, drivers and CDC against the exact target before choosing.'
   },
   {
     q: 'Is paying for Extended Support cheaper than upgrading?',
-    a: 'Only for a short time, or when something genuinely blocks the upgrade, such as an unsupported vendor application or CDC that must be rebuilt. For most teams, a planned upgrade costs less than a few months of the charge, and the charge doubles in year three.'
+    a: 'It can be when a vendor application or CDC dependency blocks a safe upgrade. Multiply your monthly Extended Support estimate by the months you expect to stay on 14. Compare that surcharge with the engineering time, rehearsal capacity and business cost of an earlier window. You may still need to fund the upgrade later.'
   },
   {
     q: 'Is there still time to upgrade before Extended Support charges start?',
-    a: `For most single clusters, yes, if the rehearsal starts well before ${pg14Facts.rdsStandardSupportEnd}. Restore a snapshot, upgrade the copy, record blockers and duration, compare the busiest queries, then book the production window with room for a second attempt. CDC pipelines, many clusters or unconfirmed extensions add time.`
+    a: `A single cluster may still have time if you can rehearse and leave room for a second attempt before ${pg14Facts.rdsExtendedSupportYear1Start}. Restore a snapshot, upgrade the copy, record blockers and duration, compare the busiest queries, then book the production window with room for a second attempt. CDC pipelines, many clusters or unconfirmed extensions add time.`
   },
   {
     q: 'What happens when Extended Support ends?',
@@ -63,24 +62,24 @@ const faq = [
   }
 ];
 ---
-<ArticleLayout title="RDS and Aurora PostgreSQL 14 Extended Support: What It Will Cost" description="PostgreSQL 14 community support ended 12 Nov 2026; RDS and Aurora Extended Support billing starts 1 March 2027. Cost examples, inventory steps, billing rules." eyebrow="Upgrades · RDS · Aurora" offer="upgrade" published="2026-10-27" updated="2026-11-26" faq={faq} ctaTitle="PostgreSQL 14 still in production and the Extended Support bill is coming?" ctaDescription="An upgrade-readiness review can assess version compatibility, workload baselines and regression risks, then define validation and rollback criteria. Scope and fee are agreed after a fit review.">
-  <p><strong>Short answer:</strong> on RDS for PostgreSQL and Aurora PostgreSQL, version 14 stays in standard support until {pg14Facts.rdsStandardSupportEnd}. From {pg14Facts.rdsExtendedSupportYear1Start}, eligible instances that remain on PostgreSQL 14 and use Extended Support incur an additional charge: provisioned DB instances are charged per vCPU-hour, while Aurora Serverless v2 is charged per ACU-hour consumed. AWS's US East examples are $0.100 per vCPU-hour in years one and two and $0.200 from {pg14Facts.rdsExtendedSupportYear3Start}; primaries, Multi-AZ standbys and read replicas can all affect the bill. Check the applicable enrollment setting, engine and Region in AWS before estimating. The community stops releasing PostgreSQL 14 fixes on {pg14Facts.communityEol}.</p>
-  <p>Dates are from the <a href="https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html">RDS</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html">Aurora</a> release calendars and the <a href="https://www.postgresql.org/support/versioning/">PostgreSQL versioning policy</a>; billing rules from the <a href="https://aws.amazon.com/rds/postgresql/pricing/">RDS for PostgreSQL pricing page</a> and the <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support.html">Extended Support guide</a>. Checked 20 November 2026. Rates vary by Region and deployment type; confirm yours on the pricing page.</p>
+<ArticleLayout title="RDS and Aurora PostgreSQL 14 Extended Support: What It Will Cost" description="PostgreSQL 14 community support ended 12 Nov 2026; RDS and Aurora Extended Support billing starts 1 March 2027. Cost examples, inventory steps, billing rules." eyebrow="Upgrades · RDS · Aurora" offer="upgrade" published="2026-10-27" updated="2026-12-03" faq={faq} ctaTitle="PostgreSQL 14 still in production and the Extended Support bill is coming?" ctaDescription="An upgrade-readiness review can assess version compatibility, workload baselines and regression risks, then define validation and rollback criteria. Scope and fee are agreed after a fit review.">
+  <p><strong>Short answer:</strong> on RDS for PostgreSQL and Aurora PostgreSQL, version 14 stays in standard support until {pg14Facts.rdsStandardSupportEnd}. From {pg14Facts.rdsExtendedSupportYear1Start}, eligible instances that remain on PostgreSQL 14 and use Extended Support incur an additional charge: provisioned DB instances are charged per vCPU-hour, while Aurora Serverless v2 is charged per ACU-hour consumed. AWS's US East examples are $0.100 per vCPU-hour in years one and two and $0.200 from {pg14Facts.rdsExtendedSupportYear3Start}; primaries, Multi-AZ standbys and read replicas can all affect the bill. Check the applicable enrollment setting, engine and Region in AWS before estimating. The community stopped releasing PostgreSQL 14 fixes after its final release on {pg14Facts.communityEol}.</p>
+  <p>Dates come from the <a href={pg14Facts.awsSource}>RDS</a> and <a href={pg14Facts.auroraSource}>Aurora</a> release calendars and the <a href={pg14Facts.postgresqlSource}>PostgreSQL versioning policy</a>. See the <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html">Extended Support billing rules</a> and the pricing pages for <a href="https://aws.amazon.com/rds/postgresql/pricing/">RDS for PostgreSQL</a> and <a href="https://aws.amazon.com/rds/aurora/pricing/">Aurora</a>. Checked 3 December 2026. The fleet estimates apply the rates in AWS’s US East (Ohio) PostgreSQL 12 examples to illustrate PostgreSQL 14 costs. Confirm the rate for your engine version, Region and deployment type before budgeting.</p>
 
   <section class="key-points" aria-labelledby="points-to-remember">
     <h2 id="points-to-remember">Points to remember</h2>
     <ol>
-      <li><strong>Billing is automatic.</strong> Nothing to sign up for: instances still on 14 on {pg14Facts.rdsExtendedSupportYear1Start} are enrolled and charged.</li>
+      <li><strong>Billing starts for enrolled databases.</strong> AWS enables enrollment by default. Confirm it on each instance or cluster before budgeting for {pg14Facts.rdsExtendedSupportYear1Start}.</li>
       <li><strong>It is per vCPU-hour, on top of the instance price.</strong> Per ACU-hour on Aurora Serverless. About $876 per vCPU per year at the US East year 1 rate.</li>
       <li><strong>Every copy pays.</strong> Primary, each Multi-AZ standby, each read replica, each Aurora reader. Staging and dev copies on 14 count too.</li>
       <li><strong>Reserved Instances do not help.</strong> RI discounts do not apply to the Extended Support charge.</li>
       <li><strong>The rate doubles in year 3.</strong> From {pg14Facts.rdsExtendedSupportYear3Start}, $0.200 per vCPU-hour in AWS's US East example.</li>
-      <li><strong>Minor versions run out first.</strong> RDS {pg14Facts.rdsEarlyMinorEnds}. Aurora {pg14Facts.auroraEarlyMinorEnds}. Extended Support also requires the latest eligible minor version.</li>
+      <li><strong>Minor versions run out first.</strong> RDS {pg14Facts.rdsEarlyMinorEnds}. Aurora {pg14Facts.auroraEarlyMinorEnds}. Check the provider calendar for eligible minors. Aurora lists 14.6 and says other eligible minors are to be determined.</li>
       <li><strong>Turning it off is not an exit.</strong> Disabling enrollment after the deadline triggers an automatic major-version upgrade, with no baseline and no rehearsal.</li>
-      <li><strong>Restores count.</strong> Snapshots are free to keep, but restoring one onto 14 after the deadline creates a billed instance.</li>
+      <li><strong>Restores count.</strong> Stored snapshots have no Extended Support surcharge. Backup storage charges can still apply. A restore that runs on enrolled PostgreSQL 14 after billing starts can incur the surcharge. Check the <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-restoring-db-instance.html">RDS snapshot restore rules</a> before relying on a restore for rollback.</li>
       <li><strong>It buys security, not speed.</strong> Critical and high CVE fixes and critical bug fixes; no features or performance work.</li>
       <li><strong>It ends.</strong> On {pg14Facts.rdsExtendedSupportEnd}, AWS upgrades whatever is left automatically.</li>
-      <li><strong>Charges stop on upgrade or delete,</strong> per instance, so every cluster you move early saves money from that day.</li>
+      <li><strong>Charges stop when you upgrade to a version in standard support or delete the database.</strong> Check whether any replicas or rehearsal copies will stay behind on 14.</li>
     </ol>
   </section>
 
@@ -111,31 +110,37 @@ const faq = [
   <p>The medium example is 8 vCPUs on the primary, 8 on the Multi-AZ standby and 8 on the replica. Count only the primary and the estimate is a third of the real bill.</p>
 
   <h2>List what you will pay for</h2>
-  <p>Instances still on 14, with their class and enrollment status. Run it in every Region you use; forgotten replicas and dev copies in a second Region are common.</p>
+  <p>Run both commands in each Region you use. The first lists billed capacity inputs, including Aurora members. The second shows cluster-level enrollment for Aurora and RDS Multi-AZ DB clusters. Match the rows by cluster ID and count each billable instance once.</p>
 <pre><code>{`# RDS instances (includes Aurora cluster members)
 aws rds describe-db-instances \\
   --query "DBInstances[?Engine=='postgres' || Engine=='aurora-postgresql'] \\
     | [?starts_with(EngineVersion, '14.')] \\
-    .[DBInstanceIdentifier, Engine, EngineVersion, DBInstanceClass, MultiAZ, EngineLifecycleSupport]" \\
+    .[DBInstanceIdentifier, Engine, EngineVersion, DBInstanceClass, MultiAZ, DBClusterIdentifier, EngineLifecycleSupport]" \\
+  --output table
+
+# Aurora and RDS Multi-AZ DB clusters: enrollment is set on the cluster
+aws rds describe-db-clusters \\
+  --query "DBClusters[?Engine=='postgres' || Engine=='aurora-postgresql'] \\
+    | [?starts_with(EngineVersion, '14.')] \\
+    .[DBClusterIdentifier, Engine, EngineVersion, EngineLifecycleSupport]" \\
   --output table
 
 # Support dates as AWS reports them for your account
+# Run again with --engine aurora-postgresql for Aurora
 aws rds describe-db-major-engine-versions --engine postgres \\
   --query "DBMajorEngineVersions[?MajorEngineVersion=='14'].SupportedEngineLifecycles"`}</code></pre>
-  <p>For vCPUs per class, the EC2 instance type without the <code>db.</code> prefix usually matches (<code>aws ec2 describe-instance-types --instance-types r6g.2xlarge</code>), but check burstable and memory-optimized RDS classes on the RDS instance class page. A <code>MultiAZ</code> value of <code>True</code> means at least one more billed standby.</p>
-
-  <ArticleOffer offer="upgrade" title="More than a handful of PostgreSQL 14 instances, and no upgrade date yet?" text="A readiness review ranks the blockers per cluster (extensions, replication slots, CDC, reg* columns, parameter changes), sets the performance baseline, and gives you a dated plan to be off 14 before March." />
+  <p>For vCPUs per class, the EC2 instance type without the <code>db.</code> prefix usually matches (<code>aws ec2 describe-instance-types --instance-types r6g.2xlarge</code>), but check burstable and memory-optimized RDS classes on the RDS instance class page. For an RDS Multi-AZ DB instance deployment, include the standby. For a Multi-AZ DB cluster, count the actual members. For Aurora Serverless v2, use consumed ACU-hours.</p>
 
   <h2>When paying for Extended Support is reasonable</h2>
   <p>It is a fair bridge when a vendor application does not support a newer version yet, when CDC or logical replication needs re-engineering first, or when a move to a different platform is already scheduled. It is a poor default when nothing blocks the upgrade except time.</p>
-  <p>What usually delays these upgrades is not the upgrade command but the unknowns: whether <a href="/insights/pg-upgrade-check-failures"><code>pg_upgrade --check</code> will pass</a>, what happens to <a href="/insights/postgresql-upgrade-logical-replication-slots">logical replication slots</a>, how long the <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">Blue/Green switchover</a> takes, and whether queries <a href="/insights/postgresql-slow-after-major-upgrade">get slower after the upgrade</a>. Each of those can be answered on a snapshot restore before the change window.</p>
+  <p>What usually delays these upgrades is not the upgrade command but the unknowns: whether <a href="/insights/pg-upgrade-check-failures"><code>pg_upgrade --check</code> will pass</a>, what happens to <a href="/insights/postgresql-upgrade-logical-replication-slots">logical replication slots</a>, how long the <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">Blue/Green switchover</a> takes, and whether queries <a href="/insights/postgresql-slow-after-major-upgrade">get slower after the upgrade</a>. A trial upgrade on a restored copy can expose precheck failures and query regressions. Measure the switchover in a representative Blue/Green rehearsal with realistic write load and application reconnects.</p>
 
   <h2>What to do this month</h2>
   <ol>
     <li>Run the inventory in every Region and write down vCPUs per instance, including standbys and replicas.</li>
     <li>Multiply by your Region's rate to put a monthly number on staying.</li>
-    <li>Pick the target version, 17 or 18 unless something rules them out.</li>
-    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. A <a href="/postgresql-upgrade-readiness">PostgreSQL 14 upgrade readiness assessment</a> does this on a copy and adds a go/no-go list per cluster.</li>
+    <li>Check <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">which targets and deployment paths AWS supports</a> for your source minor.</li>
+    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. If multiple clusters, CDC or an uncertain change window complicate the cost decision, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps prioritize blockers and define go/no-go and rollback criteria.</li>
     <li>Baseline <code>pg_stat_statements</code> on production so you can compare after the upgrade. The <a href="/snapshot">free PostgreSQL health check</a> captures a read-only baseline with one script.</li>
   </ol>
   <p>The <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a> covers each step in order.</p>

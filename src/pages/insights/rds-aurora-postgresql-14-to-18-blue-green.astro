@@ -1,20 +1,21 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import ArticleOffer from '../../components/ArticleOffer.astro';
 ---
-<ArticleLayout offer="upgrade" title="RDS and Aurora PostgreSQL 14 to 18: Downtime and Blue/Green" description="In-place or Blue/Green to leave PostgreSQL 14 on RDS and Aurora: where downtime goes, logical replication limits that break Blue/Green, and checks to run first." eyebrow="PostgreSQL upgrades · RDS and Aurora" published="2026-10-21" updated="2026-10-21" ctaTitle="Choosing between in-place and Blue/Green?" ctaDescription="An upgrade-readiness review checks your schema and workload against these limits, rehearses the path you choose and sets the go/no-go and rollback criteria.">
+<ArticleLayout offer="upgrade" title="RDS and Aurora PostgreSQL 14 to 18: Downtime and Blue/Green" description="In-place or Blue/Green to leave PostgreSQL 14 on RDS and Aurora: where downtime goes, logical replication limits that break Blue/Green, and checks to run first." eyebrow="PostgreSQL upgrades · RDS and Aurora" published="2026-10-21" updated="2026-12-03" ctaTitle="Choosing between in-place and Blue/Green?" ctaDescription="An upgrade-readiness review checks your schema and workload against these limits, rehearses the path you choose and sets the go/no-go and rollback criteria.">
   <p>On RDS and Aurora there are two managed ways off PostgreSQL 14: modify the instance to a new major version in place, or create a Blue/Green deployment with the new version on the green side and switch over. The in-place path is simple and its downtime is the whole upgrade. Blue/Green shrinks the outage to a switchover, but for a major version it runs on logical replication, which brings limits that catch teams in the middle of the change window.</p>
-  <p>This page summarizes the AWS documentation as of 21 October 2026, with links to each source. It is not a lab result; AWS changes these limits, so re-read the linked pages before you plan.</p>
+  <p>This page summarizes the AWS documentation checked 3 December 2026, with links to each source. It is not a lab result; AWS changes these limits, so re-read the linked pages before you plan.</p>
 
   <h2>Check the upgrade target first</h2>
 <pre><code>{`# RDS for PostgreSQL
-aws rds describe-db-engine-versions --engine postgres --engine-version 14.20 \\
-  --query "DBEngineVersions[*].ValidUpgradeTarget[*].EngineVersion" --output text
+aws rds describe-db-engine-versions --engine postgres --engine-version 14.24 \\
+  --query 'DBEngineVersions[].ValidUpgradeTarget[?IsMajorVersionUpgrade == \`true\`].EngineVersion' --output text
 
 # Aurora PostgreSQL
 aws rds describe-db-engine-versions --engine aurora-postgresql --engine-version <current> \\
   --query 'DBEngineVersions[].ValidUpgradeTarget[?IsMajorVersionUpgrade == \`true\`].EngineVersion' --output text`}</code></pre>
-  <p>Current RDS 14 minors list 18.x as a direct target. If yours does not, a minor-version upgrade comes first; see the <a href="/insights/postgresql-14-minor-version-deadlines">PG14 minor-version deadlines</a>.</p>
+  <p>Run the command in your deployment Region with the exact source version. AWS lists 17.x and 18.x as direct targets for <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.MajorVersion.html">RDS PostgreSQL 14.24</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_UpgradeDBInstance.PostgreSQL.UpgradeVersion.html">Aurora PostgreSQL 14.6</a>. If your target is absent, check whether an eligible minor upgrade makes it available. See the <a href="/insights/postgresql-14-minor-version-deadlines">PG14 minor-version deadlines</a>.</p>
+
+  <p>Check Blue/Green separately. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-replication-type.html">RDS major-version Blue/Green</a> requires a 14.9-or-newer source on the 14 branch. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.Aurora_Fea_Regions_DB-eng.Feature.BlueGreenDeployments.html">Aurora Blue/Green</a> requires 14.9 or newer on the source branch and 18.3 or newer on the 18 branch. Aurora 14.6 LTS can have a direct in-place target and still need a minor upgrade first for Blue/Green.</p>
 
   <h2>In-place: downtime is the whole upgrade</h2>
   <p>RDS and Aurora run <code>pg_upgrade</code> on the instance. The database is unavailable from the start of the upgrade until it completes. AWS does not publish a formula for the duration; <code>pg_upgrade</code> spends much of its time dumping and restoring the schema, so many tables, indexes or large objects make it longer. AWS takes snapshots before and after the upgrade when backup retention is above zero.</p>
@@ -27,7 +28,7 @@ aws rds describe-db-engine-versions --engine aurora-postgresql --engine-version 
   <p>The only way to know the duration is to restore a snapshot (or clone the Aurora cluster) and upgrade the copy. That also produces the precheck log without touching production.</p>
 
   <h2>Blue/Green: a short switchover, with conditions</h2>
-  <p>When the green environment runs a higher major version, RDS and Aurora replicate from blue to green with PostgreSQL logical replication. At switchover, RDS runs guardrail checks, stops writes on both sides, drops connections, waits for green to catch up, renames the instances and endpoints so the application keeps the same hostname, then allows writes on green. The <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-switching.html">switchover timeout</a> defaults to 300 seconds and can be set from 30 to 3,600; if switchover exceeds it, everything rolls back.</p>
+  <p>When the green environment runs a higher major version, RDS and Aurora replicate from blue to green with PostgreSQL logical replication. At switchover, RDS runs guardrail checks, stops writes on both sides, drops connections, waits for green to catch up, renames the instances and endpoints so the application keeps the same hostname, then allows writes on green. The <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-switching.html">switchover timeout</a> defaults to 300 seconds and can be set from 30 to 3,600; if switchover exceeds it, RDS rolls back the in-progress switch.</p>
   <p>AWS does not give a fixed downtime for PostgreSQL. It depends on replication lag at the moment of switchover, long-running transactions and how quickly your application reconnects. AWS warns that clients caching DNS for longer than 5 seconds keep sending writes to the old blue instance, which is read-only after switchover, so those writes fail until the cache expires. Also check that the application never sets <code>default_transaction_read_only</code> to <code>off</code> in a session: RDS turns it on for green during switchover, and any writes that slip through are missing from blue if the switchover rolls back, leaving you to reconcile them by hand.</p>
 
   <h3>Limits that break or block a PostgreSQL Blue/Green upgrade</h3>
@@ -50,6 +51,7 @@ aws rds describe-db-engine-versions --engine aurora-postgresql --engine-version 
   <p>The DDL rule is the one that bites SaaS teams: a routine deploy that runs a migration, or <code>pg_partman</code> creating next month's partition, invalidates the green environment. Freeze schema changes from green creation to switchover, and create partitions far enough ahead before you start.</p>
 
   <h3>After switchover</h3>
+  <p>After a successful switch, the old blue database is retained without the writes now landing on green. Before traffic moves, agree how to stop writes, recover or reconcile changes accepted on green, and validate data and CDC before redirecting clients. Keeping blue gives you a recovery option with those steps still to perform.</p>
   <ul>
     <li>Point-in-time recovery history does not carry over. The new production database can only be restored back to when green was created. Keep the old blue instance for your recovery window.</li>
     <li>AWS DMS tasks cannot resume from the blue checkpoint; recreate them. Other CDC tools need a new slot and a plan for the gap: <a href="/insights/postgresql-upgrade-logical-replication-slots">what happens to logical replication slots</a>.</li>
@@ -78,14 +80,12 @@ SELECT subname FROM pg_subscription;
 SELECT extname FROM pg_extension WHERE extname IN ('pg_partman', 'pg_cron', 'pglogical', 'pgactive', 'pgaudit');`}</code></pre>
   <p>Then, on green before switchover, run <code>ANALYZE</code> in each database. AWS recommends it, and it moves the statistics rebuild out of the outage. On Aurora, Query Plan Management (<code>apg_plan_mgmt</code>) can hold known-good plans across the version change if plan regressions are the main risk.</p>
 
-  <ArticleOffer offer="upgrade" title="Not sure your schema survives Blue/Green?" text="A readiness review runs these checks, measures the in-place upgrade time on a copy and recommends a path with go/no-go criteria." />
-
   <h2>Which path fits</h2>
   <ul>
     <li><strong>In-place</strong> when a maintenance window of the measured upgrade time is acceptable, or the schema changes too often to freeze.</li>
     <li><strong>Blue/Green</strong> when the outage must be short and you can freeze DDL, handle tables without keys and large objects, and rebuild CDC afterwards.</li>
     <li><strong>DMS or self-managed logical replication</strong> when write volume is too high for a single apply worker, or you need more control over cutover and fallback.</li>
   </ul>
-  <p>Whichever path you choose, the performance risk is the same: plans that change on the new version. Capture a baseline before you start. The full order of work is in the <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a>. If the switchover time or the replication limits are still unknown, an <a href="/postgresql-upgrade-readiness">upgrade readiness review</a> measures both on a copy.</p>
+  <p>Whichever path you choose, the performance risk is the same: plans that change on the new version. Capture a baseline before you start. The full order of work is in the <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a>. If the outage window or CDC restart is uncertain, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps define what to measure in rehearsal and when to stop or roll back.</p>
   <p>If plans or load change after the switchover, an <a href="/aws-rds-aurora-postgresql">Aurora and RDS PostgreSQL performance tuning consultant</a> review compares the new workload with your baseline.</p>
 </ArticleLayout>
