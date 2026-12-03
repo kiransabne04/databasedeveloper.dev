@@ -4,6 +4,7 @@ import { servicePageSchema, investigationOffers, type Faq } from '../lib/schema'
 import ServiceFAQ from '../components/ServiceFAQ.astro';
 import ExampleFinding from '../components/ExampleFinding.astro';
 import { site } from '../config/site';
+import { contactHref } from '../data/offers';
 
 const description = 'Independent AWS RDS and Aurora PostgreSQL consultant: performance tuning for high CPU, slow queries, connection limits, RDS Proxy pinning and Aurora I/O cost.';
 const faq: Faq[] = [
@@ -21,7 +22,15 @@ import PG14Notice from '../components/PG14Notice.astro';
 import CTA from '../components/CTA.astro';
 ---
 <BaseLayout title="AWS RDS & Aurora PostgreSQL Performance Tuning Consultant" description={description} schema={servicePageSchema({ name: 'AWS RDS and Aurora PostgreSQL consulting and performance tuning', path: '/aws-rds-aurora-postgresql', description, breadcrumb: 'AWS RDS and Aurora PostgreSQL consultant', faq, offers: investigationOffers })}>
-  <PageHero eyebrow="Independent RDS and Aurora PostgreSQL consultant · fixed price" title="AWS RDS and Aurora PostgreSQL consultant for performance tuning and cost optimization" description="Use workload evidence to separate expensive statements, plan problems, connection amplification, waits and configuration from genuine capacity constraints." />
+  <PageHero
+    eyebrow="Independent RDS and Aurora PostgreSQL consultant · fixed price"
+    title="AWS RDS and Aurora PostgreSQL consultant for performance tuning and cost optimization"
+    description="Use workload evidence to separate expensive statements, plan problems, connection amplification, waits and configuration from genuine capacity constraints."
+    secondaryLabel="Request a scoped paid review"
+    secondaryHref={contactHref('investigation', Astro.url.pathname)}
+    secondaryTrack="primary_cta_click"
+    secondaryOffer="investigation"
+  />
   <section>
     <div class="container grid three">
       <div class="card"><h2 class="card-heading">Workload concentration</h2><p>Which statements, calls and I/O patterns actually account for database time?</p></div>
@@ -101,5 +110,12 @@ LIMIT 10;`}
     <div class="container"><PG14Notice /></div>
   </section>
 
-  <section><div class="container"><CTA /></div></section>
+  <section><div class="container">
+    <CTA
+      eyebrow="AWS PostgreSQL consulting"
+      offer="investigation"
+      title="Need a fixed-price RDS or Aurora PostgreSQL performance review?"
+      description="Start with a free read-only snapshot or ask about a scoped paid investigation. The paid review gives you ranked findings, changes to test and a validation plan."
+    />
+  </div></section>
 </BaseLayout>
