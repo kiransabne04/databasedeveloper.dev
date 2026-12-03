@@ -43,8 +43,8 @@ import { pg14Facts } from '../data/facts';
   <section><div class="container split"><h2>Upgrading off PostgreSQL 14?</h2><div>
     <p>RDS standard support ends on 28 February 2027. From 1 March, AWS charges extra for eligible instances that stay on 14 with Extended Support enabled. <a href={pg14Facts.awsSource}>AWS release calendar</a>.</p>
     <p>I check what could break and record how your busiest queries run today. You get a plan to compare performance after the upgrade and roll back if needed.</p>
-    <p><a href="/postgresql-upgrade-readiness">PostgreSQL Upgrade Readiness</a> · <strong>{site.upgradeOffer.display}</strong></p>
-    <a class="button" data-track="book_call_click" href={site.bookingUrl}>Ask about your upgrade</a>
+    <p><strong>{site.upgradeOffer.display}</strong> for one cluster and its proposed target version.</p>
+    <a class="button" href="/postgresql-upgrade-readiness" data-track="primary_cta_click" data-offer="upgrade">See the PostgreSQL 14 readiness assessment</a>
   </div></div></section>
   <section><div class="container split"><h2>What you'll receive</h2><div>
     <p><a href="/sample-report" data-track="sample_report_click">See a sample report</a>. I built it on a demo database. It contains no client results.</p>
