@@ -140,7 +140,7 @@ aws rds describe-db-major-engine-versions --engine postgres \\
     <li>Run the inventory in every Region and write down vCPUs per instance, including standbys and replicas.</li>
     <li>Multiply by your Region's rate to put a monthly number on staying.</li>
     <li>Check <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">which targets and deployment paths AWS supports</a> for your source minor.</li>
-    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. If multiple clusters, CDC or an uncertain change window complicate the cost decision, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps prioritize blockers and define go/no-go and rollback criteria.</li>
+    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. If multiple clusters, CDC or an uncertain change window complicate the cost decision, a <a href="/postgresql-upgrade-readiness" data-track="article_offer_click" data-offer="upgrade">PostgreSQL upgrade readiness review</a> helps prioritize blockers and define go/no-go and rollback criteria.</li>
     <li>Baseline <code>pg_stat_statements</code> on production so you can compare after the upgrade. The <a href="/snapshot">free PostgreSQL health check</a> captures a read-only baseline with one script.</li>
   </ol>
   <p>The <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a> covers each step in order.</p>

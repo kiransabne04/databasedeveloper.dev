@@ -20,8 +20,9 @@ const faq: Faq[] = [
 <BaseLayout title="PostgreSQL 14 Upgrade Readiness Assessment for RDS & Aurora" description={description}
   schema={servicePageSchema({ name: 'PostgreSQL 14 upgrade readiness assessment', path: '/postgresql-upgrade-readiness', description, breadcrumb: 'PostgreSQL 14 upgrade readiness assessment', faq, offers: upgradeOffers })}>
   <header class="container hero"><p class="eyebrow">PostgreSQL upgrade readiness assessment</p><h1>PostgreSQL 14 upgrade readiness assessment for RDS and Aurora</h1>
-    <p class="lede">Know what breaks and what slows down before the upgrade window. A readiness review for a PostgreSQL major-version upgrade on RDS, Aurora or a self-managed server. You get the blockers, a baseline of your busiest queries and clear go, no-go and rollback criteria.</p>
+    <p class="lede">Get a fixed-price review of one production PostgreSQL cluster and its proposed target version. You get a ranked list of blockers, a rehearsal plan, a query baseline and criteria for proceeding or rolling back. Your team runs the upgrade.</p>
     <ConversionActions offer="upgrade" call="Book a 15-minute call" />
+    <p class="small"><a href="/sample-upgrade-readiness-report" data-track="sample_report_click" data-offer="upgrade">See a sample upgrade readiness report</a> based on a demo database.</p>
     <h2 style="margin-top: 2.5rem">Upgrading RDS or Aurora PostgreSQL 14 before end of standard support</h2>
     <p>RDS and Aurora PostgreSQL 14 major-version standard support ends on {pg14Facts.rdsStandardSupportEnd}. Keeping an eligible enrolled database on 14 from {pg14Facts.rdsExtendedSupportYear1Start} adds an hourly charge.</p>
     <p>For provisioned instances, AWS charges per virtual CPU-hour. The rate depends on the region and support year. Count each billable standby and replica. Aurora Serverless v2 uses consumed ACU-hours. If you disabled Extended Support, AWS can upgrade the database instead.</p>
@@ -56,7 +57,6 @@ const faq: Faq[] = [
     <h2>What you get</h2>
     <p>A written list of blockers, the upgrade path I recommend and checks to rehearse on a test copy. I name the timings and errors to watch after the switch.</p>
     <p>You get clear conditions for proceeding, stopping or rolling back. The rollback plan covers what happens to writes accepted after the switch. Your team owns the production change.</p>
-    <p><a href="/sample-upgrade-readiness-report">See a sample upgrade report</a>. I built it on a demo database.</p>
     <h2>Query regression testing and the rollback plan</h2>
     <p>On self-managed PostgreSQL, <code>pg_upgrade --check</code> tests whether the old and new installations are compatible. It can't predict how quickly an important query will run.</p>
     <p>On RDS or Aurora, I check whether a blue/green deployment fits. That means testing the new version on a separate environment before switching traffic.</p>

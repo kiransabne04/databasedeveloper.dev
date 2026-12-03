@@ -21,6 +21,12 @@ Recorded on 22 Nov 2026 from owner-supplied Search Console figures. This window 
 
 Indexing at baseline (stored URL Inspection): `/` indexed. Investigation, upgrade, SQL Server and pricing crawled, not indexed. Snapshot, Query Rescue and code review unknown. Search Console actions: Change of Address to walstack.io started 12 Nov 2026. Indexing was requested on 22 Nov 2026 for the nine service pages after a live URL test. Website and pipeline baseline: **unmeasured** (Plausible goals not confirmed, no logged enquiries).
 
+### Upgrade readiness acquisition baseline
+
+WalStack Search Console returned 188 page-grouped impressions and two clicks for 3–30 November 2026. The Upgrade Readiness page had one impression and zero clicks. The 30 August–30 November export returned 34 visible query–page rows with no clear consulting queries. Stored URL Inspection on 3 December showed the homepage indexed and the service page crawled but currently unindexed. [Consulting keyword research](https://app.openseo.so/p/34bbbdb9-1a2a-42f5-a9ab-4b5fd89fc1c2/reports/3a1c9f5d-ccc3-477b-b776-9898d0c46058)
+
+Record the production release date, then compare the first 28 complete days after release with the prior 28. Review once a week for discovery and after the reporting lag for the full-period comparison. Use `offer=upgrade` and `source_page` for the homepage `primary_cta_click` and guide `article_offer_click` events. On the service page, check `upgrade_page_view` and `sample_report_click`. Reconcile `contact_submit` with accepted upgrade enquiries. Count qualified conversations, proposals and paid reviews separately. An anonymous click cannot establish who submitted an enquiry.
+
 ### Worksheet
 
 | Group | Metric | Current 28 days | Previous 28 days | Source or evidence to record |
