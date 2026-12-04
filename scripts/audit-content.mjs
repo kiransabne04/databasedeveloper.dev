@@ -18,8 +18,41 @@ const noindexLegacy = new Set(['/mastering-mongodb-locking-concurrency-and-perfo
 const sitemap = readFileSync(join(root, 'dist/sitemap-0.xml'), 'utf8');
 const insights = readFileSync(join(root, 'dist/insights/index.html'), 'utf8');
 const rss = readFileSync(join(root, 'dist/rss.xml'), 'utf8');
+const postgresqlRss = readFileSync(join(root, 'dist/rss/postgresql.xml'), 'utf8');
 const redirects = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).redirects;
 const seenTitles = new Set();
+
+const feedItems = rss.match(/<item>.*?<\/item>/gs) ?? [];
+const planetItems = postgresqlRss.match(/<item>.*?<\/item>/gs) ?? [];
+const signatureAtEnd = /&lt;p class=&quot;feed-signature&quot;&gt;.*?&lt;\/p&gt;(?=<\/content:encoded>)/s;
+assert(feedItems.length > 0 && rss.includes('xmlns:content="http://purl.org/rss/1.0/modules/content/"'), 'Missing full-text PostgreSQL RSS items');
+assert.deepEqual(feedItems.map((item) => item.replace(signatureAtEnd, '')), planetItems.map((item) => item.replace(signatureAtEnd, '')), 'PostgreSQL feeds must publish the same articles and metadata');
+const feedLinks = new Set();
+for (const [index, item] of feedItems.entries()) {
+  const url = item.match(/<link>(.*?)<\/link>/)?.[1];
+  assert(url?.startsWith(origin + '/'), 'RSS item missing its absolute WalStack link');
+  assert(!feedLinks.has(url), `Duplicate feed item: ${url}`);
+  feedLinks.add(url);
+  const path = new URL(url).pathname;
+  assert(!/\/(?:sql-server|snowflake|mastering-mongodb|pricing|snapshot|query-rescue|database-code-review|postgresql-performance-investigation|postgresql-upgrade-readiness)/.test(path), `Non-editorial feed item: ${path}`);
+  assert(item.includes(`<guid isPermaLink="true">${url}</guid>`) && item.includes('<dc:creator>Kiran Sabne</dc:creator>'), `Missing permanent GUID or author: ${path}`);
+  const html = readFileSync(join(root, 'dist', path.slice(1), 'index.html'), 'utf8');
+  const published = html.match(/<meta property="article:published_time" content="([^"]+)"/)?.[1];
+  const rssDate = item.match(/<pubDate>(.*?)<\/pubDate>/)?.[1];
+  assert(published && Date.parse(rssDate) === Date.parse(published), `Feed publication date differs from the article: ${path}`);
+  const content = item.match(/<content:encoded>(.*?)<\/content:encoded>/s)?.[1] ?? '';
+  assert(content.includes('&lt;h2') && content.includes('&lt;p') && !content.includes('article-offer') && !content.includes('data-feed-exclude'), `Missing editorial HTML or leftover promotion: ${path}`);
+  const walstackSignature = item.match(signatureAtEnd)?.[0];
+  const planetSignature = planetItems[index].match(signatureAtEnd)?.[0];
+  for (const signature of [walstackSignature, planetSignature]) {
+    assert(signature?.includes('Written by Kiran Sabne') && signature.includes('&lt;br&gt;'), `Missing two-line byline: ${path}`);
+    assert(signature.includes(`href=&quot;${origin}/postgresql-14-upgrade-checklist&quot;`) && signature.includes('Feb 28, 2027'), `Missing PG14 checklist or cutoff in signature: ${path}`);
+  }
+  const snapshotLink = `href=&quot;${origin}/snapshot&quot;`;
+  assert(walstackSignature.includes(snapshotLink), `Missing WalStack snapshot link: ${path}`);
+  assert(!planetItems[index].includes(snapshotLink) && !planetSignature.includes('request a free'), `Unexpected snapshot promotion in Planet feed: ${path}`);
+}
+assert(feedLinks.has(`${origin}/case-studies/lab-generic-plan-regression`), 'Missing generic-plan lab feed item');
 
 for (const route of legacyArticles) {
   const file = join(root, 'dist', route.slice(1), 'index.html');
@@ -64,4 +97,4 @@ assert(interview?.permanent && interview.destination.startsWith('https://kiransa
 assert(!existsSync(join(root, 'dist', interview.source.slice(1), 'index.html')), 'Redirected interview URL should not have a local page');
 assert(!sitemap.includes(`<loc>${origin}${interview.source}</loc>`), 'Redirect URL should not be in the sitemap');
 
-console.log(`Content audit passed: ${legacyArticles.length} retained articles, one permanent interview redirect, metadata, schema, sitemap and internal links.`);
+console.log(`Content audit passed: ${legacyArticles.length} retained articles, ${feedItems.length} full-text feed items, one permanent interview redirect, metadata, schema, sitemap and internal links.`);

@@ -28,7 +28,7 @@ Avoid putting this consulting link on unrelated CTE, PIVOT or syntax tutorials. 
 
 ## Planet PostgreSQL
 
-Feed to register: `https://walstack.io/rss/postgresql.xml`. It lists only guides marked `postgresql: true` in `src/data/posts.ts` (PostgreSQL and pgvector); SQL Server, Snowflake and MongoDB posts stay out. Mark every new guide there.
+Feed to register: `https://walstack.io/rss/postgresql.xml`. It lists guides marked `postgresql: true` in `src/data/posts.ts` and the PostgreSQL lab case studies selected in `src/lib/postgresql-feed.ts`.
 
 Steps, from [Adding your blog to Planet PostgreSQL](https://planet.postgresql.org/add.html):
 
@@ -36,7 +36,7 @@ Steps, from [Adding your blog to Planet PostgreSQL](https://planet.postgresql.or
 2. Create a PostgreSQL community account in your own name.
 3. Register the feed on the Planet registration site and wait for moderator approval.
 
-The feed carries title and summary only, so the offer boxes on the pages are not syndicated. Moderators say the usual rejection is failing the "ad test": a post must still be useful with all non-PostgreSQL material removed. Every guide in the feed passes that today; keep it so.
+The Planet feed carries full technical articles and lab write-ups. The feed template removes offer boxes and service links and adds a short byline with the technical PG14 checklist. Readers of the main WalStack feed at `https://walstack.io/rss.xml` also get the free read-only snapshot link in the signature.
 
 ## Postgres Weekly
 
