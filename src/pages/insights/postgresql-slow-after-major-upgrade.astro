@@ -71,7 +71,7 @@ WHERE e.extversion <> a.default_version;
 ALTER EXTENSION pg_stat_statements UPDATE;`}</code></pre>
   <p>Read each extension's release notes first. PostGIS, pgvector and similar extensions can change behavior or need an index rebuild between versions.</p>
 
-  <p>If the regression is confined to one statement, a <a href="/query-rescue">review of its before-and-after plans</a> can identify the first material change in the execution path.</p>
+  <p data-feed-exclude>If the regression is confined to one statement, a <a href="/query-rescue">review of its before-and-after plans</a> can identify the first material change in the execution path.</p>
   <ArticleOffer offer="upgrade" title="Upgrade window coming up?" text="A readiness review captures the baseline, rehearses the upgrade on a copy and gives you the queries to compare in the first hour after cutover." />
 
   <h2>A checklist that prevents the morning-after regression</h2>
@@ -96,5 +96,5 @@ ALTER EXTENSION pg_stat_statements UPDATE;`}</code></pre>
   </ul>
 
   <p>The full order of work, including the blockers <code>pg_upgrade</code> and RDS check for, is in the <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a>. If CDC reads from the database, read <a href="/insights/postgresql-upgrade-logical-replication-slots">what happens to logical replication slots</a> before the window.</p>
-  <p>The PostgreSQL 14 deadlines make this timely. See <a href="/postgresql-14-eol">PostgreSQL 14 EOL planning</a> and the <a href="/insights/postgresql-14-minor-version-deadlines">RDS minor-version dates</a>. An <a href="/postgresql-upgrade-readiness">upgrade-readiness review</a> does the baseline, rehearsal comparison and post-cutover checks with you.</p>
+  <p>The PostgreSQL 14 deadlines make this timely. See <a href="/postgresql-14-eol">PostgreSQL 14 EOL planning</a> and the <a href="/insights/postgresql-14-minor-version-deadlines">RDS minor-version dates</a>. <span data-feed-exclude>An <a href="/postgresql-upgrade-readiness">upgrade-readiness review</a> does the baseline, rehearsal comparison and post-cutover checks with you.</span></p>
 </ArticleLayout>

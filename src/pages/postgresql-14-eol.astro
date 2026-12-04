@@ -222,7 +222,7 @@ FROM pg_database WHERE datallowconn ORDER BY pg_database_size(datname) DESC;`}</
     </table>
   </div>
   <p>Self-managed PostgreSQL can go directly from 14 to 17 or 18 with the target version’s <code>pg_upgrade</code>. On RDS and Aurora, AWS lists direct paths from many 14.x minors to 17 or 18. Verify the exact source and target minor in your Region, then check <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">Blue/Green eligibility separately</a> if that is your preferred path. Do not pick a version from the release notes alone. Test whether plan changes affect latency or resource use. In a <a href="/insights/postgresql-slow-after-major-upgrade">reproduced 14-to-17 upgrade</a>, a join went from 222 ms to 904 ms because statistics were missing after pg_upgrade.</p>
-  <p>When several clusters, CDC or extension support make the choice uncertain, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> checks the target against your own extensions, drivers and busiest queries before you commit to it.</p>
+  <p data-feed-exclude>When several clusters, CDC or extension support make the choice uncertain, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> checks the target against your own extensions, drivers and busiest queries before you commit to it.</p>
 
   <h2 id="breaks">What breaks between 14 and 18</h2>
   <p>The release notes for 15, 16, 17 and 18 each have a "Migration" section. These are the items that most often affect applications coming from 14:</p>

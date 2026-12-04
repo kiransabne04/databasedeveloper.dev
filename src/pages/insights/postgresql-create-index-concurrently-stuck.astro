@@ -90,7 +90,7 @@ ORDER BY idx.relname;`}</code></pre>
   <p><code>IF NOT EXISTS</code> only checks whether an object with the name exists; it does not certify that an existing index is valid or has the definition you intended. Review the index definition, constraint dependencies and failure cause before choosing a recovery. PostgreSQL documents dropping the invalid index and retrying, or rebuilding it with <code>REINDEX INDEX CONCURRENTLY</code>, as possible paths. Both are schema changes that need a separate change plan. <code>CREATE INDEX CONCURRENTLY</code> also cannot run inside a transaction block, which matters for migration tools.</p>
 
   <h2 id="rds-aurora">RDS and Aurora considerations</h2>
-  <p>The PostgreSQL progress and catalog queries apply to RDS and Aurora PostgreSQL, subject to the engine version and your role's visibility. You may need the database owner or a role with suitable statistics access to see another session's details. Coordinate with the application owner before changing timeouts, canceling a build or ending a transaction. The <a href="/aws-rds-aurora-postgresql">RDS and Aurora capability guide</a> covers the broader platform context.</p>
+  <p>The PostgreSQL progress and catalog queries apply to RDS and Aurora PostgreSQL, subject to the engine version and your role's visibility. You may need the database owner or a role with suitable statistics access to see another session's details. Coordinate with the application owner before changing timeouts, canceling a build or ending a transaction. <span data-feed-exclude>The <a href="/aws-rds-aurora-postgresql">RDS and Aurora capability guide</a> covers the broader platform context.</span></p>
 
   <h2 id="response">Choose a safe response</h2>
   <ol>
@@ -100,9 +100,9 @@ ORDER BY idx.relname;`}</code></pre>
     <li><strong>After failure:</strong> inspect validity and dependencies; choose a reviewed cleanup or rebuild plan before rerunning the migration.</li>
     <li><strong>After completion:</strong> verify <code>indisvalid</code>, then compare the intended query plan and write cost against the pre-build baseline. A valid index does not guarantee the planner will use it or that the overall workload improves.</li>
   </ol>
-  <p>For a full evidence-to-decision example, see the <a href="/sample-report">synthetic sample report</a>. If the index is meant to address slow queries, the <a href="/postgresql-performance-investigation">performance investigation scope</a> shows what a bounded diagnosis includes. You can inspect a captured execution plan with <a href={site.planReaderPostgresUrl} data-track="planreader_click">PlanReader</a>; a plan by itself does not show why an index build is waiting.</p>
+  <p>For a full evidence-to-decision example, see the <a href="/sample-report">synthetic sample report</a>. <span data-feed-exclude>If the index is meant to address slow queries, the <a href="/postgresql-performance-investigation">performance investigation scope</a> shows what a bounded diagnosis includes.</span> You can inspect a captured execution plan with <a href={site.planReaderPostgresUrl} data-track="planreader_click">PlanReader</a>; a plan by itself does not show why an index build is waiting.</p>
 
-  <p>For a planned index build, a <a href="/database-code-review">PostgreSQL migration review</a> can examine the transaction wrapper, retry path and deployment sequence before release.</p>
+  <p data-feed-exclude>For a planned index build, a <a href="/database-code-review">PostgreSQL migration review</a> can examine the transaction wrapper, retry path and deployment sequence before release.</p>
   <h2 id="sources">Sources and related guides</h2>
   <ul>
     <li><a href="https://www.postgresql.org/docs/18/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY">PostgreSQL 18: building indexes concurrently</a> — scans, transaction waits, invalid indexes and transaction-block restrictions.</li>

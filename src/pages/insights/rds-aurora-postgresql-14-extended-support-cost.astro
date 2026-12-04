@@ -140,11 +140,11 @@ aws rds describe-db-major-engine-versions --engine postgres \\
     <li>Run the inventory in every Region and write down vCPUs per instance, including standbys and replicas.</li>
     <li>Multiply by your Region's rate to put a monthly number on staying.</li>
     <li>Check <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">which targets and deployment paths AWS supports</a> for your source minor.</li>
-    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. If multiple clusters, CDC or an uncertain change window complicate the cost decision, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps prioritize blockers and define go/no-go and rollback criteria.</li>
-    <li>Baseline <code>pg_stat_statements</code> on production so you can compare after the upgrade. The <a href="/snapshot">free PostgreSQL health check</a> captures a read-only baseline with one script.</li>
+    <li>Restore a snapshot, upgrade it, and record the blockers and the time it took. <span data-feed-exclude>If multiple clusters, CDC or an uncertain change window complicate the cost decision, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps prioritize blockers and define go/no-go and rollback criteria.</span></li>
+    <li>Baseline <code>pg_stat_statements</code> on production so you can compare after the upgrade. <span data-feed-exclude>The <a href="/snapshot">free PostgreSQL health check</a> captures a read-only baseline with one script.</span></li>
   </ol>
   <p>The <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a> covers each step in order.</p>
-  <p>If the upgrade or the cost question is part of a wider RDS or Aurora performance problem, an <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consultant</a> review ranks the workload first.</p>
+  <p data-feed-exclude>If the upgrade or the cost question is part of a wider RDS or Aurora performance problem, an <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consultant</a> review ranks the workload first.</p>
 
   <section class="faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Frequently asked questions</h2>

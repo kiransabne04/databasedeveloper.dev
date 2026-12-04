@@ -40,7 +40,7 @@ const faq = [
   <p>Cross-shard joins and transactions also need explicit treatment: application aggregation, an analytical copy or a distributed system may be appropriate depending on consistency needs. Ordinary PostgreSQL table partitioning remains within one server and is a separate <a href="/how-to-scale-postgresql-databases-with-partitioning">data-lifecycle and pruning decision</a>.</p>
 
   <h3>A practical decision gate</h3>
-  <p>Proceed only when the expected capacity gain is tied to a measurable workload and the team can operate the routing, backups, schema changes and failure modes. The first deliverable should be a workload and risk assessment, not a shard count. See the <a href="/olap-analytical-performance">analytical workload</a> and <a href="/postgresql-performance-investigation">PostgreSQL investigation</a> pages for related review scopes.</p>
+  <p>Proceed only when the expected capacity gain is tied to a measurable workload and the team can operate the routing, backups, schema changes and failure modes. The first deliverable should be a workload and risk assessment, not a shard count. <span data-feed-exclude>See the <a href="/olap-analytical-performance">analytical workload</a> and <a href="/postgresql-performance-investigation">PostgreSQL investigation</a> pages for related review scopes.</span></p>
 
   <h2 id="faq">Sharding PostgreSQL: common questions</h2>
   <div class="faq">{faq.map((item) => (<><h3>{item.q}</h3><p>{item.a}</p></>))}</div>
