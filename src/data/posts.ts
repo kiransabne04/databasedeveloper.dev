@@ -11,6 +11,7 @@ export interface FeedPost {
 }
 
 export const posts: FeedPost[] = [
+  { title: 'AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse', path: '/insights/rds-proxy-postgresql-session-pinning', postgresql: true, description: 'CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.' },
   { title: 'PostgreSQL 14 End of Life: What Changed on 12 November 2026', path: '/postgresql-14-eol', postgresql: true, description: 'Final community release on 12 November 2026: what changed, the RDS, Aurora and Azure dates that follow, a tested inventory script, and how to choose between 17 and 18.' },
   { title: 'Find Unused Indexes in PostgreSQL Safely', path: '/insights/postgresql-find-unused-indexes', postgresql: true, description: 'Tested on PostgreSQL 18 with a replica: an index the primary reported as never scanned served every reporting query on the replica. Safe candidate queries, duplicates, and the HOT and WAL cost of one unused index.' },
   { title: 'pgvector HNSW Index Build Slow? Memory and Parallel Workers', path: '/insights/pgvector-hnsw-index-build-slow', postgresql: true, description: 'Lab-tested on pgvector 0.8.7: 9 minutes at the default maintenance_work_mem, under 2 at 1GB. Why parallel workers never started for TOASTed 768-dimension vectors, and the Docker /dev/shm error.' },

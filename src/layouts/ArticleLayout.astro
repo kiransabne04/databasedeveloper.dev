@@ -17,6 +17,8 @@ interface Props {
   offer?: OfferKey;
   /** Hide the header offer line where no offer matches the topic. */
   offerLine?: boolean;
+  /** Hide the closing offer panel when the article already has a contextual link. */
+  offerPanel?: boolean;
   schemaType?: 'Article' | 'BlogPosting';
   /** Keep out of search results (links still followed); also list the path in astro.config.mjs `excluded`. */
   noindexFollow?: boolean;
@@ -24,7 +26,7 @@ interface Props {
   faq?: { q: string; a: string }[];
 }
 
-const { title, description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
+const { title, description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, offerPanel = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
 const details = offers[offer];
 const step = nextStep(offer, Astro.url.pathname);
 
@@ -71,14 +73,14 @@ const faqSchema = faq?.length ? {
   </article>
   <section>
     <div class="container">
-      <div class="cta-panel article-close">
+      {offerPanel && <div class="cta-panel article-close">
         <div>
           <span class="eyebrow">{details.name}</span>
           <h2>{ctaTitle ?? 'Need help with a production PostgreSQL problem?'}</h2>
           <p class="muted">{ctaDescription ?? 'Bring the symptom and available evidence. A scoped investigation turns competing hypotheses into a ranked validation plan.'}</p>
         </div>
         <ConversionActions offer={offer} />
-      </div>
+      </div>}
       <div class="author-box">
         <p><strong>About the author.</strong> I'm <a href="/about">{site.personName}</a>, an independent PostgreSQL performance consultant. I've spent about 8 years in database and backend engineering, about 6 of them with PostgreSQL in production on RDS and Aurora. These guides draw on my work and public <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs">labs</a> you can rerun. See <a href="/how-it-works">how a scoped engagement works</a>.</p>
       </div>
