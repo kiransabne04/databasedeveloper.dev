@@ -10,6 +10,7 @@ const groups = [
     intro: 'Diagnose blocking, indexing and physical-design problems from production evidence before changing the schema.',
     related: { label: 'PostgreSQL performance investigation', href: '/postgresql-performance-investigation' },
     items: [
+      { href: '/insights/rds-proxy-postgresql-session-pinning', kicker: 'RDS · Aurora', title: 'Diagnose RDS Proxy session pinning', text: 'Use CloudWatch metrics and SQL probes to tell session pinning apart from open transactions and pool fragmentation.' },
       { href: '/insights/postgresql-find-unused-indexes', kicker: 'Lab-tested · New', title: 'Find unused indexes without dropping the wrong one', text: 'The primary said zero scans; the replica used the index 200 times. Safe candidate queries, and how one unused index blocked every HOT update.' },
       { href: '/insights/postgresql-create-index-concurrently-stuck', kicker: 'Indexing · New', title: 'CREATE INDEX CONCURRENTLY stuck?', text: 'Read the build phase, identify a waiting transaction, and inspect index state before a retry.' },
       { href: '/insights/how-to-profile-slow-postgresql-queries', kicker: 'Method · New', title: 'How to profile slow PostgreSQL queries', text: 'pg_stat_statements to rank, auto_explain to capture the real plan, EXPLAIN ANALYZE to measure, then validate.' },

@@ -2,6 +2,12 @@
 
 Updated 6 November 2026.
 
+## PostgreSQL publishing cadence
+
+Publish one technical guide every 10–14 days. Start with a production symptom readers can recognize, provide a diagnostic they can run, and explain what the results would confirm. Use measured labs where possible and label expected behavior as such when the managed service was not exercised. Keep service links on the site and use the PostgreSQL RSS feed for full technical articles.
+
+The RDS Proxy session-pinning guide starts this cycle on 4 December 2026. The next publication window is 14–18 December 2026.
+
 ## Share the measured upgrade guide
 
 Guide: `https://walstack.io/insights/postgresql-slow-after-major-upgrade`
