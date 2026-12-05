@@ -33,6 +33,7 @@
     "https://walstack.io/insights/postgresql-work-mem-temp-file-spills": "2026-10-22",
     "https://walstack.io/insights/rds-aurora-postgresql-14-extended-support-cost": "2026-11-26",
     "https://walstack.io/insights/rds-aurora-postgresql-14-to-18-blue-green": "2026-11-26",
+    "https://walstack.io/insights/rds-proxy-postgresql-session-pinning": "2026-12-05",
     "https://walstack.io/insights/snowflake-gen2-vs-adaptive-warehouses": "extra 2026-11-25",
     "https://walstack.io/insights/sql-server-implicit-conversion-nvarchar-varchar": "extra 2026-11-25",
     "https://walstack.io/insights/sql-server-parameter-sniffing-query-store": "extra 2026-11-25",
@@ -66,8 +67,8 @@
     "https://walstack.io/terms": "extra 2026-11-25"
   },
   "lastSubmission": {
-    "date": "2026-11-25",
-    "count": 7,
+    "date": "2026-12-05",
+    "count": 1,
     "status": 200
   }
 }
