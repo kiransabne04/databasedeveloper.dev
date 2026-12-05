@@ -1,15 +1,19 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 
-const title = 'AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse';
+const title = 'RDS Proxy Session Pinning in PostgreSQL: SET, Prepared Statements, and Advisory Locks';
 const description = 'Diagnose PostgreSQL session pinning on RDS and Aurora with CloudWatch, proxy logs, and controlled tests for session SET, SQL PREPARE, and advisory locks.';
 const published = '2026-12-04';
+const updated = '2026-12-05';
 ---
-<ArticleLayout title={title} description={description} eyebrow="AWS RDS and Aurora PostgreSQL" published={published} updated={published} offerLine={false} offerPanel={false}>
+<ArticleLayout title={title} documentTitle={title} description={description} eyebrow="AWS RDS and Aurora PostgreSQL" published={published} updated={updated} offerLine={false} offerPanel={false}>
+  <p>RDS Proxy normally lends a backend for one transaction, but some statements make it reserve, or pin, that backend to the client until the client disconnects. This guide shows how to measure pinning in CloudWatch, find the statement that causes it, and verify the fix.</p>
   <p>If database connections jump after a deploy while query execution times stay flat, check whether RDS Proxy can still reuse its backends. A client normally borrows a backend for a transaction. When the proxy detects session state that must persist, it reserves that backend for the client until the client disconnects. An idle application connection can then occupy a database connection, even after <code>COMMIT</code>.</p>
 
   <h2 id="cloudwatch">Measure pinned connections and borrow pressure</h2>
   <p>In CloudWatch, open <strong>Metrics → RDS → Per-Proxy Metrics</strong>. Choose the same <code>ProxyName</code> dimension for every series in the table and use a 60-second period. Use <strong>Sum</strong> for the counts in each minute because AWS publishes values from the underlying proxy instances. Use <strong>Average</strong> for borrow latency, which AWS reports in microseconds. Plot matching windows before and after the deployment, with comparable client traffic. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.monitoring.html">AWS metric definitions and dimensions</a>.</p>
+  <p>Keep the period at 60 seconds when using <strong>Sum</strong>. Each proxy instance reports these gauges once a minute. A longer period adds minutes together and inflates the value.</p>
+  <p>Use the application's own request rate or <code>DatabaseConnectionsBorrowRequests</code> to compare traffic across windows. AWS notes that <code>QueryRequests</code> excludes PostgreSQL extended-query-protocol traffic, which is how most drivers send queries. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.monitoring.html">AWS RDS Proxy metric definitions</a>.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Metric</th><th scope="col">Statistic</th><th scope="col">What it tells you</th></tr></thead>
@@ -24,6 +28,7 @@ const published = '2026-12-04';
     </table>
   </div>
   <p>In metric math, use <code>100 * pinned / backends</code>, with matching dimensions and timestamps. Interpret the result only when both metrics have a sample and <code>backends</code> is positive. Check the raw pinned series before treating gaps as zero. For Aurora writer and reader separation, open the proxy's monitoring dashboard and use its per-role pinned percentage. Its role widgets have their own dimensions and aggregation. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-monitoring-dashboard.html">AWS proxy dashboard reference</a>.</p>
+  <p>The pinned, total, borrowed, and in-transaction metrics also use the dimension set <code>ProxyName</code>, <code>TargetGroup</code>, and <code>TargetRole</code>. The CLI loop can split these counts by role. <code>DatabaseConnectionsBorrowLatency</code> has no per-role dimension. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.monitoring.html">AWS metric dimensions</a>.</p>
   <p>To pull the pinned, total, borrowed, and in-transaction counts without changing proxy settings, set the name, region, and UTC bounds to your incident window. Repeat the same query for a baseline window.</p>
   <pre><code>proxy=my-proxy
 region=us-east-1
@@ -41,6 +46,9 @@ do
     --period 60 --statistics Sum \
     --query 'sort_by(Datapoints, &amp;Timestamp)[].[Timestamp, Sum]' --output table
 done</code></pre>
+  <p>To split by role, replace the <code>--dimensions</code> line with:</p>
+  <pre><code>--dimensions "Name=ProxyName,Value=$proxy" "Name=TargetGroup,Value=default" "Name=TargetRole,Value=READ_WRITE" \</code></pre>
+  <p>Use <code>READ_ONLY</code> for reader traffic. <code>default</code> is the proxy's default target group name.</p>
 
   <h2 id="differentiate">Tell pinning apart from other pool pressure</h2>
   <ul>
@@ -54,7 +62,8 @@ done</code></pre>
 | filter @message like /was pinned to the database connection/
 | sort @timestamp desc
 | limit 50</code></pre>
-  <p>Use enhanced logging briefly if you need to correlate borrow, release, and pin events for an individual backend. Restrict access and retention first because enhanced logs may contain SQL text. <a href="https://aws.amazon.com/blogs/database/improve-rds-proxy-multiplexing-for-postgresql-part-2-diagnose-and-monitor/">AWS connection-level log analysis</a>.</p>
+  <p>AWS describes proxy logs as a troubleshooting aid for people and says their format can change, so recheck the filter text if the query stops matching. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.monitoring.html">AWS proxy log format guidance</a>.</p>
+  <p>Use enhanced logging briefly if you need to correlate borrow, release, and pin events for an individual backend. Restrict access and retention first because enhanced logs may contain SQL text. RDS Proxy turns enhanced logging off after 24 hours. It adds CloudWatch Logs charges, so turn it off as soon as the investigation is done. <a href="https://aws.amazon.com/blogs/database/improve-rds-proxy-multiplexing-for-postgresql-part-2-diagnose-and-monitor/">AWS connection-level log analysis</a>.</p>
 
   <h2 id="triggers">Isolate the statement that pins the session</h2>
   <p>Use an isolated staging proxy and connect directly to its endpoint with <code>psql -X</code> so a local startup file cannot issue extra commands. Take a <code>SELECT 1</code> baseline, then open a fresh client for each case. After running a case, leave the client connected at the prompt for at least two complete CloudWatch sampling intervals and close it before starting the next case. Check the pinning warning and the gauge before, during, and after. The expected differences below come from AWS documentation and should be checked against the application’s actual driver and configuration.</p>
@@ -68,7 +77,20 @@ BEGIN;
 SET LOCAL statement_timeout = '5s';
 SELECT 1;
 COMMIT;</code></pre>
-  <p>The first setting persists across transactions. The second is scoped to the explicit transaction, and AWS documents an exemption for <code>SET LOCAL</code> inside it. Check what the driver actually sends. AWS lists <code>set_config('statement_timeout', '5s', true)</code> as a pinning case despite its local PostgreSQL scope. If every backend needs the same default, consider the proxy target group's initialization query, which runs on new backend connections. Keep per-request state inside the transaction and validate boundaries before moving a setting. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html#rds-proxy-pinning.postgresql">RDS for PostgreSQL pinning rules</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-pinning.html">Aurora PostgreSQL pinning rules</a>.</p>
+  <p>The first setting persists across transactions. The second is scoped to the explicit transaction, and AWS documents an exemption for <code>SET LOCAL</code> inside it. Check what the driver actually sends. AWS lists <code>set_config('statement_timeout', '5s', true)</code> as a pinning case despite its local PostgreSQL scope. If every backend needs the same default, consider the proxy target group's initialization query, which runs on new backend connections. MySQL proxies support a session pinning filter for <code>SET</code> statements. PostgreSQL proxies require you to address these statements in the application, driver settings, or proxy initialization query. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html">AWS session pinning filter guidance</a>. Keep per-request state inside the transaction and validate boundaries before moving a setting. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html#rds-proxy-pinning.postgresql">RDS for PostgreSQL pinning rules</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-pinning.html">Aurora PostgreSQL pinning rules</a>.</p>
+
+  <h3>Common driver and framework sources</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Source</th><th scope="col">What it sends</th><th scope="col">Effect</th></tr></thead>
+      <tbody>
+        <tr><td>PostgreSQL JDBC driver 42.2.x and older</td><td><code>SET extra_float_digits</code> and <code>SET application_name</code> after connecting.</td><td>Pins every connection before the first query. In 42.7.x and newer, these settings go in the startup packet, which the proxy treats as connection negotiation.</td></tr>
+        <tr><td>Spark DataFrame JDBC writer</td><td><code>SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ UNCOMMITTED</code> before each write, from its default <code>isolationLevel</code>.</td><td>Pins the session.</td></tr>
+        <tr><td>psycopg2 and psycopg 3</td><td>No <code>SET</code> statements on their own.</td><td>For this trigger, pinning occurs only if application code issues <code>SET</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Connection pools configured with <code>DISCARD ALL</code> as the reset query pin the client connection on release. <a href="https://aws.amazon.com/blogs/database/improve-rds-proxy-multiplexing-for-postgresql-part-1-common-causes/">AWS examples of driver and framework pinning</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html#rds-proxy-pinning.postgresql">PostgreSQL pinning rules</a>.</p>
 
   <h3>SQL PREPARE versus protocol-level preparation</h3>
   <pre><code>-- A fresh client running SQL commands.
@@ -88,20 +110,53 @@ SELECT pg_try_advisory_xact_lock(721021::bigint);
 -- Continue only if the result is true.
 SELECT 1;
 COMMIT;</code></pre>
-  <p>A session lock can outlive <code>COMMIT</code>. The proxy can pin when it sees the session-level function, and releasing the lock does not end the pinned client session. The transaction-level variant is exempt from pinning and releases at transaction end. Both <code>try</code> forms return <code>false</code> if the key is already held by another session. Preserve session locks for work that must remain protected across commits.</p>
+  <p>A session lock can outlive <code>COMMIT</code>. The proxy can pin when it sees the session-level function, and releasing the lock does not end the pinned client session. The transaction-level variant is exempt from pinning and releases at transaction end. Both <code>try</code> forms return <code>false</code> if the key is already held by another session. Preserve session locks for work that must remain protected across commits. Run schedulers, migrations, or leader election that need these locks on a direct database connection so they leave the proxy's pooled backends available.</p>
   <p>While a lock is held, run this read-only query from a separate database monitoring connection to identify advisory lock holders or waiters. It observes PostgreSQL lock state, so correlate with the proxy logs and pinned gauge to attribute a pin.</p>
   <pre><code>SELECT a.pid, a.application_name, a.state,
        age(clock_timestamp(), a.xact_start) AS xact_age,
-       l.mode, l.granted, l.classid, l.objid, l.objsubid
+       l.mode, l.granted, l.classid, l.objid, l.objsubid,
+       CASE WHEN l.objsubid = 1 THEN (l.classid::bigint &lt;&lt; 32) | l.objid::bigint END AS advisory_key,
+       CASE WHEN l.objsubid = 2 THEN format('(%s, %s)', l.classid::int, l.objid::int) END AS advisory_key_pair
 FROM pg_locks AS l
 JOIN pg_stat_activity AS a USING (pid)
 WHERE l.locktype = 'advisory'
   AND a.datname = current_database()
   AND a.backend_type = 'client backend'
 ORDER BY l.granted, a.xact_start NULLS LAST, a.pid;</code></pre>
+  <p><code>advisory_key</code> shows a single <code>bigint</code> key, such as <code>721021</code>, while <code>advisory_key_pair</code> shows locks taken with two integer keys. The decoding was tested on PostgreSQL 16 with positive, negative, large, and two-integer keys.</p>
   <p><a href="https://www.postgresql.org/docs/current/explicit-locking.html#ADVISORY-LOCKS">PostgreSQL advisory lock semantics</a>.</p>
+
+  <h2 id="other-statements">Other statements that pin</h2>
+  <p>Beyond the three cases above, AWS lists these PostgreSQL triggers:</p>
+  <ul>
+    <li>Any statement whose text is larger than 16 KB. This applies to every engine. Large ORM-generated <code>IN (...)</code> lists can hit this without any <code>SET</code>.</li>
+    <li><code>nextval()</code> and <code>setval()</code> on sequences. Test the application's normal insert path, including identity or serial defaults, in the same staging harness.</li>
+    <li>Creating temporary tables, sequences, or views.</li>
+    <li>Declaring cursors.</li>
+    <li><code>LISTEN</code> on a notification channel.</li>
+    <li>Loading a library module such as <code>auto_explain</code>.</li>
+  </ul>
+  <p><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html#rds-proxy-pinning.postgresql">AWS PostgreSQL pinning triggers</a>.</p>
 
   <h2 id="validate">Validate the change at comparable load</h2>
   <p>Canary one change at a time and allow the old application pool connections to drain. Compare pinned share, borrowed backends against available capacity, and borrow latency after the churn settles. Hold traffic and concurrency roughly constant. Check application behavior too, including timeouts, transaction outcomes, and any locks or settings the code relied on. A lower pinned count caused by fewer connected clients does not establish better reuse.</p>
+
+  <h2 id="cause-and-fix">Quick reference: cause and fix</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Session <code>SET</code> for timeouts, <code>search_path</code>, or other settings.</td><td>Use <code>SET LOCAL</code> inside an explicit transaction, or use the proxy initialization query for defaults every connection needs. <code>set_config(..., true)</code> still pins.</td></tr>
+        <tr><td>SQL <code>PREPARE</code>, <code>EXECUTE</code>, or <code>DEALLOCATE</code>.</td><td>Use the driver's protocol-level prepared statements (<code>Parse</code>/<code>Bind</code>).</td></tr>
+        <tr><td><code>DISCARD ALL</code> as the pool reset query.</td><td>Remove it from the pool's release or reset hook.</td></tr>
+        <tr><td>PostgreSQL JDBC driver 42.2.x or older.</td><td>Upgrade to 42.7.x or newer.</td></tr>
+        <tr><td>Spark JDBC writer isolation <code>SET</code>.</td><td>Review the writer's <code>isolationLevel</code> setting.</td></tr>
+        <tr><td>Session advisory locks.</td><td>Use <code>pg_try_advisory_xact_lock</code>, or run lock-holding jobs on a direct connection.</td></tr>
+        <tr><td>Statements over 16 KB.</td><td>Batch or parameterize large <code>IN</code> lists.</td></tr>
+        <tr><td>Long transactions or sessions idle in transaction.</td><td>End the transaction before remote calls or other application work.</td></tr>
+        <tr><td>Pool fragmentation from per-worker <code>application_name</code>.</td><td>Use one <code>application_name</code> per service.</td></tr>
+      </tbody>
+    </table>
+  </div>
   <p data-feed-exclude>If borrow latency stays high after pinning falls, WalStack’s <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL performance review</a> can compare the proxy metrics with application pool behavior and database waits.</p>
 </ArticleLayout>

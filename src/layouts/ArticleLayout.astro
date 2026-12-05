@@ -6,6 +6,7 @@ import { offers, nextStep, type OfferKey } from '../data/offers';
 
 interface Props {
   title: string;
+  documentTitle?: string;
   description: string;
   eyebrow: string;
   published: string;
@@ -26,7 +27,7 @@ interface Props {
   faq?: { q: string; a: string }[];
 }
 
-const { title, description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, offerPanel = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
+const { title, documentTitle = `${title} — WalStack`, description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, offerPanel = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
 const details = offers[offer];
 const step = nextStep(offer, Astro.url.pathname);
 
@@ -57,7 +58,7 @@ const faqSchema = faq?.length ? {
   mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } }))
 } : undefined;
 ---
-<BaseLayout title={`${title} — WalStack`} description={description} schema={faqSchema ? [articleSchema, breadcrumbSchema, faqSchema] : [articleSchema, breadcrumbSchema]} ogType="article" published={published} updated={updated} {noindexFollow}>
+<BaseLayout title={documentTitle} description={description} schema={faqSchema ? [articleSchema, breadcrumbSchema, faqSchema] : [articleSchema, breadcrumbSchema]} ogType="article" published={published} updated={updated} {noindexFollow}>
   <article>
     <header class="container article-header">
       <nav class="article-breadcrumb small muted" aria-label="Breadcrumb"><a href="/insights">Guides</a><span aria-hidden="true"> / </span><span aria-current="page">{title}</span></nav>
