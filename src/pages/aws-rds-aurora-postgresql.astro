@@ -25,12 +25,14 @@ import CTA from '../components/CTA.astro';
   <PageHero
     eyebrow="Independent RDS and Aurora PostgreSQL consultant · fixed price"
     title="AWS RDS and Aurora PostgreSQL consultant for performance tuning and cost optimization"
-    description="Use workload evidence to separate expensive statements, plan problems, connection amplification, waits and configuration from genuine capacity constraints."
+    description="I use Database Insights, CloudWatch, and PostgreSQL statistics to find what drives high CPU, slow queries, connection pressure, or Aurora I/O costs. Your team can export the evidence without granting AWS account access."
     secondaryLabel="Request a scoped paid review"
     secondaryHref={contactHref('investigation', Astro.url.pathname)}
     secondaryTrack="primary_cta_click"
     secondaryOffer="investigation"
-  />
+  >
+    <p>This review uses the <a href="/postgresql-performance-investigation">fixed-price PostgreSQL investigation</a>. {site.investigationOffer.display}.</p>
+  </PageHero>
   <section>
     <div class="container grid three">
       <div class="card"><h2 class="card-heading">Workload concentration</h2><p>Which statements, calls and I/O patterns actually account for database time?</p></div>

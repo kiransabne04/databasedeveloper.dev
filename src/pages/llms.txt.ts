@@ -49,6 +49,7 @@ export const GET: APIRoute = () => {
     '## Contact',
     link('Contact', '/contact', `Enquiry form; email ${site.email}.`),
     link('About', '/about', `${site.personName}: background and links.`),
+    `- [LinkedIn (${site.brand})](${site.companyLinkedinUrl}): Company page for ${site.alternateName}.`,
     ''
   ].join('\n');
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

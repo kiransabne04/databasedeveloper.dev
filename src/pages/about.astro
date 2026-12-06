@@ -3,10 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ConversionActions from '../components/ConversionActions.astro';
 import Portrait from '../components/Portrait.astro';
 import { site } from '../config/site';
+import { personIdentity } from '../lib/schema';
+
+const profileSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: personIdentity.url,
+  mainEntity: personIdentity
+};
 ---
-<BaseLayout title="About Kiran Sabne, PostgreSQL Performance Consultant" description="I’m Kiran Sabne, an independent PostgreSQL performance consultant in India. I investigate slow RDS, Aurora and self-managed databases myself, asynchronously.">
+<BaseLayout title="About Kiran Sabne, PostgreSQL Performance Consultant" description="I’m Kiran Sabne, an independent PostgreSQL performance consultant in India. I investigate slow RDS, Aurora and self-managed databases myself, asynchronously." schema={profileSchema}>
   <header class="container hero intro"><div><p class="eyebrow">PostgreSQL performance consultant · India · remote, worldwide</p><h1>I'm Kiran Sabne.</h1>
-    <p class="lede">When a release slows your product down, you want to know what changed and what you can safely undo. That's the question I started WalStack to answer.</p></div><Portrait /></header>
+    <p class="lede">I founded WalStack to help engineering teams find what changed when production PostgreSQL slows down. I lead every investigation and write the report myself.</p></div><Portrait /></header>
   <section><div class="container prose"><h2>My background</h2>
     <p>I've worked in database and backend engineering for about 8 years. About 6 of those years have focused on PostgreSQL in production, including RDS and Aurora.</p>
     <p>As an independent <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consultant</a>, I work from Database Insights, CloudWatch and <code>pg_stat_statements</code> evidence rather than access to your AWS account.</p>
@@ -17,7 +25,7 @@ import { site } from '../config/site';
     <p>I'm based in India. Most work happens by email, with overlap for calls during US mornings and UK/EU afternoons.</p>
     <h2>Where to find my work</h2>
     <p>I built <a href={site.planReaderUrl} data-track="planreader_click">PlanReader</a> to help engineers read query plans. My experimental PostgreSQL extension, <a href={site.extensionUrl}>pg_stat_index_queries</a>, connects indexes to the queries that use them.</p>
-    <p>WalStack is <a href={site.directoryUrl}>listed in PostgreSQL.org's Professional Services directory</a>. You can also find me on <a href={site.linkedinUrl}>LinkedIn</a> and <a href={site.githubUrl}>GitHub</a>.</p>
+    <p>WalStack is <a href={site.directoryUrl}>listed in PostgreSQL.org's Professional Services directory</a> as {site.alternateName}. Follow the practice on <a href={site.companyLinkedinUrl}>LinkedIn (WalStack)</a>. You can also find me on <a href={site.linkedinUrl}>LinkedIn</a> and <a href={site.githubUrl}>GitHub</a>.</p>
     <ConversionActions />
   </div></section>
 </BaseLayout>

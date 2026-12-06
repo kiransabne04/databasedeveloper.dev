@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import type { OfferKey } from '../data/offers';
 import { site, nav } from '../config/site';
+import { personIdentity, practiceIdentity } from '../lib/schema';
 
 interface Props {
   serviceId?: OfferKey;
@@ -37,13 +38,12 @@ const isNotFound = Astro.url.pathname.replace(/\/$/, '') === '/404';
 const schemas = [
   {
     '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': site.url + '/#practice',
-    name: site.brand,
-    url: site.url,
+    ...practiceIdentity,
+    alternateName: site.alternateName,
     description: site.description,
     email: site.email,
-    founder: { '@id': site.url + '/#kiran' },
+    founder: { '@id': personIdentity['@id'] },
+    sameAs: [site.directoryUrl, site.companyLinkedinUrl],
     image: `${site.url}/og-default.png`,
     address: { '@type': 'PostalAddress', addressCountry: 'IN' },
     areaServed: 'Worldwide',
@@ -56,16 +56,13 @@ const schemas = [
     name: site.brand,
     alternateName: 'walstack.io',
     url: site.url,
-    publisher: { '@id': site.url + '/#practice' }
+    publisher: { '@id': practiceIdentity['@id'] }
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': site.url + '/#kiran',
-    name: site.personName,
+    ...personIdentity,
     jobTitle: 'Independent PostgreSQL performance consultant',
-    url: site.url + '/about',
-    worksFor: { '@id': site.url + '/#practice' },
+    worksFor: { '@id': practiceIdentity['@id'] },
     sameAs: [site.linkedinUrl, site.githubUrl, site.personalSiteUrl]
   },
   ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])

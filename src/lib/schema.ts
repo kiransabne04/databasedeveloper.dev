@@ -3,14 +3,21 @@ import { site } from '../config/site';
 export type Faq = { q: string; a: string };
 export type PriceOffer = { name: string; price: number; description?: string };
 
-const provider = {
-  '@type': 'ProfessionalService',
+export const practiceIdentity = {
+  '@type': 'Organization',
   '@id': site.url + '/#practice',
   name: site.brand,
-  founder: { '@type': 'Person', '@id': site.url + '/#kiran', name: site.personName }
+  url: site.url
 };
 
-/** Service structured data for a capability page, linked to the site-wide ProfessionalService. */
+export const personIdentity = {
+  '@type': 'Person',
+  '@id': site.url + '/#kiran',
+  name: site.personName,
+  url: site.url + '/about'
+};
+
+/** Service structured data linked to the site-wide organization. */
 export function serviceSchema(name: string, path: string, description: string, offers?: PriceOffer[]) {
   return {
     '@context': 'https://schema.org',
@@ -20,7 +27,7 @@ export function serviceSchema(name: string, path: string, description: string, o
     description,
     url: site.url + path,
     areaServed: 'Worldwide',
-    provider,
+    provider: { ...practiceIdentity, founder: personIdentity },
     ...(offers?.length ? {
       offers: offers.map((o) => ({
         '@type': 'Offer',
@@ -29,7 +36,7 @@ export function serviceSchema(name: string, path: string, description: string, o
         priceCurrency: 'USD',
         ...(o.description ? { description: o.description } : {}),
         url: site.url + path,
-        seller: { '@id': site.url + '/#practice' }
+        seller: { '@id': practiceIdentity['@id'] }
       }))
     } : {})
   };
