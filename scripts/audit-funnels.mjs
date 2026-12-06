@@ -123,6 +123,8 @@ ok(sitemapEntries.length > 0 && sitemapEntries.every((entry) => /<lastmod>\d{4}-
 const footer = page('/').match(/<footer[\s\S]*?<\/footer>/)?.[0] || '';
 ok(!footer.includes('href="/sql-server-performance"') && !footer.includes('mssqlserver.dev') && footer.includes('href="/how-it-works"') && footer.includes('href="/aws-rds-aurora-postgresql"'), 'Footer should be PostgreSQL-only and link How it works and RDS');
 const organizationId = 'https://walstack.io/#organization';
+const personId = 'https://walstack.io/#person';
+const companyPeerlist = 'https://peerlist.io/walstack';
 const companyLinkedIn = 'https://www.linkedin.com/company/walstack-labs';
 const directoryEurope = 'https://www.postgresql.org/support/professional_support/europe/';
 const fullReference = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
@@ -132,7 +134,7 @@ for (const [route, prices] of Object.entries(servicePages)) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   const service = nodes.find((n) => n['@type'] === 'Service');
   const faqNode = nodes.find((n) => n['@type'] === 'FAQPage');
-  ok(service?.provider?.['@id'] === organizationId && service.provider.founder?.name === 'Kiran Sabne', `${route} Service provider`);
+  ok(service?.provider?.['@id'] === organizationId && service.provider.founder?.['@id'] === personId && service.provider.founder.name === 'Kiran Sabne', `${route} Service provider`);
   ok(nodes.some((n) => n['@type'] === 'BreadcrumbList'), `${route} BreadcrumbList`);
   ok(faqNode?.mainEntity?.length >= 4, `${route} FAQPage with 4+ questions`);
   for (const q of faqNode?.mainEntity || []) {
@@ -156,8 +158,8 @@ for (const route of ['/', '/pricing', '/partners']) {
   const founder = nodes.find((n) => n['@id'] === org?.founder?.['@id']);
   ok(org?.['@type'] === 'ProfessionalService' && org.name === 'WalStack' && org.alternateName === 'WalStack Labs' && org.url === 'https://walstack.io', `${route} organization identity`);
   ok(org.priceRange === '$450 - $900' && org.knowsAbout.length === 7, `${route} business price range and expertise`);
-  ok(org.sameAs.includes(companyLinkedIn) && org.sameAs.includes(directoryEurope), `${route} company identity links`);
-  ok(founder?.worksFor?.['@id'] === organizationId && founder.sameAs.includes('https://github.com/kiransabne04') && founder.sameAs.includes('https://www.linkedin.com/in/kiransabne/'), `${route} founder identity links`);
+  ok([companyLinkedIn, companyPeerlist, directoryEurope].every((url) => org.sameAs.includes(url)), `${route} company identity links`);
+  ok(founder?.['@id'] === personId && founder.worksFor?.['@id'] === organizationId && founder.sameAs.includes('https://github.com/kiransabne04') && founder.sameAs.includes('https://www.linkedin.com/in/kiransabne/'), `${route} founder identity links`);
   ok(org.sameAs.every((url) => !founder.sameAs.includes(url)), `${route} company and founder profiles must identify their respective entities`);
   ok(nodes.some((n) => n['@type'] === 'WebSite' && n.url === 'https://walstack.io' && n.publisher?.['@id'] === organizationId), `${route} WebSite schema`);
 }
@@ -184,9 +186,9 @@ const comparison = main('/pricing').match(/id="consulting-comparison"[\s\S]*?<ta
 ok((comparison.match(/scope="col"/g) || []).length === 4 && (comparison.match(/scope="row"/g) || []).length === 4, 'Consulting comparison needs column and row headers');
 
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
-ok(llms.startsWith('# WalStack\n') && llms.includes('up to 5 accepted reviews a month'), 'llms.txt identity and snapshot cap');
+ok(llms.startsWith('# WalStack\n') && llms.includes('Up to 5 accepted reviews a month'), 'llms.txt identity and snapshot cap');
 for (const [filename, document] of [['llms.txt', llms], ['llms-full.txt', fullReference]]) {
-  ok(['WalStack Labs', companyLinkedIn, directoryEurope, '28 February 2027', '1 March 2027', '$450 USD', '$750 USD', '$600 USD', '$900 USD', 'hello@walstack.io'].every((fact) => document.includes(fact)), `${filename} needs brand, deadline, price and contact details`);
+  ok(['WalStack Labs', companyLinkedIn, companyPeerlist, directoryEurope, '28 February 2027', '1 March 2027', '$0 USD', '$450 USD', '$750 USD', '$600 USD', '$900 USD', 'hello@walstack.io'].every((fact) => document.includes(fact)), `${filename} needs brand, deadline, price and contact details`);
   for (const [, path, fragment] of document.matchAll(/\]\(https:\/\/walstack\.io(\/[^)#?]*)(?:#([^)]+))?\)/g)) {
     const target = path.endsWith('.txt') ? readFileSync(join(dist, path.slice(1)), 'utf8') : page(path);
     ok(target && (!fragment || target.includes(`id="${fragment}"`)), `${filename} links to missing destination ${path}${fragment ? '#' + fragment : ''}`);

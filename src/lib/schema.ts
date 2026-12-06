@@ -12,7 +12,7 @@ export const practiceIdentity = {
 
 export const personIdentity = {
   '@type': 'Person',
-  '@id': site.url + '/#kiran',
+  '@id': site.url + '/#person',
   name: site.personName,
   url: site.url + '/about'
 };

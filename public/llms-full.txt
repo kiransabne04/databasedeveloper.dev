@@ -3,7 +3,7 @@
 > WalStack is Kiran Sabne’s independent PostgreSQL consulting practice for SaaS engineering teams. WalStack Labs is the name used in the PostgreSQL.org directory. Work is remote from India. Kiran personally evaluates the evidence, writes the report, and reviews it with your team.
 
 - Website: [WalStack](https://walstack.io/)
-- Company profile: [WalStack Labs on LinkedIn](https://www.linkedin.com/company/walstack-labs)
+- Company profiles: [WalStack Labs on LinkedIn](https://www.linkedin.com/company/walstack-labs) and [WalStack on Peerlist](https://peerlist.io/walstack)
 - Directory listing: [PostgreSQL.org Europe](https://www.postgresql.org/support/professional_support/europe/) and [PostgreSQL.org Asia](https://www.postgresql.org/support/professional_support/asia/)
 - Founder: [Kiran Sabne](https://walstack.io/about), [personal LinkedIn](https://www.linkedin.com/in/kiransabne/), and [GitHub](https://github.com/kiransabne04)
 - Published prices: [PostgreSQL consulting pricing](https://walstack.io/pricing)
@@ -15,7 +15,9 @@
 
 **Scope.** One production PostgreSQL database on Amazon RDS, Aurora PostgreSQL, or self-managed infrastructure. Common issues include a regression after deployment, high CPU, unexpected database cost, lock waits, connection exhaustion, and slow queries where the main cause is unknown.
 
-**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD, invoiced upfront. Delivery is 3 business days after WalStack receives read-only access or usable script output. A full refund applies if the report contains no recommendation backed by evidence from the customer’s system.
+**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD, invoiced upfront. Delivery is 3 business days after WalStack receives read-only access or usable script output.
+
+**Refund guarantee.** A full refund applies if the report contains no recommendation backed by evidence from the customer’s system, such as a statistic, execution plan, or log line. The guarantee applies to the report’s evidence and recommendations.
 
 **Inputs.** The symptom, its time window, recent releases or configuration changes, and either a read-only monitoring role or output your team collects. WalStack uses statement statistics, wait events, blocking sessions, I/O, table health, query plans, and existing logs as available. On AWS, bring CloudWatch and Database Insights views for the same period.
 
@@ -49,7 +51,7 @@ I say so in the report and ask for the smallest extra measurement that would tel
 
 **Scope.** The same fixed-price investigation applied to one RDS or Aurora PostgreSQL database. It covers high CPU, slow SQL, wait events, query plan regressions, RDS Proxy session pinning, connection pressure, storage and I/O limits, and workload-driven Aurora I/O costs.
 
-**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD. The written report is due 3 business days after WalStack receives read-only access or usable evidence.
+**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD. The written report is due 3 business days after WalStack receives read-only access or usable evidence. The performance investigation refund guarantee applies to this review.
 
 **Inputs.** Your team can export Database Insights load by SQL statement and wait event, CloudWatch metrics, parameter settings, relevant logs and RDS events, proxy metrics when relevant, and the output of a read-only SQL script. AWS account access and production write access are unnecessary.
 
@@ -93,7 +95,7 @@ Only if sessions are not pinned. Pinned sessions keep a backend connection each,
 
 **Scope.** One PostgreSQL cluster and its proposed target version on RDS, Aurora, or self-managed PostgreSQL. WalStack checks major-version compatibility and workload regression risk. The customer runs the rehearsal and production upgrade.
 
-**Price and delivery.** $600 USD founding price, then $900 USD standard. The schedule is agreed when scoping the review.
+**Price and delivery.** $600 USD founding price, then $900 USD standard. WalStack confirms the delivery date when scoping the review. The assessment uses read-only evidence.
 
 **Inputs.** Current exact version, proposed target, hosting platform, extensions, drivers, ORMs, CDC and replication dependencies, previous rehearsal evidence if available, and a query baseline.
 
@@ -131,7 +133,7 @@ No. It covers any major-version upgrade. PostgreSQL 14 is the urgent case becaus
 
 [Canonical service page and SQL download](https://walstack.io/snapshot)
 
-**Scope and price.** A free first look at one production PostgreSQL database, version 13 or newer, on RDS, Aurora, or a self-managed server. WalStack accepts up to five snapshots per month. For accepted snapshots, three findings arrive by email within 2 business days of acceptance.
+**Scope and price.** $0 USD for a first look at one production PostgreSQL database, version 13 or newer, on RDS, Aurora, or a self-managed server. WalStack accepts up to five snapshots per month. For accepted snapshots, three findings arrive by email within 2 business days of acceptance.
 
 **Inputs and deliverables.** Run the read-only SQL collector with a monitoring role. Review the local output, redact it, and submit the file. A second capture about an hour later helps compare changes. WalStack explains what stands out, why it matters, and what to check next. Files are used for the findings and normally deleted after 30 days.
 

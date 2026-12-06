@@ -43,7 +43,7 @@ const schemas = [
     description: site.description,
     email: site.email,
     founder: { '@id': personIdentity['@id'] },
-    sameAs: [site.companyLinkedinUrl, site.europeDirectoryUrl, site.directoryUrl],
+    sameAs: [site.companyLinkedinUrl, site.companyPeerlistUrl, site.europeDirectoryUrl, site.directoryUrl],
     priceRange: '$450 - $900',
     image: `${site.url}/og-default.png`,
     address: { '@type': 'PostalAddress', addressCountry: 'IN' },
