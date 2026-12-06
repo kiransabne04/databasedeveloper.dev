@@ -122,16 +122,24 @@ const sitemapEntries = [...sitemap.matchAll(/<url>(.*?)<\/url>/gs)].map((m) => m
 ok(sitemapEntries.length > 0 && sitemapEntries.every((entry) => /<lastmod>\d{4}-\d{2}-\d{2}/.test(entry)), 'Every sitemap URL needs a lastmod date');
 const footer = page('/').match(/<footer[\s\S]*?<\/footer>/)?.[0] || '';
 ok(!footer.includes('href="/sql-server-performance"') && !footer.includes('mssqlserver.dev') && footer.includes('href="/how-it-works"') && footer.includes('href="/aws-rds-aurora-postgresql"'), 'Footer should be PostgreSQL-only and link How it works and RDS');
+const organizationId = 'https://walstack.io/#organization';
+const companyLinkedIn = 'https://www.linkedin.com/company/walstack-labs';
+const directoryEurope = 'https://www.postgresql.org/support/professional_support/europe/';
+const fullReference = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
 const servicePages = { '/postgresql-performance-investigation': [450, 750], '/postgresql-upgrade-readiness': [600, 900], '/aws-rds-aurora-postgresql': [450, 750], '/snapshot': [0], '/query-rescue': null, '/database-code-review': null };
 const faqSets = {};
 for (const [route, prices] of Object.entries(servicePages)) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   const service = nodes.find((n) => n['@type'] === 'Service');
   const faqNode = nodes.find((n) => n['@type'] === 'FAQPage');
-  ok(service?.provider?.['@id'] === 'https://walstack.io/#practice' && service.provider.founder?.name === 'Kiran Sabne', `${route} Service provider`);
+  ok(service?.provider?.['@id'] === organizationId && service.provider.founder?.name === 'Kiran Sabne', `${route} Service provider`);
   ok(nodes.some((n) => n['@type'] === 'BreadcrumbList'), `${route} BreadcrumbList`);
   ok(faqNode?.mainEntity?.length >= 4, `${route} FAQPage with 4+ questions`);
-  for (const q of faqNode?.mainEntity || []) ok(page(route).includes(q.name.replace(/&/g, '&amp;')), `${route} FAQ question must be visible: ${q.name}`);
+  for (const q of faqNode?.mainEntity || []) {
+    ok(page(route).includes(q.name.replace(/&/g, '&amp;')), `${route} FAQ question must be visible: ${q.name}`);
+    ok(fullReference.includes(`### ${q.name}\n\n${q.acceptedAnswer.text}`), `llms-full.txt FAQ out of sync: ${q.name}`);
+  }
+  ok(service.offers?.every((offer) => offer.seller?.['@id'] === organizationId) ?? true, `${route} offer seller identity`);
   faqSets[route] = (faqNode?.mainEntity || []).map((q) => q.name);
   if (prices) ok(JSON.stringify((service.offers || []).map((o) => Number(o.price))) === JSON.stringify(prices) && service.offers.every((o) => o.priceCurrency === 'USD'), `${route} offers should be ${prices.join('/')} USD`);
 }
@@ -144,20 +152,46 @@ const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
 ok(robots.includes('Sitemap: https://walstack.io/sitemap-index.xml') && !/Disallow:\s*\/\s*$/m.test(robots), 'robots.txt');
 for (const route of ['/', '/pricing', '/partners']) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
-  const org = nodes.find((n) => n['@id'] === 'https://walstack.io/#practice');
-  ok(org?.name === 'WalStack' && org.url === 'https://walstack.io', `${route} organization identity`);
-  ok(nodes.some((n) => n['@type'] === 'WebSite' && n.url === 'https://walstack.io'), `${route} WebSite schema`);
+  const org = nodes.find((n) => n['@id'] === organizationId);
+  const founder = nodes.find((n) => n['@id'] === org?.founder?.['@id']);
+  ok(org?.['@type'] === 'ProfessionalService' && org.name === 'WalStack' && org.alternateName === 'WalStack Labs' && org.url === 'https://walstack.io', `${route} organization identity`);
+  ok(org.priceRange === '$450 - $900' && org.knowsAbout.length === 7, `${route} business price range and expertise`);
+  ok(org.sameAs.includes(companyLinkedIn) && org.sameAs.includes(directoryEurope), `${route} company identity links`);
+  ok(founder?.worksFor?.['@id'] === organizationId && founder.sameAs.includes('https://github.com/kiransabne04') && founder.sameAs.includes('https://www.linkedin.com/in/kiransabne/'), `${route} founder identity links`);
+  ok(org.sameAs.every((url) => !founder.sameAs.includes(url)), `${route} company and founder profiles must identify their respective entities`);
+  ok(nodes.some((n) => n['@type'] === 'WebSite' && n.url === 'https://walstack.io' && n.publisher?.['@id'] === organizationId), `${route} WebSite schema`);
 }
 
 for (const route of ['/sql-server-performance', '/pgvector-performance', '/snowflake-performance', '/olap-analytical-performance', '/aws-rds-aurora-postgresql', '/postgresql-performance-investigation', '/postgresql-upgrade-readiness']) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   const service = nodes.find((n) => n['@type'] === 'Service');
-  ok(service && service.provider?.['@id'] === 'https://walstack.io/#practice', `${route} needs Service schema linked to the practice`);
+  ok(service && service.provider?.['@id'] === organizationId, `${route} needs Service schema linked to the practice`);
 }
 ok(page('/').includes('<meta name="viewport" content="width=device-width, initial-scale=1"'), 'Viewport must set initial-scale=1');
+const answerHeadings = {
+  '/aws-rds-aurora-postgresql': ['audit-cost', 'production-access', 'review-scope'],
+  '/postgresql-performance-investigation': ['investigation-deliverables', 'investigation-turnaround', 'investigation-price'],
+  '/postgresql-upgrade-readiness': ['postgresql-14-deadline', 'upgrade-deliverables', 'upgrade-price']
+};
+for (const [route, ids] of Object.entries(answerHeadings)) {
+  for (const id of ids) {
+    const answer = main(route).match(new RegExp(`<h2\\b[^>]*id="${id}"[^>]*>[^<]+\\?</h2>\\s*<p>(.*?)</p>`, 's'));
+    const words = answer?.[1].replace(/<[^>]*>/g, '').trim().split(/\s+/).length;
+    ok(words >= 40 && words <= 60, `${route}#${id} needs a question followed by a 40–60 word answer (found ${words ?? 0})`);
+  }
+}
+const comparison = main('/pricing').match(/id="consulting-comparison"[\s\S]*?<table>([\s\S]*?)<\/table>/)?.[1] || '';
+ok((comparison.match(/scope="col"/g) || []).length === 4 && (comparison.match(/scope="row"/g) || []).length === 4, 'Consulting comparison needs column and row headers');
+
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
-ok(llms.startsWith('# WalStack\n') && llms.includes('one person, not a firm') && llms.includes('up to 5 accepted reviews a month'), 'llms.txt identity, honesty note and snapshot cap');
-for (const [, path] of llms.matchAll(/\]\(https:\/\/walstack\.io(\/[^)]*)\)/g)) ok(page(path), `llms.txt links to missing page ${path}`);
+ok(llms.startsWith('# WalStack\n') && llms.includes('up to 5 accepted reviews a month'), 'llms.txt identity and snapshot cap');
+for (const [filename, document] of [['llms.txt', llms], ['llms-full.txt', fullReference]]) {
+  ok(['WalStack Labs', companyLinkedIn, directoryEurope, '28 February 2027', '1 March 2027', '$450 USD', '$750 USD', '$600 USD', '$900 USD', 'hello@walstack.io'].every((fact) => document.includes(fact)), `${filename} needs brand, deadline, price and contact details`);
+  for (const [, path, fragment] of document.matchAll(/\]\(https:\/\/walstack\.io(\/[^)#?]*)(?:#([^)]+))?\)/g)) {
+    const target = path.endsWith('.txt') ? readFileSync(join(dist, path.slice(1)), 'utf8') : page(path);
+    ok(target && (!fragment || target.includes(`id="${fragment}"`)), `${filename} links to missing destination ${path}${fragment ? '#' + fragment : ''}`);
+  }
+}
 
 // 4. Redirects: old domain reaches its final URL in one hop; slash variants collapse.
 ok(vercel.trailingSlash === false, 'trailingSlash must be false so /path/ redirects to /path');

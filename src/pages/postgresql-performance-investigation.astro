@@ -40,7 +40,8 @@ const faq: Faq[] = [
       <li><strong>Table health:</strong> dead tuples, last autovacuum and analyze times in <code>pg_stat_user_tables</code>, and transaction age.</li>
       <li><strong>Plans:</strong> existing <code>auto_explain</code> or slow-query log entries first. <code>EXPLAIN (ANALYZE, BUFFERS)</code> only with your approval, because it runs the query.</li>
     </ul>
-    <h2>What the report contains</h2>
+    <h2 id="investigation-deliverables">What do I get from a PostgreSQL performance investigation?</h2>
+    <p>You get a written diagnosis for one production PostgreSQL database. The report ties each finding to query statistics, a plan, or a log entry, then ranks changes by impact and risk. It includes SQL where applicable, lock risks, rollback steps, and validation checks, plus a 45-minute review call and a 14-day follow-up.</p>
     <ul>
       <li>A timeline that lines up the slowdown with releases, data growth and configuration changes.</li>
       <li>Each finding with its severity, confidence and the statistic, plan or log line it rests on.</li>
@@ -58,15 +59,16 @@ CREATE INDEX CONCURRENTLY orders_tenant_created_idx
       lockRisk="The role reset takes no table lock and applies to new sessions, so recycle the pool. CREATE INDEX CONCURRENTLY takes SHARE UPDATE EXCLUSIVE, which does not block reads or writes, but it waits for older transactions and leaves an INVALID index if it fails."
       validation="Same pg_stat_statements queryid over the same window: mean 0.03 ms after the index. No auto_explain entries above 100 ms for the small tenants."
       source={{ href: '/sample-report', label: 'Read the full sample report' }} />
-    <h2>How the three business days work</h2>
-    <p>The clock starts when I have read-only access or the output of scripts you run. You keep control of production changes.</p>
+    <h2 id="investigation-turnaround">How long does a PostgreSQL performance investigation take?</h2>
+    <p>WalStack delivers the report in {site.investigationTurnaround} after receiving read-only access or your script output. I match the symptom to a time window, check which explanations fit the data, and write up the smallest changes worth testing. Your team decides when to apply those changes and keeps control of production.</p>
     <ol><li><strong>Day 1.</strong> I match the symptom to a time window. I compare query timings with traffic, database activity and recent releases.</li>
       <li><strong>Day 2.</strong> I check which explanations fit. If two causes look alike, I ask for the smallest extra check that could distinguish them.</li>
       <li><strong>Day 3.</strong> I send the report with the proposed SQL, risks, rollback steps and before-and-after checks. You get a 45-minute review call.</li></ol>
     <h2>What can the data prove?</h2>
     <p>Two captures can show that one query accounted for most of the extra database time. A single total can't tell me when the increase began.</p>
     <p>If history is missing or the problem didn't recur, I say so. I explain which next measurement would settle the question.</p>
-    <h2>Price and refund</h2><p><strong>{site.investigationOffer.display}.</strong> Paid upfront in USD. If the report contains no recommendation backed by evidence from your system, you get a full refund. A recommendation counts when it cites the statistic, plan or log line it rests on. Results after you apply a change are not part of the refund condition.</p>
+    <h2 id="investigation-price">How much does a PostgreSQL performance investigation cost?</h2>
+    <p>WalStack charges {site.investigationOffer.display}, paid upfront in USD for one production database on RDS, Aurora, or self-managed PostgreSQL. The full fee is refundable if the report contains no recommendation backed by evidence from your system, such as a statistic, plan, or log line. The refund condition applies to the report itself.</p>
     <p>WalStack is <a href={site.directoryUrl}>listed in PostgreSQL.org's Professional Services directory</a>.</p>
     <ServiceFAQ items={faq} /><ConversionActions offer="investigation" />
   </div></section>
