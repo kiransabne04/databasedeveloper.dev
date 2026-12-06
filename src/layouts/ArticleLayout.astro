@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import { site } from '../config/site';
 import ConversionActions from '../components/ConversionActions.astro';
 import { offers, nextStep, type OfferKey } from '../data/offers';
+import { personIdentity, practiceIdentity } from '../lib/schema';
 
 interface Props {
   title: string;
@@ -39,8 +40,8 @@ const articleSchema = {
   description,
   mainEntityOfPage: pageUrl,
   image: `${site.url}/og-default.png`,
-  author: { '@type': 'Person', '@id': `${site.url}/#kiran`, name: site.personName, url: `${site.url}/about` },
-  publisher: { '@type': 'Organization', '@id': `${site.url}/#practice`, name: site.brand, url: site.url, logo: `${site.url}/og-default.png` },
+  author: personIdentity,
+  publisher: practiceIdentity,
   datePublished: published,
   dateModified: updated
 };

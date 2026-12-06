@@ -18,8 +18,10 @@ const faq: Faq[] = [
 <BaseLayout title="PostgreSQL Performance Tuning & Slowdown Audit | WalStack" description={description}
   schema={servicePageSchema({ name: 'PostgreSQL performance tuning and slowdown audit', path: '/postgresql-performance-investigation', description, breadcrumb: 'PostgreSQL performance tuning and slowdown audit', faq, offers: investigationOffers })}>
   <header class="container hero"><p class="eyebrow">Postgres Slowdown Investigation · fixed price</p><h1>PostgreSQL performance tuning and slowdown audit</h1>
-    <p class="lede">Find out why pages slowed down or the database bill went up. Get a written fix your engineers can test and undo.</p>
-    <p>{site.investigationOffer.display}. Paid upfront.</p><ConversionActions offer="investigation" /></header>
+    <p class="lede">A fixed-price investigation of one production PostgreSQL database on RDS, Aurora, or self-managed PostgreSQL. Get a written report with the evidence behind each finding, the fixes to try first, and a rollback and validation plan.</p>
+    <p>{site.investigationOffer.display}. Paid upfront in USD. The report arrives in {site.investigationTurnaround} after I receive read-only access or your script output.</p>
+    <p><a href="/sample-report" data-track="sample_report_click" data-offer="investigation">See the sample investigation report</a>, based on a synthetic PostgreSQL lab.</p>
+    <ConversionActions offer="investigation" /></header>
   <section><div class="container prose"><h2>Who it's for</h2>
     <p>You run one production database on RDS, Aurora or self-managed PostgreSQL. Something changed, and the engineer who knows the database needs a second pair of eyes. It is a fixed-price performance audit of one production database, not a retainer.</p>
     <p>On RDS or Aurora, I also read Database Insights and CloudWatch for the same window. See <a href="/aws-rds-aurora-postgresql">what each AWS source can and can't answer</a>.</p>

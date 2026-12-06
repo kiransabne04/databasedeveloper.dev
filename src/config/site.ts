@@ -1,5 +1,6 @@
 export const site = {
   brand: 'WalStack',
+  alternateName: 'WalStack Labs',
   legalName: 'WalStack',
   url: 'https://walstack.io',
   description:
@@ -7,6 +8,7 @@ export const site = {
   email: 'hello@walstack.io',
   personName: 'Kiran Sabne',
   linkedinUrl: 'https://www.linkedin.com/in/kiransabne/',
+  companyLinkedinUrl: 'https://linkedin.com/company/walstack-labs',
   githubUrl: 'https://github.com/kiransabne04',
   personalSiteUrl: 'https://kiransabne.dev',
   planReaderUrl: 'https://www.planreader.dev/',
