@@ -2,7 +2,7 @@
 
 > WalStack, also listed as WalStack Labs, is Kiran Sabne’s independent PostgreSQL performance consulting practice for SaaS engineering teams. It offers read-only, fixed-price reviews for Amazon RDS, Aurora PostgreSQL, and self-managed PostgreSQL.
 
-Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. Published fixed-price reviews are $450 USD for the first three investigation clients, then $750 USD, and $600 USD founding / $900 USD standard for one upgrade readiness assessment. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
+Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. The Free Snapshot is $0 USD. The Slowdown Investigation is $450 USD for the first three clients, then $750 USD. PostgreSQL 14 Upgrade Readiness is $600 USD at the founding price and $900 USD at the standard price. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
 
 ## Start here
 - [WalStack](https://walstack.io/): Canonical homepage.
@@ -14,7 +14,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [AWS RDS & Aurora PostgreSQL Performance Tuning Consultant](https://walstack.io/aws-rds-aurora-postgresql): High CPU, slow queries, connection pressure, RDS Proxy pinning and Aurora I/O cost, from Database Insights and CloudWatch evidence. Priced as the slowdown audit.
 - [PostgreSQL Slow Query Optimization & Plan Review](https://walstack.io/query-rescue): One known slow PostgreSQL statement reviewed with its plan: ranked fixes, lock risk and a before-and-after check.
 - [PostgreSQL Schema & Migration Code Review](https://walstack.io/database-code-review): One schema change, migration or database pull request reviewed for locks, rollout order and performance risk before it ships.
-- [Free PostgreSQL Health Check & Performance Snapshot](https://walstack.io/snapshot): One read-only script; up to 5 accepted reviews a month, 3 written findings each.
+- [Free PostgreSQL Health Check & Performance Snapshot](https://walstack.io/snapshot): $0 USD for one read-only script and three written findings within 2 business days of acceptance. Up to 5 accepted reviews a month.
 - [PostgreSQL Consultant for Agencies and Fractional CTOs](https://walstack.io/partners): How partner engagements, confidentiality and white label work.
 - [PostgreSQL Consulting Pricing](https://walstack.io/pricing): All published prices in USD.
 - [How a PostgreSQL investigation works](https://walstack.io/how-it-works): The steps from a slow page to a checked fix.
@@ -73,3 +73,4 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [Contact](https://walstack.io/contact): Enquiry form; email hello@walstack.io.
 - [About](https://walstack.io/about): Kiran Sabne: background and links.
 - [LinkedIn (WalStack)](https://www.linkedin.com/company/walstack-labs): Company page for WalStack Labs.
+- [Peerlist (WalStack)](https://peerlist.io/walstack): WalStack company profile.

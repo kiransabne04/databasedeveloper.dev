@@ -54,7 +54,7 @@ const faq: Faq[] = [
       <li>Queries your customers depend on, their response times and how PostgreSQL runs them today.</li></ul>
     <p>Most teams leaving PostgreSQL 14 choose 17 or 18 as the target. I check which one your extensions, drivers and platform support before you commit to it.</p>
     <h2 id="upgrade-deliverables">What does a PostgreSQL upgrade readiness assessment deliver?</h2>
-    <p>You get a written list of compatibility blockers, a recommended upgrade path, a baseline for your busiest queries, and checks to run on a test copy. The report defines when to proceed, stop, or roll back and how to handle writes accepted after the switch. Your team runs the production upgrade.</p>
+    <p>WalStack uses read-only evidence and the results of any rehearsal to document compatibility blockers, recommend an upgrade path, and record a baseline for key queries. The report defines when to proceed, stop, or roll back and how to handle writes accepted after cutover. Your engineering team runs the production upgrade.</p>
     <p><a href="/sample-upgrade-readiness-report">See a sample upgrade report</a>. I built it on a demo database.</p>
     <h2>Query regression testing and the rollback plan</h2>
     <p>On self-managed PostgreSQL, <code>pg_upgrade --check</code> tests whether the old and new installations are compatible. It can't predict how quickly an important query will run.</p>
@@ -73,7 +73,7 @@ pg_checksums --enable -D /var/lib/postgresql/14/main`}
       validation="pg_controldata on both data directories shows the same data checksum version, and pg_upgrade --check passes."
       source={{ href: '/insights/pg-upgrade-check-failures', label: 'All pg_upgrade --check failures from the lab run' }} />
     <h2 id="upgrade-price">How much does a PostgreSQL upgrade readiness assessment cost?</h2>
-    <p>WalStack charges a fixed USD price for one PostgreSQL cluster and its proposed target version: {site.upgradeOffer.display}. The assessment covers compatibility, query regression risk, rehearsal checks, and rollback planning. Bring your current version, hosting platform, and intended upgrade date. Your team remains responsible for the production cutover.</p>
+    <p>A WalStack readiness assessment covers one PostgreSQL cluster and its proposed target version at a fixed USD price of {site.upgradeOffer.display}. WalStack confirms the delivery date when scoping the review. The assessment uses read-only evidence to document compatibility risks, a query performance baseline, and rehearsal and rollback steps your team can use.</p>
     <ServiceFAQ items={faq} />
     <ConversionActions offer="upgrade" call="Book a 15-minute call" />
   </div></section>
