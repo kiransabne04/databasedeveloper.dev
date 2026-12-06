@@ -4,8 +4,8 @@ export type Faq = { q: string; a: string };
 export type PriceOffer = { name: string; price: number; description?: string };
 
 export const practiceIdentity = {
-  '@type': 'Organization',
-  '@id': site.url + '/#practice',
+  '@type': 'ProfessionalService',
+  '@id': site.url + '/#organization',
   name: site.brand,
   url: site.url
 };
@@ -17,7 +17,7 @@ export const personIdentity = {
   url: site.url + '/about'
 };
 
-/** Service structured data linked to the site-wide organization. */
+/** Service structured data linked to the WalStack business entity. */
 export function serviceSchema(name: string, path: string, description: string, offers?: PriceOffer[]) {
   return {
     '@context': 'https://schema.org',

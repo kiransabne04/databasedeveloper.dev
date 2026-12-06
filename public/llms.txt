@@ -1,0 +1,75 @@
+# WalStack
+
+> WalStack, also listed as WalStack Labs, is Kiran Sabne’s independent PostgreSQL performance consulting practice for SaaS engineering teams. It offers read-only, fixed-price reviews for Amazon RDS, Aurora PostgreSQL, and self-managed PostgreSQL.
+
+Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. Published fixed-price reviews are $450 USD for the first three investigation clients, then $750 USD, and $600 USD founding / $900 USD standard for one upgrade readiness assessment. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
+
+## Start here
+- [WalStack](https://walstack.io/): Canonical homepage.
+- [Full service reference](https://walstack.io/llms-full.txt): Full scopes, deliverables, frequently asked questions, and contact information.
+
+## Services
+- [PostgreSQL Performance Tuning & Slowdown Audit](https://walstack.io/postgresql-performance-investigation): Fixed-price audit of one production PostgreSQL database: the cause, the SQL fix, its lock risk, rollback and a 14-day check. $450 for my first 3 clients, then $750.
+- [PostgreSQL 14 Upgrade Readiness Assessment for RDS & Aurora](https://walstack.io/postgresql-upgrade-readiness): Blockers, a query baseline, regression checks and a rollback plan for a major-version upgrade, before RDS standard support for 14 ends on 28 February 2027. $600 founding price, then $900.
+- [AWS RDS & Aurora PostgreSQL Performance Tuning Consultant](https://walstack.io/aws-rds-aurora-postgresql): High CPU, slow queries, connection pressure, RDS Proxy pinning and Aurora I/O cost, from Database Insights and CloudWatch evidence. Priced as the slowdown audit.
+- [PostgreSQL Slow Query Optimization & Plan Review](https://walstack.io/query-rescue): One known slow PostgreSQL statement reviewed with its plan: ranked fixes, lock risk and a before-and-after check.
+- [PostgreSQL Schema & Migration Code Review](https://walstack.io/database-code-review): One schema change, migration or database pull request reviewed for locks, rollout order and performance risk before it ships.
+- [Free PostgreSQL Health Check & Performance Snapshot](https://walstack.io/snapshot): One read-only script; up to 5 accepted reviews a month, 3 written findings each.
+- [PostgreSQL Consultant for Agencies and Fractional CTOs](https://walstack.io/partners): How partner engagements, confidentiality and white label work.
+- [PostgreSQL Consulting Pricing](https://walstack.io/pricing): All published prices in USD.
+- [How a PostgreSQL investigation works](https://walstack.io/how-it-works): The steps from a slow page to a checked fix.
+- [pgvector performance review](https://walstack.io/pgvector-performance): HNSW and IVFFlat choices, recall and latency, filtered search.
+
+## Problems
+- [PostgreSQL performance problems](https://walstack.io/problems): Symptom-first triage pages.
+- [High PostgreSQL CPU](https://walstack.io/problems/postgresql-high-cpu): Evidence to collect before scaling the instance.
+- [PostgreSQL lock contention](https://walstack.io/problems/postgresql-lock-contention): Blocking sessions, DDL lock queues and idle transactions.
+- [PostgreSQL plan regression](https://walstack.io/problems/postgresql-plan-regression): Plans, row estimates, statistics and generic plans.
+- [PostgreSQL connection exhaustion](https://walstack.io/problems/postgresql-connection-exhaustion): Pool budgets, idle-in-transaction sessions and RDS Proxy.
+
+## Evidence
+- [Sample investigation report](https://walstack.io/sample-report): Report format, built on a demo database.
+- [Sample upgrade readiness report](https://walstack.io/sample-upgrade-readiness-report): Synthetic PostgreSQL 14 to 18 decision record.
+- [Lab case studies](https://walstack.io/case-studies): Reproduced problems on generated data.
+- [Lab: DDL lock queue](https://walstack.io/case-studies/lab-lock-queue): One idle transaction, a waiting migration, then reads stop.
+- [Lab: generic plan regression](https://walstack.io/case-studies/lab-generic-plan-regression): A plan setting that helped large tenants and stalled small ones.
+- [Evidence collector](https://walstack.io/evidence-collection): The read-only collection script and what it reads.
+- [Lab scripts and outputs](https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs): Reproducible scripts behind the guides.
+- [pg_stat_index_queries](https://github.com/kiransabne04/pg_stat_index_queries): Experimental open-source PostgreSQL extension by Kiran Sabne that shows which queries use each index; SQL edition for RDS/Aurora.
+- [PostgreSQL.org professional services directory, Europe](https://www.postgresql.org/support/professional_support/europe/): Listed as WalStack Labs.
+- [PostgreSQL.org professional services directory, Asia](https://www.postgresql.org/support/professional_support/asia/): Listed as WalStack Labs.
+
+## Guides
+- [AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse](https://walstack.io/insights/rds-proxy-postgresql-session-pinning): CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.
+- [PostgreSQL 14 End of Life: What Changed on 12 November 2026](https://walstack.io/postgresql-14-eol): Final community release on 12 November 2026: what changed, the RDS, Aurora and Azure dates that follow, a tested inventory script, and how to choose between 17 and 18.
+- [Find Unused Indexes in PostgreSQL Safely](https://walstack.io/insights/postgresql-find-unused-indexes): Tested on PostgreSQL 18 with a replica: an index the primary reported as never scanned served every reporting query on the replica. Safe candidate queries, duplicates, and the HOT and WAL cost of one unused index.
+- [pgvector HNSW Index Build Slow? Memory and Parallel Workers](https://walstack.io/insights/pgvector-hnsw-index-build-slow): Lab-tested on pgvector 0.8.7: 9 minutes at the default maintenance_work_mem, under 2 at 1GB. Why parallel workers never started for TOASTed 768-dimension vectors, and the Docker /dev/shm error.
+- [CREATE INDEX CONCURRENTLY Stuck? Find the PostgreSQL Wait](https://walstack.io/insights/postgresql-create-index-concurrently-stuck): Use pg_stat_progress_create_index, pg_blocking_pids and catalog checks to tell a slow concurrent index build from a blocked one, then choose a safe next step.
+- [PostgreSQL DELETE Slow? Check for Unindexed Foreign Keys](https://walstack.io/insights/postgresql-foreign-key-index-slow-delete): PostgreSQL 18 lab: one customer DELETE ran 22 sequential scans in 1.7 s because two foreign keys had no index. Find them, and why pg_stat_statements hides it.
+- [PostgreSQL 18 Async I/O: Does io_method Make Queries Faster?](https://walstack.io/insights/postgresql-18-async-io-io-method): Lab-tested on PostgreSQL 18.6: sync, worker and io_uring on cold sequential and bitmap heap scans.
+- [RDS and Aurora PostgreSQL 14 Extended Support: What It Will Cost](https://walstack.io/insights/rds-aurora-postgresql-14-extended-support-cost): Dates, per-vCPU billing on primaries, standbys and replicas, and how to list affected instances.
+- [pgvector 0.8.7 Security Fix: Check Your Version and Upgrade Safely](https://walstack.io/insights/pgvector-087-cve-upgrade): CVE-2026-103484 in IVFFlat index builds: version checks, privileges and a tested extension upgrade.
+- [PostgreSQL Autovacuum Not Removing Dead Tuples: Find Why](https://walstack.io/insights/postgresql-autovacuum-not-removing-dead-tuples): Tested on PostgreSQL 18: autovacuum ran 4 times and removed no dead tuples while one session sat idle in transaction. Find the blocker and reclaim the space.
+- [PostgreSQL Transaction ID Wraparound: Warning to Recovery](https://walstack.io/insights/postgresql-transaction-id-wraparound): Reproduced on PostgreSQL 18: the wraparound warning, the error that stops writes, why VACUUM FREEZE did not help, and the recovery steps that worked.
+- [PostgreSQL work_mem Tuning: Temp File Spills Measured](https://walstack.io/insights/postgresql-work-mem-temp-file-spills): Tested on PostgreSQL 18: 336 MB of temp file spills at the default work_mem. Raising it 64x removed every spill but saved at most 8%. What to change instead.
+- [How to Profile Slow PostgreSQL Queries](https://walstack.io/insights/how-to-profile-slow-postgresql-queries): Rank with pg_stat_statements, capture real plans with auto_explain, reproduce with EXPLAIN ANALYZE, then validate the fix.
+- [pg_upgrade --check Failures and Fixes: PostgreSQL 14 to 18](https://walstack.io/insights/pg-upgrade-check-failures): Real pg_upgrade --check output from a tested PG14 to PG18 run: checksum mismatch, prepared transactions, reg* columns, and what --check misses.
+- [pg_upgrade from PostgreSQL 14 Drops Logical Replication Slots](https://walstack.io/insights/postgresql-upgrade-logical-replication-slots): Tested PG14 to PG18: pg_upgrade --check passed with a Debezium slot present, and the slot was gone afterwards.
+- [RDS and Aurora PostgreSQL 14 to 18: Downtime and Blue/Green](https://walstack.io/insights/rds-aurora-postgresql-14-to-18-blue-green): In-place upgrade or Blue/Green: where the downtime goes and the logical replication limits that break Blue/Green.
+- [Find Slow PostgreSQL Queries with pg_stat_statements](https://walstack.io/insights/postgresql-slow-queries-pg-stat-statements): Rank statements by total time, diff snapshots and read buffer and temp-file signals. Lab-tested on PostgreSQL 17.
+- [PostgreSQL Slow After an Upgrade? Check Statistics First](https://walstack.io/insights/postgresql-slow-after-major-upgrade): A tested pg_upgrade lost optimizer statistics; how to detect and fix it on self-managed PostgreSQL and RDS.
+- [pgvector Filtered Search Returns Too Few Results: Fixes](https://walstack.io/insights/pgvector-filtered-search-missing-results): Measured iterative scans, exact search and partial indexes for filtered HNSW queries.
+- [RDS PostgreSQL 14.18 and 14.19 Reached End of Standard Support on 31 October 2026](https://walstack.io/insights/postgresql-14-minor-version-deadlines): Check minor-version deadlines that arrive before the PostgreSQL 14 major-version date.
+- [What AI Misses in PostgreSQL Performance Diagnosis](https://walstack.io/insights/what-ai-misses-postgresql): A safe production recommendation needs workload, waits, change history and validation.
+- [pgvector HNSW vs IVFFlat: Benchmark for Your Filters and Recall](https://walstack.io/insights/pgvector-hnsw-vs-ivfflat): Measure recall, filtered result count, latency and operational cost on the real workload.
+- [PostgreSQL Concurrency and Locking: A Comprehensive Guide](https://walstack.io/postgresql-concurrency-and-locking-a-comprehensive-guide): Find blockers, long transactions and DDL queues before changing queries.
+- [How to Scale PostgreSQL Databases with Partitioning](https://walstack.io/how-to-scale-postgresql-databases-with-partitioning): Verify partition pruning, data lifecycle and constraint trade-offs.
+- [Mastering Clustering in PostgreSQL for Enhanced Query Performance](https://walstack.io/mastering-clustering-in-postgresql-for-enhanced-query-performance): Test physical row order benefits against rewrite and locking costs.
+- [Sharding PostgreSQL: Techniques for Achieving Horizontal Scalability](https://walstack.io/sharding-postgresql-techniques-for-horizontal-scalability): Assess shard keys, routing, rebalancing and cross-shard work.
+- [PostgreSQL Indexing: When BRIN Beats B-Tree](https://walstack.io/postgresql-indexing-when-brin-beats-b-tree): Decide from correlation, query evidence and index trade-offs.
+- [Building a Semantic Similarity Search API with FastAPI, Sentence-BERT, and PostgreSQL pgvector](https://walstack.io/building-a-semantic-similarity-search-api-with-fastapi-sentence-bert-and-postgresql-pgvector): Move from a pgvector demo to measurable recall, filtering and latency.
+
+## Contact
+- [Contact](https://walstack.io/contact): Enquiry form; email hello@walstack.io.
+- [About](https://walstack.io/about): Kiran Sabne: background and links.
+- [LinkedIn (WalStack)](https://www.linkedin.com/company/walstack-labs): Company page for WalStack Labs.

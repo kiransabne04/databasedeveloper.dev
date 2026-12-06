@@ -43,11 +43,12 @@ const schemas = [
     description: site.description,
     email: site.email,
     founder: { '@id': personIdentity['@id'] },
-    sameAs: [site.directoryUrl, site.companyLinkedinUrl],
+    sameAs: [site.companyLinkedinUrl, site.europeDirectoryUrl, site.directoryUrl],
+    priceRange: '$450 - $900',
     image: `${site.url}/og-default.png`,
     address: { '@type': 'PostalAddress', addressCountry: 'IN' },
     areaServed: 'Worldwide',
-    knowsAbout: ['PostgreSQL', 'Amazon RDS for PostgreSQL', 'Amazon Aurora PostgreSQL', 'SQL Server', 'pgvector', 'Snowflake']
+    knowsAbout: ['PostgreSQL', 'AWS RDS', 'Amazon Aurora', 'PostgreSQL Performance Tuning', 'PostgreSQL 14 Upgrade', 'Query Optimization', 'pgvector']
   },
   {
     '@context': 'https://schema.org',

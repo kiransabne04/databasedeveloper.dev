@@ -11,6 +11,21 @@ import { site } from '../config/site';
       <tr><th scope="row"><a href="/postgresql-performance-investigation">Postgres Slowdown Investigation</a></th><td>{site.investigationOffer.display}</td><td>The cause, a safe fix, a review call and a 14-day check. Full refund if the report has no recommendation backed by evidence from your system.</td></tr>
       <tr><th scope="row"><a href="/postgresql-upgrade-readiness">PostgreSQL Upgrade Readiness</a></th><td>{site.upgradeOffer.display}</td><td>Pre-upgrade checks, current query timings, a comparison plan and a rollback plan.</td></tr>
     </tbody></table></div>
+    <h2 id="consulting-comparison">How do PostgreSQL consulting options compare?</h2>
+    <p>Compare a scoped investigation with ongoing database operations or an hourly contract. Access, staffing, and delivery commitments depend on the provider and contract.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="consulting-comparison">
+      <table>
+        <caption class="visually-hidden">PostgreSQL consulting by engagement model</caption>
+        <thead><tr><th scope="col">What to compare</th><th scope="col">WalStack<br />Fixed-price PostgreSQL consulting</th><th scope="col">Managed database support</th><th scope="col">Hourly freelance marketplaces</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pricing</th><td>Fixed USD fee per review. {site.investigationOffer.display} for the investigation. Upgrade readiness: {site.upgradeOffer.display}.</td><td>Often a recurring plan or quote based on the scope and number of databases.</td><td>The agreed hourly rate multiplied by billable hours.</td></tr>
+          <tr><th scope="row">Access required</th><td>Read-only access or exports you supply. No AWS credentials or production write access for the investigation.</td><td>Remote access and monitoring permissions depend on the operations covered.</td><td>You agree with the freelancer on what access or exports the task needs.</td></tr>
+          <tr><th scope="row">Turnaround time</th><td>Investigation report in {site.investigationTurnaround} after receiving access or usable evidence. Upgrade schedule agreed up front.</td><td>Onboarding and deliverable dates depend on the plan. Incident response targets may be set by an SLA.</td><td>Delivery depends on the individual’s availability, scope, and agreed deadline.</td></tr>
+          <tr><th scope="row">Who does the work</th><td><a href="/about">Kiran Sabne</a> conducts the review and writes the report.</td><td>The provider assigns engineers or a coverage rotation according to the plan.</td><td>The freelancer you hire under the contract.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Examples of the other engagement models include <a href="https://experience.percona.com/postgresql/managed-services/">Percona managed services</a>, <a href="https://www.enterprisedb.com/ba/packaged-services-deliverables-v1-6">EDB managed support plans</a>, and <a href="https://support.upwork.com/hc/en-us/articles/18926255847443--How-hourly-contracts-work">Upwork hourly contracts</a>.</p>
     <p>After an investigation, you can ask me about a monthly check-in.</p>
     <div class="prose"><h2>Which one to start with</h2>
     <ul>

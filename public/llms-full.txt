@@ -1,0 +1,246 @@
+# WalStack and WalStack Labs
+
+> WalStack is Kiran Sabne’s independent PostgreSQL consulting practice for SaaS engineering teams. WalStack Labs is the name used in the PostgreSQL.org directory. Work is remote from India. Kiran personally evaluates the evidence, writes the report, and reviews it with your team.
+
+- Website: [WalStack](https://walstack.io/)
+- Company profile: [WalStack Labs on LinkedIn](https://www.linkedin.com/company/walstack-labs)
+- Directory listing: [PostgreSQL.org Europe](https://www.postgresql.org/support/professional_support/europe/) and [PostgreSQL.org Asia](https://www.postgresql.org/support/professional_support/asia/)
+- Founder: [Kiran Sabne](https://walstack.io/about), [personal LinkedIn](https://www.linkedin.com/in/kiransabne/), and [GitHub](https://github.com/kiransabne04)
+- Published prices: [PostgreSQL consulting pricing](https://walstack.io/pricing)
+- Evidence handling: [How it works](https://walstack.io/how-it-works), [evidence collection](https://walstack.io/evidence-collection), and [privacy policy](https://walstack.io/privacy)
+
+## PostgreSQL performance investigation
+
+[Canonical service page](https://walstack.io/postgresql-performance-investigation)
+
+**Scope.** One production PostgreSQL database on Amazon RDS, Aurora PostgreSQL, or self-managed infrastructure. Common issues include a regression after deployment, high CPU, unexpected database cost, lock waits, connection exhaustion, and slow queries where the main cause is unknown.
+
+**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD, invoiced upfront. Delivery is 3 business days after WalStack receives read-only access or usable script output. A full refund applies if the report contains no recommendation backed by evidence from the customer’s system.
+
+**Inputs.** The symptom, its time window, recent releases or configuration changes, and either a read-only monitoring role or output your team collects. WalStack uses statement statistics, wait events, blocking sessions, I/O, table health, query plans, and existing logs as available. On AWS, bring CloudWatch and Database Insights views for the same period.
+
+**Deliverables.** A timeline, findings with their supporting measurements and confidence, prioritized changes and SQL where applicable, expected locks, rollback steps, and before-and-after checks. The report names gaps where more evidence is needed. A 45-minute review call and a 14-day follow-up are included. Your team implements and validates production changes.
+
+[Sample investigation report](https://walstack.io/sample-report), based on a synthetic lab.
+
+### What do you need from me to start?
+
+A read-only role with pg_monitor, or the output of scripts you run yourself. The time the slowdown started and the releases around it. On RDS or Aurora, Database Insights and CloudWatch exports for the same window. No write access and no AWS credentials.
+
+### Which PostgreSQL views and tools do you inspect?
+
+pg_stat_statements for workload cost, pg_stat_activity and pg_locks with pg_blocking_pids() for waits and blocking, pg_stat_user_tables for dead tuples and vacuum history, pg_stat_io on PostgreSQL 16 and later, auto_explain or slow-query logs, and EXPLAIN (ANALYZE, BUFFERS) only with your written approval because it executes the query.
+
+### How is this different from asking an AI tool or reading my monitoring dashboard?
+
+Both can explain a plan or suggest an index. The audit ties the slowdown to a time window, checks which explanation the evidence supports, ranks the changes by impact and risk, and states the lock each change takes and how to undo it.
+
+### Do you apply the changes in production?
+
+No. Your team applies them. You get the SQL, the lock it takes, the rollback and the query that shows whether it worked. At the 14-day follow-up I compare the result with the original symptom.
+
+### What if two causes look alike?
+
+I say so in the report and ask for the smallest extra measurement that would tell them apart, for example a second pg_stat_statements capture an hour later or one EXPLAIN for a slow parameter value.
+
+## AWS RDS and Aurora PostgreSQL performance review
+
+[Canonical service page](https://walstack.io/aws-rds-aurora-postgresql)
+
+**Scope.** The same fixed-price investigation applied to one RDS or Aurora PostgreSQL database. It covers high CPU, slow SQL, wait events, query plan regressions, RDS Proxy session pinning, connection pressure, storage and I/O limits, and workload-driven Aurora I/O costs.
+
+**Price and delivery.** $450 USD for the first three investigation clients, then $750 USD. The written report is due 3 business days after WalStack receives read-only access or usable evidence.
+
+**Inputs.** Your team can export Database Insights load by SQL statement and wait event, CloudWatch metrics, parameter settings, relevant logs and RDS events, proxy metrics when relevant, and the output of a read-only SQL script. AWS account access and production write access are unnecessary.
+
+**Deliverables.** A diagnosis that distinguishes expensive statements, excessive calls, locks, I/O waits, and pinned sessions from capacity limits. The report covers the fix to test first, lock risks, rollback, and validation at comparable traffic. Where applicable, it identifies what evidence would justify a larger instance or evaluating Aurora I/O-Optimized.
+
+### Should I scale up the RDS instance or fix the queries?
+
+Look at Database Insights load by SQL statement first. If a few statements account for most of the load, a bigger instance only buys time until data grows again. Scale up when the load is spread across the workload and the instance is at a real CPU, memory or I/O ceiling.
+
+### Can you work without access to my AWS account?
+
+Yes. Your team exports Database Insights views, CloudWatch metrics and the parameter group, and runs a read-only SQL script. No AWS credentials or database write access are needed.
+
+### Does the review cover Aurora cost?
+
+Yes, as far as the database workload drives it. On the Aurora Standard storage configuration, read and write I/O are billed per request, so scan-heavy statements show up on the bill. I identify which statements drive the I/O and whether the I/O-Optimized configuration is worth evaluating. I do not promise a savings figure.
+
+### Do I need Database Insights advanced mode?
+
+No. Standard mode and pg_stat_statements are enough to start. Advanced mode adds longer history and execution plans, which helps when the slowdown started weeks ago.
+
+### How much does an RDS or Aurora PostgreSQL consultant cost here?
+
+A fixed price, agreed before work starts: $450 for my first 3 clients, then $750, the same as the slowdown audit. It is priced per review, not by the hour. A free performance snapshot comes first if you are not sure the audit fits.
+
+### Do you work remotely as an Aurora PostgreSQL consultant?
+
+Yes, remotely and asynchronously from India. Your team exports the evidence and I send a written report. Calls overlap with US mornings and UK/EU afternoons. There is no 24/7 on-call or incident response.
+
+### How is this different from AWS Support?
+
+AWS Support covers the managed service: instance health, maintenance and platform problems. This review covers your workload on it: which statements, plans, indexes, connection patterns and settings cause the load, and which change to make first, with its lock risk and rollback.
+
+### Will RDS Proxy fix my connection problems?
+
+Only if sessions are not pinned. Pinned sessions keep a backend connection each, which cancels the pooling. Check the DatabaseConnectionsCurrentlySessionPinned metric and the statements that cause pinning before relying on it.
+
+## PostgreSQL upgrade readiness
+
+[Canonical service page](https://walstack.io/postgresql-upgrade-readiness)
+
+**Scope.** One PostgreSQL cluster and its proposed target version on RDS, Aurora, or self-managed PostgreSQL. WalStack checks major-version compatibility and workload regression risk. The customer runs the rehearsal and production upgrade.
+
+**Price and delivery.** $600 USD founding price, then $900 USD standard. The schedule is agreed when scoping the review.
+
+**Inputs.** Current exact version, proposed target, hosting platform, extensions, drivers, ORMs, CDC and replication dependencies, previous rehearsal evidence if available, and a query baseline.
+
+**Deliverables.** A written list of blockers, an upgrade path and rehearsal plan, baseline measurements for important queries, regression checks, downtime assumptions and measured results when available, and conditions for proceeding, stopping, or rolling back. The rollback plan covers writes accepted after cutover and how dependent systems resume.
+
+**AWS PostgreSQL 14 deadline.** Standard support for the major version ends on 28 February 2027 on Amazon RDS and Aurora PostgreSQL. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14. Check the separate dates for the exact minor version. See the [RDS calendar](https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html), [Aurora calendar](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html), and [WalStack PostgreSQL 14 end-of-life guide](https://walstack.io/postgresql-14-eol).
+
+[Sample upgrade readiness report](https://walstack.io/sample-upgrade-readiness-report), based on a synthetic lab.
+
+### Should I upgrade PostgreSQL 14 to 17 or 18?
+
+Choose a target that fits your support window and that your platform, extensions, drivers, CDC tooling and ORM all support. On RDS and Aurora the allowed targets depend on your exact minor version, so check them with aws rds describe-db-engine-versions before choosing. PostgreSQL 19 was released on 19 November 2026, but the RDS and Aurora calendars did not list it on 2026-11-26.
+
+### Can I upgrade a production RDS or Aurora PostgreSQL 14 database safely before Extended Support charges begin?
+
+Usually yes, if you start with a rehearsal rather than the production window. Restore a snapshot, upgrade the copy, record the blockers and how long it took, and compare your busiest queries against a baseline. Whether it is safe for your database depends on what that rehearsal shows. The assessment turns it into go, no-go and rollback criteria, with a window before 28 February 2027.
+
+### Do you carry out the upgrade?
+
+No. This is a readiness assessment. Your team runs the production change. You get the blockers, the rehearsal steps, go and no-go criteria and a rollback plan, and I answer questions during your rehearsal.
+
+### How do I avoid RDS Extended Support charges?
+
+Upgrade to a supported major version before 28 February 2027. AWS starts billing eligible databases that stay on 14 with Extended Support enabled on 1 March 2027. If enrollment is disabled, AWS can upgrade the database automatically. The charges stop once you upgrade to a supported major version or delete the database.
+
+### How do you check for query regressions after the upgrade?
+
+Before the upgrade, I help you save the top statements by total time from pg_stat_statements and EXPLAIN (ANALYZE, BUFFERS) for the queries users depend on. After the upgrade, run ANALYZE and compare the same statements. pg_upgrade only carries planner statistics from PostgreSQL 18 onward.
+
+### Is the assessment only for PostgreSQL 14?
+
+No. It covers any major-version upgrade. PostgreSQL 14 is the urgent case because RDS and Aurora standard support ends in February 2027.
+
+## Free PostgreSQL health check and performance snapshot
+
+[Canonical service page and SQL download](https://walstack.io/snapshot)
+
+**Scope and price.** A free first look at one production PostgreSQL database, version 13 or newer, on RDS, Aurora, or a self-managed server. WalStack accepts up to five snapshots per month. For accepted snapshots, three findings arrive by email within 2 business days of acceptance.
+
+**Inputs and deliverables.** Run the read-only SQL collector with a monitoring role. Review the local output, redact it, and submit the file. A second capture about an hour later helps compare changes. WalStack explains what stands out, why it matters, and what to check next. Files are used for the findings and normally deleted after 30 days.
+
+### Is the health check script safe to run on production?
+
+It sets the session to read-only, gives each statement a 10-second timeout and a 1-second lock timeout, and reads only PostgreSQL statistics and catalogs. It creates nothing and changes no persistent setting.
+
+### Does the script send data anywhere?
+
+No. It writes a text file on your machine. You read it, remove anything you do not want to share, and upload it yourself through the form.
+
+### Can I leave out query text and table structure?
+
+Yes. Add -v show_query_text=off to omit query text and -v show_schema=off to omit the column listing. The findings are less specific without query text.
+
+### Why only a few snapshots a month?
+
+Each one is read and written up by hand, by one person. I accept up to 5 a month and tell you within 1 business day if the month is full or the output is not usable.
+
+### What happens after I get the findings?
+
+Nothing, unless you ask. If a finding needs a deeper answer, I say whether the paid slowdown audit fits and what it would cover.
+
+## Query Rescue
+
+[Canonical service page](https://walstack.io/query-rescue)
+
+**Scope and price.** One known slow statement and one clarification round, quoted after scoping. Suitable when you can identify the query behind the slow request, job or report.
+
+**Inputs.** Engine and version, frequency, observed latency, redacted SQL, relevant tables and indexes, approximate row counts, and a representative execution plan when available. Start with plain EXPLAIN or an existing capture if execution is expensive or writes data.
+
+**Deliverables.** Written findings tied to the plan or wait, ranked changes with SQL and lock risks where relevant, evidence limits, and a validation check. Your team tests and ships the change.
+
+### What should I send for a slow query review?
+
+The query text with sensitive literals replaced, EXPLAIN (ANALYZE, BUFFERS) output or a plain EXPLAIN if running it is costly, the table definitions and indexes involved, approximate row counts, and the parameter values that are slow.
+
+### Is it safe to run EXPLAIN ANALYZE on production?
+
+EXPLAIN ANALYZE executes the statement. For a SELECT that means the full cost of the query. For INSERT, UPDATE or DELETE, run it inside a transaction you roll back, or send plain EXPLAIN and an existing auto_explain log entry instead.
+
+### Can you review a query generated by an ORM?
+
+Yes. Send the SQL the ORM produced and the code that calls it. The fix may be an index, a different query shape or an ORM option such as eager loading, and the report says which one to test first.
+
+### Do you rewrite the query for me?
+
+I propose ranked changes with the SQL for each and a before-and-after check. Your team tests and ships them. The scope is one statement and one clarification round, not unlimited rewrites.
+
+### When is a single query review the wrong choice?
+
+When several endpoints slow down together, locks pass between sessions, or you cannot yet name the statement. Those need the full PostgreSQL performance audit, which ranks the whole workload.
+
+## Database Code Review
+
+[Canonical service page](https://walstack.io/database-code-review)
+
+**Scope and price.** One schema change, migration, or database pull request reviewed before deployment. Quoted after scoping.
+
+**Inputs.** An anonymized change summary, engine/version, approximate affected rows, deployment sequence, and any compatibility needs for old application versions. Share the bounded patch or generated SQL through an agreed channel.
+
+**Deliverables.** Severity-ranked findings by statement, lock and backfill risks, rollout order, compatibility and rollback notes, and a validation checklist. If the decision depends on live workload data, the report identifies the missing measurement.
+
+### What does a migration review cover?
+
+The SQL the migration runs, the lock each statement takes and for how long, transaction boundaries, backfill batching, index builds, constraint validation, rollback, and whether old application versions still work during the rollout.
+
+### Can you tell which statements will block reads or writes?
+
+Yes. For example, ALTER TABLE ... ADD COLUMN with a volatile default rewrites the table under ACCESS EXCLUSIVE. Adding a foreign key takes SHARE ROW EXCLUSIVE on both tables; adding it NOT VALID and running VALIDATE CONSTRAINT later avoids a long block.
+
+### Which migration tools do you review?
+
+Any tool that produces SQL, including Rails, Django, Alembic, Prisma, Flyway and Liquibase. Send the generated SQL, because the lock behaviour depends on what actually runs.
+
+### Do you need access to my repository?
+
+No. Send a sanitized summary first, then the bounded patch or generated SQL through an agreed channel. Repository access and production credentials are not needed for scoping.
+
+### Do you review SQL Server stored procedures too?
+
+Yes, though this page focuses on PostgreSQL. For SQL Server, I check the engine version and edition before recommending an index or online operation.
+
+## pgvector performance review
+
+[Canonical service page](https://walstack.io/pgvector-performance)
+
+**Scope.** Production vector search on PostgreSQL. Review HNSW versus IVFFlat, recall and latency, filtered result counts, metadata selectivity, memory, index build and maintenance costs, and the workload around vector search.
+
+**Inputs and deliverables.** Bring a representative query shape, filter distribution, workload, and recall or latency target. The review measures recall and latency against an exact baseline, ranks index, filtering and memory options for the workload, and defines how to validate a change. Ask for a scope and quote through the contact form.
+
+## Other scoped database reviews
+
+- [SQL Server performance review](https://walstack.io/sql-server-performance). Read-only Query Store and DMV evidence for slow queries, plan regressions, and blocking. Bring the version and issue window. The review ranks causes, proposes changes with risk and rollback steps, and defines the Query Store measures to compare.
+- [Snowflake query and workload performance](https://walstack.io/snowflake-performance). Supply query history, warehouse configuration, and a cost or latency window. The review identifies expensive statements and warehouses, assesses pruning, spills, and concurrency, and proposes sizing or workload isolation changes with before-and-after measures.
+- [Analytical workload performance](https://walstack.io/olap-analytical-performance). Bring the platform, workload pattern, and latency or cost symptom. Scope can include partitioning, clustering, scan amplification, data skew, distributed joins, and the trade-offs between freshness, ingestion, and query cost.
+- A monthly check-in can be discussed after an investigation. See [pricing](https://walstack.io/pricing) and [contact](https://walstack.io/contact) for scope.
+
+## Agency and fractional CTO partnerships
+
+[Canonical service page](https://walstack.io/partners)
+
+**Scope.** The free first review uses the same snapshot process, one database, and three written findings. It counts toward the same monthly limit. Share evidence only with your client’s authorization. You remain the client’s point of contact.
+
+**Deliverables and commercial terms.** The free review goes out under the partner’s name. Paid work has a written scope, fee, and delivery date. White-label terms for paid work are agreed in writing. WalStack can scope a performance investigation, upgrade assessment, one-query review, or database change review. The customer or partner applies production changes.
+
+## Contact
+
+- [Send an enquiry](https://walstack.io/contact) or email [hello@walstack.io](mailto:hello@walstack.io).
+- The [contact page](https://walstack.io/contact) links to the current 15-minute call calendar. Share the engine, hosting platform, symptom, and rough timing in the initial enquiry. Use the agreed evidence channel for files.
+- [Consulting engagement comparison](https://walstack.io/pricing#consulting-comparison) explains differences between fixed-price PostgreSQL consulting, managed database support, and hourly freelance contracting.
+- [Service and guide index](https://walstack.io/llms.txt).
