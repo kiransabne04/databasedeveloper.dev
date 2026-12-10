@@ -1,9 +1,26 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 ---
-<ArticleLayout offer="upgrade" title="RDS and Aurora PostgreSQL 14 to 18: Downtime and Blue/Green" description="In-place or Blue/Green to leave PostgreSQL 14 on RDS and Aurora: where downtime goes, logical replication limits that break Blue/Green, and checks to run first." eyebrow="PostgreSQL upgrades · RDS and Aurora" published="2026-10-21" updated="2026-12-03" ctaTitle="Choosing between in-place and Blue/Green?" ctaDescription="An upgrade-readiness review checks your schema and workload against these limits, rehearses the path you choose and sets the go/no-go and rollback criteria.">
+<ArticleLayout offer="upgrade" title="RDS and Aurora PostgreSQL 14 to 18: Downtime and Blue/Green" description="In-place or Blue/Green to leave PostgreSQL 14 on RDS and Aurora: where downtime goes, logical replication limits that break Blue/Green, and checks to run first." eyebrow="PostgreSQL upgrades · RDS and Aurora" published="2026-10-21" updated="2026-12-10" ctaTitle="Choosing between in-place and Blue/Green?" ctaDescription="An upgrade-readiness review checks your schema and workload against these limits, rehearses the path you choose and sets the go/no-go and rollback criteria.">
   <p>On RDS and Aurora, you can upgrade PostgreSQL 14 in place or use Blue/Green when your deployment is eligible. An in-place upgrade takes the database offline for the upgrade itself. For a major-version change, Blue/Green uses logical replication to keep the upgraded environment in sync before the switchover.</p>
-  <p>This page summarizes the AWS documentation checked 3 December 2026, with links to each source. It is not a lab result; AWS changes these limits, so re-read the linked pages before you plan.</p>
+  <p>Standard support for the PostgreSQL 14 major version ends on <strong>28 February 2027</strong> on RDS and Aurora. Extended Support billing starts on <strong>1 March 2027</strong> for eligible enrolled databases still on 14. AWS bills provisioned instances per vCPU-hour and Aurora Serverless v2 per consumed ACU-hour. Check your exact minor version for an earlier deadline. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html">RDS release calendar</a> · <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html">Aurora release calendar</a> · <a href="https://aws.amazon.com/rds/pricing/">AWS pricing</a>.</p>
+  <p>This guide summarizes AWS documentation checked 10 December 2026.</p>
+
+  <h2>Blue/Green vs. in-place at a glance</h2>
+  <p>Choose Blue/Green when your deployment is eligible, green can keep up with production writes, and the application reconnects within its outage budget in rehearsal. Choose in-place when the rehearsed upgrade outage fits your maintenance window. For either path, plan how to resume CDC and how to recover writes accepted after cutover.</p>
+  <div class="table-wrap" role="region" aria-label="Blue/Green and in-place upgrade comparison" tabindex="0">
+    <table>
+      <caption class="visually-hidden">AWS PostgreSQL 14 major upgrade options</caption>
+      <thead><tr><th scope="col">Factor</th><th scope="col">AWS Blue/Green Deployment</th><th scope="col">In-place major version upgrade</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Downtime</th><td>AWS describes a typical switchover of under a minute. Measure the application outage, including the write pause, replication catch-up, and client reconnections.</td><td>The database is unavailable during the upgrade. Measure upgrade time and application recovery on a representative copy.</td></tr>
+        <tr><th scope="row">Recovery</th><td>AWS can roll back a switch that fails in progress. After success, replication stops. To return to old blue, plan for writes already accepted on green.</td><td>Rehearse restoring a pre-upgrade recovery point to a separate instance or cluster, switching endpoints, and reconciling later writes.</td></tr>
+        <tr><th scope="row">Logical replication and CDC</th><td>Blue cannot serve as an external logical publisher or subscriber. Plan how affected consumers resume without gaps or duplicates.</td><td>Managed prechecks block logical replication slots on a PostgreSQL 14 source. Plan how to pause and resume each consumer before removing its slot.</td></tr>
+        <tr><th scope="row">Cost</th><td>Budget for green while both environments run and for blue during the recovery window. Costs depend on topology, usage, and retention.</td><td>Budget for the rehearsal, backups, and any restore. The in-place production upgrade runs on the existing deployment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html">AWS Blue/Green overview</a> · <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-switching.html">Switchover and recovery behavior</a>.</p>
 
   <h2>Check the upgrade target first</h2>
 <pre><code>{`# RDS for PostgreSQL
@@ -26,7 +43,7 @@ aws rds describe-db-engine-versions --engine aurora-postgresql --engine-version 
     <li><strong>Blockers</strong> are checked first and written to <code>pg_upgrade_precheck.log</code>: prepared transactions, <code>reg*</code> columns, invalid databases, logical replication slots and unsupported extensions. See <a href="/insights/pg-upgrade-check-failures">pg_upgrade --check failures and fixes</a>.</li>
     <li><strong>Statistics:</strong> AWS's guides for both services say to run <code>ANALYZE</code> on every database afterwards. Budget that time inside the window; <a href="/insights/postgresql-slow-after-major-upgrade">here is what skipping it does</a>.</li>
   </ul>
-  <p>The only way to know the duration is to restore a snapshot (or clone the Aurora cluster) and upgrade the copy. That also produces the precheck log without touching production.</p>
+  <p>Restore a recent snapshot into an isolated test environment, or clone the Aurora cluster. Rehearse with the same source and target versions, relevant parameter groups, and extensions. Run a representative application workload to measure how long clients take to recover. If prechecks fail, read the precheck log from the rehearsal.</p>
 
   <h2>Blue/Green: a short switchover, with conditions</h2>
   <p>When the green environment runs a higher major version, RDS and Aurora replicate from blue to green with PostgreSQL logical replication. At switchover, RDS runs guardrail checks, stops writes on both sides, drops connections, waits for green to catch up, renames the instances and endpoints so the application keeps the same hostname, then allows writes on green. The <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-switching.html">switchover timeout</a> defaults to 300 seconds and can be set from 30 to 3,600; if switchover exceeds it, RDS rolls back the in-progress switch.</p>
@@ -39,7 +56,7 @@ aws rds describe-db-engine-versions --engine aurora-postgresql --engine-version 
     <tbody>
       <tr><td>Any DDL on blue after green is created (<code>CREATE TABLE</code>, <code>ALTER TABLE</code>, a migration, a new partition)</td><td>Green enters <strong>Replication degraded</strong>; delete the deployment and green databases and start again</td></tr>
       <tr><td>Large objects created or modified on blue</td><td>Same: replication degraded, recreate</td></tr>
-      <tr><td>Blue is a logical publisher or subscriber (Debezium, DMS, pglogical)</td><td>Not supported; switchover guardrails check for it. Drop the slots and subscriptions, recreate after switchover</td></tr>
+      <tr><td>Blue is a logical publisher or subscriber (Debezium, DMS, pglogical)</td><td>AWS excludes this topology. Agree how to pause and recover each consumer before making changes to slots or subscriptions.</td></tr>
       <tr><td>Tables without a primary key</td><td><code>UPDATE</code> and <code>DELETE</code> on them are not permitted; add a key or set <code>REPLICA IDENTITY FULL</code></td></tr>
       <tr><td><code>pg_partman</code> on blue; <code>pg_cron</code> on green</td><td><code>pg_partman</code> must be disabled on blue; <code>pg_cron</code> must stay disabled on green</td></tr>
       <tr><td>Materialized views</td><td>RDS: not refreshed on green. Aurora: refreshing one on blue breaks replication</td></tr>
@@ -74,12 +91,35 @@ SELECT oid::regclass FROM pg_class WHERE relpersistence = 'u' AND relkind = 'r';
 SELECT schemaname, matviewname FROM pg_matviews;
 
 -- Existing logical slots and subscriptions
-SELECT slot_name, plugin, active FROM pg_replication_slots WHERE slot_type = 'logical';
+SELECT slot_name, database, plugin, active, restart_lsn, confirmed_flush_lsn,
+       pg_size_pretty(
+         pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)
+       ) AS wal_distance_from_restart
+FROM pg_replication_slots
+WHERE slot_type = 'logical'
+ORDER BY slot_name;
 SELECT subname FROM pg_subscription;
 
 -- Extensions that need handling
-SELECT extname FROM pg_extension WHERE extname IN ('pg_partman', 'pg_cron', 'pglogical', 'pgactive', 'pgaudit');`}</code></pre>
+SELECT extname, extversion FROM pg_extension ORDER BY extname;`}</code></pre>
+  <p>Run the slot query on the writer and check subscriptions and installed extensions in each application database. The WAL distance is measured from the slot's restart position. Use consumer metrics to check downstream apply lag. Map each slot to its consumer, agree on a restart or reseed plan, and check for missing and duplicate events after cutover. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Appendix.PostgreSQL.CommonDBATasks.pglogical.recover-replication-after-upgrade.html">Aurora logical replication recovery</a>.</p>
   <p>Then, on green before switchover, run <code>ANALYZE</code> in each database. AWS recommends it, and it moves the statistics rebuild out of the outage. On Aurora, Query Plan Management (<code>apg_plan_mgmt</code>) can hold known-good plans across the version change if plan regressions are the main risk.</p>
+
+  <h2>Capture a query baseline before cutover</h2>
+  <p>If <code>pg_stat_statements</code> is already enabled, save a capture at both ends of a representative traffic window. This quick ranking uses cumulative totals. Export the full set for an interval comparison, then rank by the change in total execution time and add any queries behind critical application paths.</p>
+<pre><code>{`SELECT dbid, userid, queryid, toplevel, calls,
+       round(total_exec_time::numeric, 2) AS total_ms, rows
+FROM pg_stat_statements
+ORDER BY total_exec_time DESC
+LIMIT 20;`}</code></pre>
+  <p>Record representative plans and match the same operation or normalized SQL after the upgrade, since <code>queryid</code> may change between major versions. PostgreSQL 17's <code>pg_upgrade</code> does not carry over optimizer statistics. PostgreSQL 18 can transfer most optimizer statistics, and AWS still recommends running <code>ANALYZE</code> after a managed major upgrade. <a href="https://www.postgresql.org/docs/14/pgstatstatements.html">PostgreSQL statement statistics</a> · <a href="https://www.postgresql.org/docs/17/pgupgrade.html">PostgreSQL 17 pg_upgrade</a> · <a href="https://www.postgresql.org/docs/18/pgupgrade.html">PostgreSQL 18 pg_upgrade</a>.</p>
+
+  <h2>Post-cutover validation</h2>
+  <ol>
+    <li>Follow AWS's statistics refresh guidance for each database and prioritize critical tables. Check the plans and response times of the queries in your baseline.</li>
+    <li>Compare application latency and error rates, plus Database Insights load by wait event and SQL statement, against the baseline at comparable traffic.</li>
+    <li>Verify that pools reconnect to the intended writer and readers. If you use RDS Proxy, check connection errors and session pinning. Confirm each CDC consumer is advancing and reconcile downstream counts or checkpoints.</li>
+  </ol>
 
   <h2>Which path fits</h2>
   <ul>
@@ -88,5 +128,5 @@ SELECT extname FROM pg_extension WHERE extname IN ('pg_partman', 'pg_cron', 'pgl
     <li><strong>DMS or self-managed logical replication</strong> when write volume is too high for a single apply worker, or you need more control over cutover and fallback.</li>
   </ul>
   <p>Whichever path you choose, the performance risk is the same: plans that change on the new version. Capture a baseline before you start. The full order of work is in the <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a>. <span data-feed-exclude>If the outage window or CDC restart is uncertain, a <a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a> helps define what to measure in rehearsal and when to stop or roll back.</span></p>
-  <p data-feed-exclude>If plans or load change after the switchover, an <a href="/aws-rds-aurora-postgresql">Aurora and RDS PostgreSQL performance tuning consultant</a> review compares the new workload with your baseline.</p>
+  <p data-feed-exclude>For an initial look at today’s workload, start with a <a href="/snapshot">free read-only PostgreSQL performance snapshot</a>. If plans or load change after the switchover, an <a href="/aws-rds-aurora-postgresql">Aurora and RDS PostgreSQL performance tuning consultant</a> review compares the new workload with your baseline.</p>
 </ArticleLayout>
