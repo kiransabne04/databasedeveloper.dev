@@ -32,7 +32,7 @@
   "/insights/postgresql-upgrade-logical-replication-slots": "2026-11-26",
   "/insights/postgresql-work-mem-temp-file-spills": "2026-10-22",
   "/insights/rds-aurora-postgresql-14-extended-support-cost": "2026-12-03",
-  "/insights/rds-aurora-postgresql-14-to-18-blue-green": "2026-12-03",
+  "/insights/rds-aurora-postgresql-14-to-18-blue-green": "2026-12-10",
   "/insights/rds-proxy-postgresql-session-pinning": "2026-12-05",
   "/insights/snowflake-gen2-vs-adaptive-warehouses": "2026-11-26",
   "/insights/sql-server-implicit-conversion-nvarchar-varchar": "2026-11-26",
