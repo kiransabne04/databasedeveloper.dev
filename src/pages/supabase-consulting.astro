@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceFAQ from '../components/ServiceFAQ.astro';
+import { site } from '../config/site';
+import { contactHref, offers } from '../data/offers';
+import { servicePageSchema, type Faq } from '../lib/schema';
+
+const offer = offers.supabase;
+const review = site.supabaseOffer;
+const price = offer.price;
+const description = `Independent Supabase consultant. ${price} USD for a read-only review of RLS, slow queries, and connection limits. Written report within ${review.turnaround}.`;
+const inquiry = contactHref('supabase', offer.href);
+const faq: Faq[] = [
+  {
+    q: 'How much does a Supabase consultant cost?',
+    a: `WalStack charges ${price} USD for a read-only review of one Supabase project. The price includes a written report within ${review.turnaround} of receiving usable evidence or agreed access and a ${review.callMinutes}-minute walkthrough. If you want help implementing the recommendations, I quote that work separately before you commit.`
+  },
+  {
+    q: 'What access does a Supabase review require?',
+    a: 'Start with redacted schema and policy definitions, Advisor findings, query summaries, and connection metrics. If those exports leave questions open, I can discuss temporary read-only database access or validation in staging with synthetic accounts. The review requires no production write access, project owner access, or service_role key.'
+  },
+  {
+    q: 'What does the review cover beyond Supabase Security Advisor?',
+    a: 'Start with Security Advisor for configuration warnings such as missing RLS on exposed tables. The review compares grants and policies with your intended user and tenant permissions. For example, I check whether a policy intended for members of one workspace actually limits access to that workspace.'
+  },
+  {
+    q: 'Why is my Supabase database slow?',
+    a: 'Slow Supabase requests can come from expensive statements, indexes that miss common filters, row-by-row work in RLS policies, or requests waiting on connections or locks. I compare query statistics, representative plans, and connection metrics from the affected window to decide which change to test first.'
+  },
+  {
+    q: 'What does “Max client connections reached” mean on Supabase?',
+    a: 'First identify which endpoint raised the error, since the pooler client limit and the PostgreSQL connection limit are separate. Check how many connections your application opens per instance and whether sessions are left idle in a transaction. For compatible short-lived SQL clients, consider the shared transaction pooler.'
+  },
+  {
+    q: 'Can you review a Supabase app built with Lovable, Bolt, or v0?',
+    a: 'Yes, if the app uses a Supabase project you can share evidence from. I review the Postgres schema, intended user and tenant permissions, and slow database paths. That can help before launch, when you add paid workspaces, or when an agency is handing over a client app.'
+  },
+  {
+    q: 'Can an agency bring in WalStack for a client project?',
+    a: 'Yes. Agencies can bring me in as a subcontractor or refer the client directly. Before work starts, I confirm who may share evidence and who receives the report. I work remotely from India, and most of the review happens asynchronously around the report and walkthrough.'
+  }
+];
+const schema = servicePageSchema({
+  name: offer.name,
+  path: offer.href,
+  description,
+  breadcrumb: 'Supabase consulting',
+  faq,
+  offers: [{ name: 'Review of one Supabase project', price: review.usd }]
+});
+---
+<BaseLayout title="Supabase Consultant for RLS & Performance" description={description} schema={schema}>
+  <PageHero
+    eyebrow="Independent Supabase consulting"
+    title="Supabase consultant for RLS, security and performance"
+    description={`I’m Kiran Sabne, an independent PostgreSQL consultant. I review one Supabase project for ${price} USD, focusing on data access through Row Level Security (RLS), slow queries, and connection limits. The review is read-only. You get a written report with ranked fixes within ${review.turnaround} of sharing usable evidence or agreed access.`}
+    primaryLabel={offer.askLabel}
+    primaryHref={inquiry}
+    secondaryLabel="See Sample Report"
+    secondaryHref="/sample-report"
+  >
+    <p>I do the review and walk you through the findings on a {review.callMinutes}-minute call.</p>
+  </PageHero>
+
+  <section aria-labelledby="scope">
+    <div class="container">
+      <div class="prose">
+        <h2 id="scope">What does the Supabase review cover?</h2>
+        <p>I review database access rules, the SQL behind slow requests, and how your application uses database connections. For a pre-launch review, I also check backup and migration readiness. The report ranks the findings by risk and effort and explains what your team can verify before making a change.</p>
+      </div>
+      <div class="grid three">
+        <article class="card">
+          <h3 class="card-heading">RLS and data exposure</h3>
+          <p>I check grants, table policies, and tenant boundaries against your intended permissions. I also review exposed views, callable database functions, Storage policies, and how your app handles privileged keys.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-heading">Queries and indexes</h3>
+          <p>I use query statistics and representative plans to identify expensive statements, costly RLS predicates, and index gaps. I check vacuum and planner statistics when the evidence points to them.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-heading">Connections and launch readiness</h3>
+          <p>I check direct and pooled connection usage, long-lived transactions, capacity, backup and recovery settings, and how you deploy schema changes.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container prose">
+      <h2>How does the Supabase review work?</h2>
+      <ol>
+        <li><strong>Agree on scope.</strong> Tell me which symptoms or launch decisions matter and which users and tenants should be able to access which data.</li>
+        <li><strong>Share evidence.</strong> Start with sanitized exports. I confirm the scope of any temporary read-only access and staging validation with you in advance. Keep credentials, SQL, and customer data out of the enquiry form.</li>
+        <li><strong>Get a report within {review.turnaround}.</strong> The clock starts once I have usable evidence or agreed access. The report includes ranked findings, proposed SQL where appropriate, and checks to validate each recommendation.</li>
+        <li><strong>Discuss the fixes.</strong> Use the included {review.callMinutes}-minute call to decide what to change first. You can implement from the report or request a separate fixed-price quote.</li>
+      </ol>
+      <p>This is a database configuration and performance review. Application penetration testing, compliance certification, and incident response are outside its scope.</p>
+
+      <h2>What can you check yourself before booking?</h2>
+      <ul>
+        <li><strong>Run the dashboard checks.</strong> The <a href="https://supabase.com/docs/guides/observability/advisors">Security and Performance Advisors</a> flag common issues, including missing RLS on exposed tables and unindexed foreign keys.</li>
+        <li><strong>Check one slow path.</strong> Use <a href="https://supabase.com/docs/guides/database/extensions/pg_stat_statements">query statistics</a> and a representative plan. Compare the query filters and policy predicates with your indexes. For session-constant expressions, Supabase documents when a <code>SELECT</code> wrapper can reduce repeated work in <a href="https://supabase.com/docs/guides/auth/row-level-security">RLS policies</a>.</li>
+        <li><strong>Confirm which connections are under pressure.</strong> Check the <a href="https://supabase.com/docs/guides/database/connecting-to-postgres">connection options</a> for your workload. The shared transaction pooler uses port 6543 and has client compatibility constraints, including prepared statements.</li>
+      </ul>
+
+      <h2>Who does the work?</h2>
+      <p>I’m <a href="/about">Kiran Sabne</a>, the independent PostgreSQL consultant behind WalStack, also known as WalStack Labs. I work directly with founders, SaaS engineering teams, and agencies. The <a href="/sample-report">sample report</a> shows how I document evidence, recommendations, and validation checks.</p>
+
+      <ServiceFAQ items={faq} heading="Supabase consulting questions" />
+      <p>See <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consulting</a> if your workload runs on AWS.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="card">
+        <h2 id="book">Request a Supabase review</h2>
+        <p>{price} USD for one project. Read-only review, report within {review.turnaround} of receiving usable evidence or agreed access, and a {review.callMinutes}-minute walkthrough.</p>
+        <div class="actions">
+          <a class="button primary" href={inquiry} data-track="primary_cta_click" data-offer="supabase">{offer.askLabel}</a>
+          <a class="button ghost" href={`mailto:${site.email}?subject=Supabase%20review`}>Email Kiran</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

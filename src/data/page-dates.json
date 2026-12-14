@@ -52,7 +52,7 @@
   "/postgresql-pr-review": "2026-11-20",
   "/postgresql-query-rescue": "2026-11-20",
   "/postgresql-upgrade-readiness": "2026-12-06",
-  "/pricing": "2026-12-06",
+  "/pricing": "2026-12-14",
   "/privacy": "2026-11-24",
   "/problems": "2026-11-22",
   "/problems/postgresql-connection-exhaustion": "2026-12-04",
@@ -67,5 +67,6 @@
   "/snapshot/thank-you": "2026-11-22",
   "/snowflake-performance": "2026-11-26",
   "/sql-server-performance": "2026-11-26",
+  "/supabase-consulting": "2026-12-14",
   "/terms": "2026-11-24"
 }

@@ -5,7 +5,7 @@ import { site } from '../config/site';
  * `offer` prop so the header line, in-article box and closing panel all match
  * the problem the reader came with.
  */
-export type OfferKey = 'query-rescue' | 'database-code-review' | 'investigation' | 'upgrade' | 'pgvector' | 'sqlserver' | 'snowflake';
+export type OfferKey = 'query-rescue' | 'database-code-review' | 'investigation' | 'upgrade' | 'pgvector' | 'sqlserver' | 'snowflake' | 'supabase';
 
 export interface Offer {
   name: string;
@@ -68,6 +68,20 @@ export const offers: Record<OfferKey, Offer> = {
     send: 'your platform, current and target version, extension list and any CDC or replication in use',
     askLabel: 'Ask about upgrade readiness',
     magnet: { label: 'Get the PG14 checklist', href: '/postgresql-14-upgrade-checklist', track: 'checklist_click' }
+  },
+  supabase: {
+    name: 'Supabase Security & Performance Review',
+    href: '/supabase-consulting',
+    price: `$${site.supabaseOffer.usd}`,
+    terms: `Report within ${site.supabaseOffer.turnaround} of receiving usable evidence or agreed access`,
+    receive: [
+      'Ranked findings on RLS, database performance and connection usage',
+      'Proposed changes and validation checks',
+      `A ${site.supabaseOffer.callMinutes}-minute report walkthrough`
+    ],
+    send: 'a sanitized summary of the symptom, the intended access rules, or your launch date',
+    askLabel: 'Request a Supabase review',
+    magnet: { label: 'See a sample report', href: '/sample-report', track: 'sample_report_click' }
   },
   pgvector: {
     name: 'pgvector performance review',

@@ -32,7 +32,8 @@ export const site = {
   snapshotMonthlyCap: 5,
   investigationTurnaround: '3 business days',
   investigationOffer: { display: '$450 for my first 3 clients, then $750' },
-  upgradeOffer: { display: '$600 founding price, then $900' }
+  upgradeOffer: { display: '$600 founding price, then $900' },
+  supabaseOffer: { usd: 499, turnaround: '48 hours', callMinutes: 30 }
 } as const;
 
 export const nav = [

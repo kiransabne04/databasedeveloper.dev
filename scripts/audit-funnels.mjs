@@ -18,7 +18,7 @@ const enquiry = (offer, from) => `href="/contact?offer=${offer}&amp;from=${encod
 for (const [route, offer] of [
   ['/query-rescue', 'query-rescue'], ['/database-code-review', 'database-code-review'],
   ['/postgresql-upgrade-readiness', 'upgrade'], ['/sql-server-performance', 'sqlserver'],
-  ['/pgvector-performance', 'pgvector'], ['/snowflake-performance', 'snowflake']
+  ['/supabase-consulting', 'supabase'], ['/pgvector-performance', 'pgvector'], ['/snowflake-performance', 'snowflake']
 ]) {
   const body = main(route);
   ok(body.includes(enquiry(offer, route)) || body.includes(enquiry(offer, '/' + offer)), `${route} missing ${offer} enquiry`);
@@ -128,7 +128,7 @@ const companyPeerlist = 'https://peerlist.io/walstack';
 const companyLinkedIn = 'https://www.linkedin.com/company/walstack-labs';
 const directoryEurope = 'https://www.postgresql.org/support/professional_support/europe/';
 const fullReference = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
-const servicePages = { '/postgresql-performance-investigation': [450, 750], '/postgresql-upgrade-readiness': [600, 900], '/aws-rds-aurora-postgresql': [450, 750], '/snapshot': [0], '/query-rescue': null, '/database-code-review': null };
+const servicePages = { '/supabase-consulting': [499], '/postgresql-performance-investigation': [450, 750], '/postgresql-upgrade-readiness': [600, 900], '/aws-rds-aurora-postgresql': [450, 750], '/snapshot': [0], '/query-rescue': null, '/database-code-review': null };
 const faqSets = {};
 for (const [route, prices] of Object.entries(servicePages)) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
