@@ -217,6 +217,44 @@ No. Send a sanitized summary first, then the bounded patch or generated SQL thro
 
 Yes, though this page focuses on PostgreSQL. For SQL Server, I check the engine version and edition before recommending an index or online operation.
 
+## Supabase Security & Performance Review
+
+[Canonical service page](https://walstack.io/supabase-consulting)
+
+**Scope.** One Supabase project. Kiran reviews table grants, RLS policies, exposed views and functions, Storage policies, query performance, connection usage, and production readiness. The review starts with sanitized evidence. Any additional access is scoped and read-only.
+
+**Price and delivery.** $499 USD. Written report within 48 hours of receiving usable evidence or agreed access, with findings ranked by risk and effort, proposed SQL where appropriate, and validation checks. A 30-minute walkthrough is included. Implementation can be quoted separately.
+
+[Request a Supabase review](https://walstack.io/contact?offer=supabase&from=%2Fsupabase-consulting) or email hello@walstack.io.
+
+### How much does a Supabase consultant cost?
+
+WalStack charges $499 USD for a read-only review of one Supabase project. The price includes a written report within 48 hours of receiving usable evidence or agreed access and a 30-minute walkthrough. If you want help implementing the recommendations, I quote that work separately before you commit.
+
+### What access does a Supabase review require?
+
+Start with redacted schema and policy definitions, Advisor findings, query summaries, and connection metrics. If those exports leave questions open, I can discuss temporary read-only database access or validation in staging with synthetic accounts. The review requires no production write access, project owner access, or service_role key.
+
+### What does the review cover beyond Supabase Security Advisor?
+
+Start with Security Advisor for configuration warnings such as missing RLS on exposed tables. The review compares grants and policies with your intended user and tenant permissions. For example, I check whether a policy intended for members of one workspace actually limits access to that workspace.
+
+### Why is my Supabase database slow?
+
+Slow Supabase requests can come from expensive statements, indexes that miss common filters, row-by-row work in RLS policies, or requests waiting on connections or locks. I compare query statistics, representative plans, and connection metrics from the affected window to decide which change to test first.
+
+### What does “Max client connections reached” mean on Supabase?
+
+First identify which endpoint raised the error, since the pooler client limit and the PostgreSQL connection limit are separate. Check how many connections your application opens per instance and whether sessions are left idle in a transaction. For compatible short-lived SQL clients, consider the shared transaction pooler.
+
+### Can you review a Supabase app built with Lovable, Bolt, or v0?
+
+Yes, if the app uses a Supabase project you can share evidence from. I review the Postgres schema, intended user and tenant permissions, and slow database paths. That can help before launch, when you add paid workspaces, or when an agency is handing over a client app.
+
+### Can an agency bring in WalStack for a client project?
+
+Yes. Agencies can bring me in as a subcontractor or refer the client directly. Before work starts, I confirm who may share evidence and who receives the report. I work remotely from India, and most of the review happens asynchronously around the report and walkthrough.
+
 ## pgvector performance review
 
 [Canonical service page](https://walstack.io/pgvector-performance)

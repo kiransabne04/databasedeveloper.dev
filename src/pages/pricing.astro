@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ConversionActions from '../components/ConversionActions.astro';
 import { site } from '../config/site';
+import { offers } from '../data/offers';
 ---
 <BaseLayout title="PostgreSQL Consulting Pricing: Fixed-Price Reviews | WalStack" description="Start with a free snapshot. A slowdown investigation costs $450 for my first 3 clients, then $750. See upgrade pricing and exactly what each review includes.">
   <header class="container hero"><h1>PostgreSQL consulting pricing</h1><p class="lede">Start with three written findings for free. If you need a deeper answer, here’s what it costs in USD.</p></header>
@@ -10,6 +11,7 @@ import { site } from '../config/site';
       <tr><th scope="row"><a href="/snapshot">Free snapshot review</a></th><td>$0</td><td>3 written findings within 2 business days of acceptance, from one read-only script. Up to {site.snapshotMonthlyCap} a month, for companies running PostgreSQL in production.</td></tr>
       <tr><th scope="row"><a href="/postgresql-performance-investigation">Postgres Slowdown Investigation</a></th><td>{site.investigationOffer.display}</td><td>The cause, a safe fix, a review call and a 14-day check. Full refund if the report has no recommendation backed by evidence from your system.</td></tr>
       <tr><th scope="row"><a href="/postgresql-upgrade-readiness">PostgreSQL Upgrade Readiness</a></th><td>{site.upgradeOffer.display}</td><td>Pre-upgrade checks, current query timings, a comparison plan and a rollback plan.</td></tr>
+      <tr><th scope="row"><a href={offers.supabase.href}>Supabase Security &amp; Performance Review</a></th><td>{offers.supabase.price}</td><td>Read-only RLS, query and connection review of one project. Written report within {site.supabaseOffer.turnaround} of receiving usable evidence or agreed access, plus a {site.supabaseOffer.callMinutes}-minute walkthrough.</td></tr>
     </tbody></table></div>
     <h2 id="consulting-comparison">How do PostgreSQL consulting options compare?</h2>
     <p>Compare a scoped investigation with ongoing database operations or an hourly contract. Access, staffing, and delivery commitments depend on the provider and contract.</p>
@@ -34,6 +36,6 @@ import { site } from '../config/site';
       <li><strong>You are planning a major-version upgrade:</strong> the <a href="/postgresql-upgrade-readiness">upgrade readiness assessment</a> covers compatibility and regression risk. The snapshot looks only at today's workload.</li>
     </ul>
     <h2>Payment and timing</h2>
-    <p>I invoice upfront in USD and confirm payment details before you commit. The audit report arrives 3 business days after I get read-only access or your script output. Founding prices apply to the first clients only, and the standard price is shown next to each one.</p><ConversionActions /></div>
+    <p>I invoice upfront in USD and confirm payment details before you commit. The slowdown investigation report arrives 3 business days after I get read-only access or your script output. Founding prices apply to the first clients only, and the standard price is shown next to each one.</p><ConversionActions /></div>
   </div></section>
 </BaseLayout>

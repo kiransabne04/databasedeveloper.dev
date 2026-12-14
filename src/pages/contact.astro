@@ -21,14 +21,14 @@ const action = endpoint || `mailto:${site.email}`;
           </>
         )}
         <div class="form-grid">
-          <div class="field full"><label for="offer">What are you asking about?</label><select id="offer" name="offer" required><option value="">Choose an option</option>{Object.entries(reviews).map(([key, review]) => <option value={key} data-service>{review.name} — PostgreSQL or SQL Server</option>)}<option value="investigation">PostgreSQL Performance Investigation</option><option value="upgrade">PostgreSQL Upgrade Readiness Review</option><option value="sprint">Remediation or Migration Validation Sprint</option><option value="partnership">Technical partnership</option><option value="pgvector">pgvector review</option><option value="sqlserver">SQL Server Performance Review</option><option value="snowflake">Snowflake review</option></select></div>
+          <div class="field full"><label for="offer">What are you asking about?</label><select id="offer" name="offer" required><option value="">Choose an option</option>{Object.entries(reviews).map(([key, review]) => <option value={key} data-service>{review.name} — PostgreSQL or SQL Server</option>)}<option value="investigation">PostgreSQL Performance Investigation</option><option value="upgrade">PostgreSQL Upgrade Readiness Review</option><option value="sprint">Remediation or Migration Validation Sprint</option><option value="partnership">Technical partnership</option><option value="supabase">Supabase Security &amp; Performance Review</option><option value="pgvector">pgvector review</option><option value="sqlserver">SQL Server Performance Review</option><option value="snowflake">Snowflake review</option></select></div>
           <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" required autocomplete="email" /></div>
           <div class="field full"><label for="problem">What decision or problem should I review?</label><textarea id="problem" name="problem" required minlength="20" placeholder="A short, sanitized summary of the symptom or proposed change"></textarea></div>
           <details class="field full optional-fields">
             <summary>Add platform, impact or evidence (optional)</summary>
             <div class="form-grid">
-              <div class="field"><label for="database">Database / platform</label><select id="database" name="database"><option value="">Select if known</option><option>PostgreSQL</option><option>AWS RDS PostgreSQL</option><option>Aurora PostgreSQL</option><option>SQL Server</option><option>pgvector</option><option>Snowflake</option><option>OLAP / analytical</option><option>Other</option></select></div>
+              <div class="field"><label for="database">Database / platform</label><select id="database" name="database"><option value="">Select if known</option><option>PostgreSQL</option><option>AWS RDS PostgreSQL</option><option>Aurora PostgreSQL</option><option>Supabase</option><option>SQL Server</option><option>pgvector</option><option>Snowflake</option><option>OLAP / analytical</option><option>Other</option></select></div>
               <div class="field"><label for="version">Version</label><input id="version" name="version" placeholder="e.g. PostgreSQL 16" /></div>
               <div class="field full"><label for="evidence">Evidence available</label><input id="evidence" name="evidence" placeholder="pg_stat_statements, plans, Query Store, logs…" /></div>
               <div class="field"><label for="impact">Production impact</label><input id="impact" name="impact" placeholder="e.g. p95 latency or rising cost" /></div>
@@ -95,7 +95,7 @@ const action = endpoint || `mailto:${site.email}`;
       if (offerInput instanceof HTMLSelectElement && [...offerInput.options].some((option) => option.value === normalizedOffer)) offerInput.value = normalizedOffer;
       if (fromInput instanceof HTMLInputElement && fromPage.startsWith('/')) fromInput.value = fromPage;
       const database = form.elements.namedItem('database');
-      const platformForOffer: Record<string, string> = { pgvector: 'pgvector', sqlserver: 'SQL Server', snowflake: 'Snowflake' };
+      const platformForOffer: Record<string, string> = { pgvector: 'pgvector', sqlserver: 'SQL Server', snowflake: 'Snowflake', supabase: 'Supabase' };
       if (database instanceof HTMLSelectElement && platformForOffer[offer]) database.value = platformForOffer[offer];
       const serviceOption = () => {
         const option = offerInput?.selectedOptions[0];
