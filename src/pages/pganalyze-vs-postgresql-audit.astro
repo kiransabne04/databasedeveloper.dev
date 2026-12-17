@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConversionActions from '../components/ConversionActions.astro';
+import { site } from '../config/site';
+
+const title = 'pganalyze vs. a Human PostgreSQL Performance Audit';
+const description = 'Compare pganalyze monitoring with a fixed-price PostgreSQL performance audit. See when to use each and how to share evidence you already collect.';
+---
+<BaseLayout title={`${title} | WalStack`} description={description} ogType="article" published="2026-12-17" updated="2026-12-17">
+  <header class="container hero">
+    <h1>{title}</h1>
+    <p class="lede">Use pganalyze to monitor PostgreSQL over time, track query performance, and surface tuning opportunities. Use a human audit when you have a production slowdown or cost problem and need someone to weigh competing causes, rank changes, and define how to verify each fix. The same team can use both.</p>
+    <p class="small muted">By <a href="/about">Kiran Sabne</a></p>
+  </header>
+
+  <section><div class="container">
+    <h2 id="comparison">How do ongoing monitoring and a scoped audit compare?</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="comparison">
+      <table>
+        <caption class="visually-hidden">pganalyze and WalStack PostgreSQL audit compared</caption>
+        <thead><tr><th scope="col">What to compare</th><th scope="col">pganalyze</th><th scope="col">WalStack PostgreSQL audit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Best fit</th><td>Continuous PostgreSQL monitoring and query tuning across releases and workloads.</td><td>One production database with a slowdown or cost question your team needs to resolve.</td></tr>
+          <tr><th scope="row">Evidence</th><td>Query statistics, collected execution plans, waits, and related database metrics, depending on setup.</td><td>Redacted exports or scoped read-only access, plus the symptom window and relevant release history.</td></tr>
+          <tr><th scope="row">What you get</th><td>Dashboards, history, and index or query optimization suggestions through its advisors.</td><td>A written diagnosis, ranked changes, rollback and validation steps, a review call, and a 14-day check.</td></tr>
+          <tr><th scope="row">Pricing</th><td>Subscription. See <a href="https://pganalyze.com/pricing">pganalyze pricing</a> for current plans.</td><td>{site.investigationOffer.display} for one review. Report in {site.investigationTurnaround} after usable evidence or agreed access.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Product references <a href="https://pganalyze.com/docs/query-performance">pganalyze Query Performance</a>, <a href="https://pganalyze.com/docs/index-advisor">Index Advisor</a>, and <a href="https://pganalyze.com/docs/query-advisor">Query Advisor</a>.</p>
+  </div></section>
+
+  <section><div class="container prose">
+    <h2>When is pganalyze enough?</h2>
+    <p>If your engineers can trace the symptom through query history, explain the plan change, and own the rollout, monitoring can give them enough evidence to act. Compare the same query under comparable traffic before and after the change, and track its cost to writes as well as its read latency.</p>
+
+    <h2>When is an independent audit worth it?</h2>
+    <p>Get a second opinion when several explanations fit the same symptom, when a recommendation could affect other workloads, or when the team needs a decision before a change window. An audit documents what the evidence supports, which fix to test first, and what measurement would tell you to roll it back.</p>
+
+    <h2>Can I use pganalyze data in a WalStack audit?</h2>
+    <p>Yes. Start with the time window, top statements by database time, calls and latency, representative plans, and relevant wait or connection metrics. Add the deploy timeline and the user-visible symptom. Share redacted evidence through an agreed channel. Your monitoring account credentials can stay with your team.</p>
+
+    <h2>What does that look like during a slowdown?</h2>
+    <p>Suppose a dashboard shows that a statement accounts for more database time after a release. Compare calls per minute and latency per call with the previous release. If calls rose and latency stayed flat, inspect the application’s round trips first. If latency rose and calls stayed flat, compare the plans and wait events before choosing a SQL or index change.</p>
+
+    <p>See the <a href="/sample-report">sample investigation report</a> or review the full <a href="/postgresql-performance-investigation">PostgreSQL performance audit scope</a>.</p>
+    <ConversionActions offer="investigation" />
+  </div></section>
+</BaseLayout>

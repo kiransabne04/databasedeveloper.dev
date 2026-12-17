@@ -18,4 +18,5 @@ const href = Astro.props.href ?? step.href;
   <a class="button primary" data-track={step.track} data-offer={offer} href={href}>{primary}</a>
   <a class="button" data-track="book_call_click" data-offer={offer} href={site.bookingUrl}>{call}</a>
 </div>
+{href === '/snapshot' && <p class="small"><a href="/snapshot#snapshot-sql">View the exact read-only SQL</a></p>}
 {step.alternate && <p class="small muted">Already know you need the full investigation? <a href={step.alternate.href} data-track="primary_cta_click" data-offer={offer}>{step.alternate.label}</a>.</p>}

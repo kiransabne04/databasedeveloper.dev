@@ -16,6 +16,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [PostgreSQL Schema & Migration Code Review](https://walstack.io/database-code-review): One schema change, migration or database pull request reviewed for locks, rollout order and performance risk before it ships.
 - [Free PostgreSQL Health Check & Performance Snapshot](https://walstack.io/snapshot): $0 USD for one read-only script and three written findings within 2 business days of acceptance. Up to 5 accepted reviews a month.
 - [PostgreSQL Consultant for Agencies and Fractional CTOs](https://walstack.io/partners): How partner engagements, confidentiality and white label work.
+- [pganalyze vs. a Human PostgreSQL Performance Audit](https://walstack.io/pganalyze-vs-postgresql-audit): When to use ongoing PostgreSQL monitoring, when to commission a scoped audit, and what evidence to share if you already use pganalyze.
 - [PostgreSQL Consulting Pricing](https://walstack.io/pricing): All published prices in USD.
 - [How a PostgreSQL investigation works](https://walstack.io/how-it-works): The steps from a slow page to a checked fix.
 - [Supabase consulting](https://walstack.io/supabase-consulting): $499 USD for a read-only RLS, slow query, connection, and production readiness review of one project. Written report within 48 hours of receiving usable evidence or agreed access, plus a 30-minute walkthrough.
