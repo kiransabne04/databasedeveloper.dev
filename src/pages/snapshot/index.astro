@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SnapshotForm from '../../components/SnapshotForm.astro';
+import snapshotSql from '../../../public/snapshot/walstack-snapshot.sql?raw';
 import { site } from '../../config/site';
 import ServiceFAQ from '../../components/ServiceFAQ.astro';
 import { servicePageSchema, snapshotOffers, type Faq } from '../../lib/schema';
@@ -19,6 +20,7 @@ const command = 'psql -X -h <host> -p 5432 -U <user> -d <database> ' + '\\' + '\
   <header class="container hero"><h1>Free PostgreSQL health check and performance snapshot</h1>
     <p class="lede">Run one read-only script against your database and send me the output. I'll email 3 findings covering what stands out, why it matters and what I'd check next.</p>
     <p>Free, no call needed. I review up to {site.snapshotMonthlyCap} snapshots a month from companies running PostgreSQL in production. I first check that the output is usable and the request fits. If it doesn't, or the month is full, I'll tell you within 1 business day. Accepted snapshots get 3 written findings within 2 business days of acceptance.</p><div class="actions"><a class="button primary" href="#download">Get the script</a><a class="button" href={site.bookingUrl} data-track="book_call_click">{site.callLabel}</a></div>
+    <p class="small"><a href="#snapshot-sql">View the exact read-only SQL</a></p>
   </header>
   <section><div class="container prose snapshot">
     <h2 id="download">1. Download the script</h2>
@@ -45,6 +47,9 @@ const command = 'psql -X -h <host> -p 5432 -U <user> -d <database> ' + '\\' + '\
     <h2 id="send">4. Send your snapshot</h2><SnapshotForm />
     <h2>5. What happens to your data?</h2>
     <p>I use your output only to write your findings. Formspree handles the upload. I keep the files private and delete them after {site.retentionDays} days unless you hire me. <a href="/privacy">Read my privacy policy</a>.</p>
+    <h2 id="snapshot-sql">Read-only snapshot SQL</h2>
+    <p>This is the same <a href={scriptPath} download="walstack-snapshot.sql" data-track="script_download">walstack-snapshot.sql</a> file you download above.</p>
+    <pre class="snapshot-source" tabindex="0" aria-label="Read-only PostgreSQL snapshot script"><code>{snapshotSql}</code></pre>
     <ServiceFAQ items={faq} />
   </div></section>
   <script>
@@ -61,3 +66,7 @@ const command = 'psql -X -h <host> -p 5432 -U <user> -d <database> ' + '\\' + '\
     }
   </script>
 </BaseLayout>
+
+<style>
+  .snapshot-source { max-height: 28rem; }
+</style>

@@ -64,6 +64,7 @@ CREATE INDEX CONCURRENTLY orders_tenant_created_idx
     <ol><li><strong>Day 1.</strong> I match the symptom to a time window. I compare query timings with traffic, database activity and recent releases.</li>
       <li><strong>Day 2.</strong> I check which explanations fit. If two causes look alike, I ask for the smallest extra check that could distinguish them.</li>
       <li><strong>Day 3.</strong> I send the report with the proposed SQL, risks, rollback steps and before-and-after checks. You get a 45-minute review call.</li></ol>
+    <p>Already collecting query history? See <a href="/pganalyze-vs-postgresql-audit">how pganalyze and a PostgreSQL performance audit fit together</a>.</p>
     <h2>What can the data prove?</h2>
     <p>Two captures can show that one query accounted for most of the extra database time. A single total can't tell me when the increase began.</p>
     <p>If history is missing or the problem didn't recur, I say so. I explain which next measurement would settle the question.</p>
