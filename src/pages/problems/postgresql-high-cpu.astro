@@ -15,7 +15,7 @@ import CTA from '../../components/CTA.astro';
     <blockquote>Before upgrading the instance, establish whether the workload would simply consume the larger instance too.</blockquote>
     <h2>Common wrong assumptions</h2>
     <ul>
-      <li><strong>“A bigger instance will fix it.”</strong> If three statements account for most of the database time, more vCPUs only delay the problem. Growth fills the larger instance too.</li>
+      <li><strong>“A bigger instance will fix it.”</strong> If three statements account for most of the database time, more vCPUs only delay the problem. Growth fills the larger instance too. The same is true of splitting data across servers: the expensive statements follow it to every node. See <a href="/sharding-postgresql-techniques-for-horizontal-scalability#worked-example">when sharding PostgreSQL actually adds capacity</a>.</li>
       <li><strong>“The slowest query is the culprit.”</strong> A 2 ms query called millions of times an hour often costs more in total than a 10-second report. Rank by total time, not mean time.</li>
       <li><strong>“High CPU means the work is CPU-bound.”</strong> Lightweight-lock contention and more active sessions than cores can also show up as CPU. Check how many sessions are active and what they are waiting on.</li>
       <li><strong>“It started with the release, so the release is the cause.”</strong> Plans also change when statistics are refreshed or data crosses a size threshold. Line the CPU curve up against deploys, autoanalyze runs and data growth.</li>

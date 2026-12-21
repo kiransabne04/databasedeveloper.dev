@@ -10,10 +10,10 @@ const faq = [
   { q: "What are the limitations of PostgreSQL sharding in production?", a: "Cross-shard transactions and joins, unique constraints and sequences that span shards, rebalancing a hot tenant, running schema migrations on every shard, consistent backups and restores, and the extra operational work of monitoring many nodes. Each needs a design before the first row moves." }
 ];
 ---
-<ArticleLayout title="Sharding PostgreSQL: Partitioning vs Sharding, Alternatives and Techniques" description="PostgreSQL partitioning vs sharding, alternatives to try first, and a decision guide: prove the single-node limit, pick a shard key, plan routing, rebalancing." eyebrow="PostgreSQL architecture" published="2025-07-05" updated="2026-11-24" original faq={faq}>
+<ArticleLayout title="Sharding PostgreSQL: Partitioning vs Sharding, Alternatives and Techniques" description="PostgreSQL partitioning vs sharding, alternatives to try first, and a decision guide: prove the single-node limit, pick a shard key, plan routing, rebalancing." eyebrow="PostgreSQL architecture" published="2025-07-05" updated="2026-12-21" original faq={faq}>
   <Original />
 
-  <h2 id="production-notes">Production notes (October 2026)</h2>
+  <h2 id="production-notes">Production notes (October 2026, worked example added December 2026)</h2>
   <p class="production-intro">These notes add the diagnostic queries, decision criteria and validation steps the topic needs on a production system.</p>
   <h3>Sharding is an architecture change</h3>
   <p>Sharding places subsets of data on separate database nodes. PostgreSQL table partitioning can divide data inside one database; it does not, by itself, distribute capacity across servers. Sharding can help when a single node is a measured limit, but it adds routing, migration, cross-shard queries and failure handling to the application.</p>
@@ -32,6 +32,32 @@ const faq = [
   </ul>
   <p>A tenant key is attractive for a SaaS workload when most requests remain within one tenant. It can fail if one tenant dominates writes or if core reports join across tenants. Simulate data and traffic distribution, including the largest tenant and projected growth; evenly distributed row counts do not guarantee evenly distributed load.</p>
   <p><code>postgres_fdw</code> can access remote PostgreSQL tables, but remote access alone is not a complete sharding system. A distributed extension or application routing layer still needs explicit operational design. The <a href="https://www.postgresql.org/docs/current/postgres-fdw.html">PostgreSQL FDW documentation</a> describes remote-table behavior and limitations.</p>
+
+  <h3 id="worked-example">Worked example: would a tenant shard key spread this workload?</h3>
+  <p>To show the decision with numbers, I ran a small <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/sharding-tenant-skew">lab</a> on one PostgreSQL 18.6 node in Docker on a laptop. It models a multi-tenant SaaS application with 2,000 tenants whose activity follows a Zipfian distribution, so a few tenants are much busier than the rest. pgbench ran 8 clients for 60 seconds: 80% event inserts, 18% per-tenant reads and 2% of calls a cross-tenant report over the last five minutes. Nothing was actually sharded. The lab measures the workload, then calculates where each tenant would land under a hash router. This is generated data, not a client system. Use the shape of the result, not the absolute figures.</p>
+  <p><strong>Step 1: what is using the database?</strong> <code>pg_stat_statements</code> grouped the statements into three classes:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Statement class</th><th>Calls</th><th>Share of execution time</th></tr></thead>
+    <tbody>
+      <tr><td>Per-tenant read</td><td>77,074</td><td>50.1%</td></tr>
+      <tr><td>Cross-tenant report</td><td>8,758</td><td>47.3%</td></tr>
+      <tr><td>Per-tenant write</td><td>344,021</td><td>2.6%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Writes were 80% of calls but 2.6% of execution time. The report was 2% of calls and nearly half the time. If this database was struggling, sharding would not be the first fix. The report needs an index on <code>created_at</code>, a replica or an analytical copy. Reads can go to replicas where slightly stale data is acceptable. <a href="/insights/postgresql-slow-queries-pg-stat-statements">Ranking statements by total time</a> is how you find that split on your own system.</p>
+  <p><strong>Step 2: suppose write capacity really is the limit.</strong> The busiest tenant wrote 16.9% of all rows, the top 10 wrote 45.4% and the top 100 wrote 72.4%. Hashing tenants onto shards gives:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Shards</th><th>Even share per shard</th><th>Busiest shard's share of writes</th><th>Write headroom vs one node</th></tr></thead>
+    <tbody>
+      <tr><td>2</td><td>50.0%</td><td>58.9%</td><td>1.70×</td></tr>
+      <tr><td>4</td><td>25.0%</td><td>37.2%</td><td>2.69×</td></tr>
+      <tr><td>8</td><td>12.5%</td><td>23.2%</td><td>4.31×</td></tr>
+      <tr><td>16</td><td>6.3%</td><td>20.4%</td><td>4.90×</td></tr>
+      <tr><td>32</td><td>3.1%</td><td>19.2%</td><td>5.22×</td></tr>
+    </tbody>
+  </table></div>
+  <p>Headroom here is 100% divided by the busiest shard's share. It assumes each shard is as large as today's node and ignores routing overhead, so it is a ceiling. The busiest tenant is a floor that no shard count can go below. Going from 8 to 32 shards quadruples the nodes you operate and raises the ceiling from 4.31× to 5.22×. Moving that one tenant to a dedicated node and hashing the rest onto 8 shards reaches 5.92×, limited by the dedicated node itself at 16.9%.</p>
+  <p><strong>The decision this workload supports:</strong> fix the report and route reads first. Shard only if write capacity is still a measured limit after that. If it is, plan a tenant key with a few shards and a way to isolate the largest tenants, not a large shard count. To get the same three numbers for your own workload, you need statement totals from <code>pg_stat_statements</code>, write volume per shard-key value and the share taken by the top 1, 10 and 100 keys.</p>
 
   <ArticleOffer offer="investigation" title="Considering sharding because one PostgreSQL instance is struggling?" text="The constraint is often a handful of statements, bloat or connection handling rather than raw capacity. An investigation ranks what is actually using the instance, so the sharding decision rests on measured load." />
 

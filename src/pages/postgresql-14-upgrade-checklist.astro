@@ -43,6 +43,7 @@ const schema = {
   <section>
     <div class="container prose">
       <p class="small muted">Updated <time datetime={updated}>{updated}</time>. Dates verified {pg14Facts.verifiedOn}; re-check the <a href={pg14Facts.awsSource}>RDS</a> and <a href={pg14Facts.auroraSource}>Aurora</a> release calendars before scheduling.</p>
+      <p>This page is the order of work. For what changed when PostgreSQL 14 reached end of life and the provider dates that follow, read the <a href="/postgresql-14-eol">PostgreSQL 14 end-of-life guide</a>. If you would rather have the inventory, blocker checks and baseline done against your own cluster, that is the <a href="/postgresql-upgrade-readiness">upgrade readiness assessment</a>.</p>
 
       <h2 id="inventory">1. Inventory</h2>
       <ul class="checklist">
@@ -87,7 +88,7 @@ SELECT subname, subenabled FROM pg_subscription;`}</code></pre></li>
       <h2 id="rehearse">5. Rehearse on a copy</h2>
       <ul class="checklist">
         <li>Restore a recent snapshot or clone and run the real upgrade on it. Time each phase: upgrade, statistics rebuild, extension updates, application smoke test.</li>
-        <li>Run the baseline queries on the upgraded copy before and after <code>ANALYZE</code>. Plans that change shape are the risk list.</li>
+        <li>Run the baseline queries on the upgraded copy before and after <code>ANALYZE</code>. Plans that change shape are the risk list. <a href="/problems/postgresql-plan-regression">How to diagnose a plan regression</a> covers estimate errors, prepared statements and tying the change to a cause.</li>
         <li>Point a test build of the application, its migrations and its CDC consumer at the copy.</li>
       </ul>
 

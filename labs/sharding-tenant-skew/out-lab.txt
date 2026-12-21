@@ -1,0 +1,52 @@
+== version
+PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+== workload: pgbench, 8 clients, 60 s, weights write 80 / tenant read 18 / cross-tenant report 2
+number of transactions actually processed: 429853
+latency average = 1.117 ms
+tps = 7161.531928 (without initial connection time)
+SQL script 1: /tmp/write.sql
+ - weight: 80 (targets 80.0% of total)
+ - number of transactions actually processed: 343732 (tps = 5726.719815)
+ - latency average = 0.483 ms
+SQL script 2: /tmp/read.sql
+ - weight: 18 (targets 18.0% of total)
+ - number of transactions actually processed: 77048 (tps = 1283.652114)
+ - latency average = 2.146 ms
+SQL script 3: /tmp/report.sql
+ - weight: 2 (targets 2.0% of total)
+ - number of transactions actually processed: 8757 (tps = 145.895306)
+ - latency average = 16.876 ms
+== statement mix from pg_stat_statements
+        class        | calls  | total_ms | pct_time 
+---------------------+--------+----------+----------
+ tenant read         |  77074 |   154925 |     50.1
+ cross-tenant report |   8758 |   146391 |     47.3
+ tenant write        | 344021 |     8024 |      2.6
+(3 rows)
+
+== write concentration by tenant
+ tenants_with_writes | rows_written | top1_pct | top10_pct | top100_pct 
+---------------------+--------------+----------+-----------+------------
+                2000 |       344021 |     16.9 |      45.4 |       72.4
+(1 row)
+
+== simulated hash placement of tenants on N shards (hashint4, as a stand-in for any hash router)
+ shards | ideal_pct_per_shard | busiest_shard_pct | write_headroom_x 
+--------+---------------------+-------------------+------------------
+      2 |                50.0 |              58.9 |             1.70
+      4 |                25.0 |              37.2 |             2.69
+      8 |                12.5 |              23.2 |             4.31
+     16 |                 6.3 |              20.4 |             4.90
+     32 |                 3.1 |              19.2 |             5.22
+(5 rows)
+
+== the same, if the busiest tenant were moved to a dedicated node
+ shared_shards | dedicated_node_pct | busiest_shared_shard_pct | write_headroom_x 
+---------------+--------------------+--------------------------+------------------
+             2 |               16.9 |                     42.0 |             2.38
+             4 |               16.9 |                     26.9 |             3.71
+             8 |               16.9 |                     16.7 |             5.92
+            16 |               16.9 |                     10.6 |             5.92
+            32 |               16.9 |                      9.7 |             5.92
+(5 rows)
+
