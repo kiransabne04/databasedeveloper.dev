@@ -1,6 +1,7 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import ArticleOffer from '../../components/ArticleOffer.astro';
+import { site } from '../../config/site';
 ---
 <ArticleLayout title="PostgreSQL work_mem Tuning: Temp File Spills Measured" description="Tested on PostgreSQL 18: 336 MB of temp file spills at the default work_mem. Raising it 64x removed every spill but saved at most 8%. What to change instead." eyebrow="PostgreSQL performance · Lab-tested" published="2026-10-22" updated="2026-10-22" ctaTitle="Temp files climbing and not sure what to change?" ctaDescription="A scoped investigation finds which statements spill, measures what the spills cost on your storage, and ranks the fixes: indexes, query shape, per-role memory or instance changes.">
   <p>When a sort or hash table needs more memory than <code>work_mem</code> allows, PostgreSQL writes the excess to temporary files and finishes the work on disk. The usual advice is to raise <code>work_mem</code>. Sometimes that is right. But each sort or hash node in each query can use that much memory, and in this lab, removing every spill made the queries at most 8% faster. Measure what the spills cost first.</p>
@@ -28,6 +29,7 @@ Hash (actual rows=500000.00 loops=1)
     <li><strong>Buffers:</strong> <code>temp read</code> and <code>temp written</code>, in 8 kB blocks. From PostgreSQL 18, <code>EXPLAIN ANALYZE</code> shows buffers without asking.</li>
   </ul>
   <p>Hash nodes get <code>work_mem</code> times <code>hash_mem_multiplier</code>, which defaults to 2 from PostgreSQL 15. That is why the hash aggregate used 8 MB at a 4 MB setting.</p>
+  <p>In a long plan these lines are easy to miss. <a href={site.planReaderPostgresUrl} data-track="planreader_click">PlanReader</a> reads <code>EXPLAIN (ANALYZE, BUFFERS)</code> output in the browser and flags sort and hash nodes that spilled.</p>
 
   <h2>Find spills without running EXPLAIN</h2>
   <p>On a production system you start from the workload, not a single plan. Three sources, from the lab:</p>

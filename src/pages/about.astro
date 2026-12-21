@@ -19,6 +19,17 @@ const profileSchema = {
     <p>I've worked in database and backend engineering for about 8 years. About 6 of those years have focused on PostgreSQL in production, including RDS and Aurora.</p>
     <p>As an independent <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consultant</a>, I work from Database Insights, CloudWatch and <code>pg_stat_statements</code> evidence rather than access to your AWS account.</p>
     <p>I've moved large tables, split them into smaller pieces called partitions, and upgraded databases between major versions. I've built pipelines that copy changes as they happen so other systems stay in sync.</p>
+    <p>Most of my work is in PostgreSQL on RDS and Aurora, with SQL Server and Snowflake alongside it. I write Go, C#, Python and PL/pgSQL, and C for PostgreSQL extensions. The parts I am strongest at are reading execution plans, logical replication and change data capture, partitioning and archiving large tables, and planning major-version upgrades.</p>
+    <h2>Published work you can check</h2>
+    <p>Every guide on this site is published under my name, and I check the technical claims in it. The lab-tested ones link the script and full output, so you can rerun the test and compare the numbers rather than take them on trust. All the scripts are in one <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs">public labs folder</a>. A few examples:</p>
+    <ul>
+      <li><a href="/insights/postgresql-slow-after-major-upgrade">PostgreSQL slow after a major upgrade</a>: a PostgreSQL 14 to 17 upgrade that lost optimizer statistics, and the join that went from 222 ms to 904 ms.</li>
+      <li><a href="/insights/pg-upgrade-check-failures">pg_upgrade --check failures</a>: the real output of a PostgreSQL 14 to 18 check run and the fix for each failure.</li>
+      <li><a href="/insights/postgresql-work-mem-temp-file-spills">work_mem and temp file spills</a>: raising work_mem 64 times removed every spill and saved at most 8%.</li>
+      <li><a href="/sharding-postgresql-techniques-for-horizontal-scalability#worked-example">Sharding PostgreSQL</a>: a skewed multi-tenant workload where one tenant caps what a tenant shard key can gain.</li>
+      <li><a href="/case-studies">Lab case studies</a>: incidents rebuilt on generated data and written up as I would report them to a client.</li>
+    </ul>
+    <p>The source for <a href="https://github.com/kiransabne04/execution-plan-reader">PlanReader</a> and <a href={site.extensionUrl}>pg_stat_index_queries</a> is on GitHub too.</p>
     <h2>What working with me looks like</h2>
     <p>I work alone, part-time, alongside a full-time job. I take a few engagements each month. I read the output, investigate the cause and write your report myself.</p>
     <p>I start with read-only information. You can run my scripts, inspect the output and remove sensitive details before sharing it.</p>

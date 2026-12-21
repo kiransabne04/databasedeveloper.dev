@@ -39,6 +39,7 @@ EXPLAIN (ANALYZE, BUFFERS) &lt;the regressed query with representative parameter
 
 -- To capture the plan production actually ran, use auto_explain:
 --   auto_explain.log_min_duration = '500ms'  (session_preload_libraries or shared_preload_libraries)</code></pre>
+    <p>To compare the before and after plans node by node, paste each into <a href={site.planReaderPostgresUrl} data-track="planreader_click">PlanReader</a>. It runs in the browser and flags nodes where estimated and actual rows diverge.</p>
     <h2>When a deeper investigation is justified</h2>
     <ul>
       <li>The regression comes and goes, which points at parameter values, statistics timing or plan caching.</li>

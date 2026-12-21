@@ -135,3 +135,21 @@ Treat these as real problems: a 4xx or 5xx on a sitemap URL, a redirect that lan
 ## 4. Brand query "walstack"
 
 A US search for "walstack" was dominated by WallStack wallpaper products. Google can only tie the brand to this site if the name appears consistently. This branch adds the `WebSite` structured data (`name: WalStack`, `alternateName: walstack.io`) that Google reads for [site names](https://developers.google.com/search/docs/appearance/site-names), adds `og:site_name`, and puts WalStack in the homepage eyebrow. The PostgreSQL.org listing uses the name "WAL Stack Labs". Aligning it with "WalStack" is an owner decision, tracked in the local owner checklist.
+
+## 4. Re-audit on 21 December 2026 (crawled, currently not indexed)
+
+Search Console (owner, 21 Dec) reported nine URLs as "Crawled - currently not indexed" with fetch, robots, indexing and canonicals all passing: `/insights/pg-upgrade-check-failures`, `/sharding-postgresql-techniques-for-horizontal-scalability`, `/insights/postgresql-slow-after-major-upgrade`, `/about`, `/postgresql-14-eol`, `/snapshot`, `/insights`, `/aws-rds-aurora-postgresql`, `/postgresql-upgrade-readiness`. The homepage and `/postgresql-14-upgrade-checklist` are indexed. Validation started 17 Dec and failed 19 Dec.
+
+**Live checks (21 Dec, curl from India).** All 69 historical and sitemap paths on all four old-domain variants (276 requests) reach the same path on walstack.io, final 200. HTTPS variants take one hop; HTTP variants add Vercel's 308 to HTTPS. The five legacy aliases take two hops (three from HTTP). Nothing lands on the homepage by mistake; unknown paths 404. Production HTML matched a build of `origin/main` byte for byte. All eleven inspected pages return 200 with a self canonical, no robots meta or `X-Robots-Tag`, server-rendered main content, a viewport tag, and only analytics JavaScript. All are in the sitemap with a lastmod, at most two clicks from the homepage. Five-word overlap between any two of them is at most 11%.
+
+**Conclusion.** No technical defect explains the state. It is Google's quality and priority judgement on a domain that changed address on 12 November 2026. The changes in this round are content and linking, not technical fixes:
+
+- The indexed checklist now links the PostgreSQL 14 end-of-life guide (it did not before) and the plan-regression guide. The Extended Support cost article also links the end-of-life guide.
+- The sharding guide gained a lab-measured worked example (`labs/sharding-tenant-skew`) and a contextual link from the high-CPU problem guide. Before, only `/insights` and the partitioning article linked it from page content.
+- `/about` lists checkable published work: lab-tested guides with public scripts and the PlanReader and extension source.
+- The minor-version deadlines article now shows the byline its schema already declared.
+- PlanReader links on the work_mem spills article and the plan-regression guide.
+
+**Regression checks.** `npm run audit:content` now runs `scripts/audit-indexing.mjs`: sitemap integrity, one self canonical per page, no old-domain references, a contextual inbound link for every indexable page, sitemap lastmod never older than the page's dateModified, bylines on articles, and the links above. `npm run check:live` traces every historical URL on production (network; run after deploys or Vercel domain changes).
+
+**Sitemap lastmod.** Only the eight changed routes were updated in `src/data/page-dates.json`. Running `npm run page-dates` in full would move about twenty unrelated routes to 4 December, because the RSS refactor touched those files without changing their pages.
