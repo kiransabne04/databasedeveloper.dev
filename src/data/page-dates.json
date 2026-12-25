@@ -1,5 +1,5 @@
 {
-  "/": "2026-12-17",
+  "/": "2026-12-25",
   "/404": "2026-11-05",
   "/about": "2026-12-06",
   "/aws-rds-aurora-postgresql": "2026-12-06",
@@ -8,7 +8,7 @@
   "/case-studies": "2026-11-25",
   "/case-studies/lab-generic-plan-regression": "2026-11-05",
   "/case-studies/lab-lock-queue": "2026-11-05",
-  "/contact": "2026-11-22",
+  "/contact": "2026-12-25",
   "/database-code-review": "2026-11-25",
   "/evidence-collection": "2026-11-08",
   "/how-it-works": "2026-11-25",
@@ -42,7 +42,7 @@
   "/mastering-mongodb-locking-concurrency-and-performance-optimization-a-deep-dive": "2026-11-26",
   "/olap-analytical-performance": "2026-11-24",
   "/partner-kit": "2026-11-24",
-  "/partners": "2026-11-25",
+  "/partners": "2026-12-25",
   "/pgvector-performance": "2026-11-22",
   "/postgresql-14-eol": "2026-12-03",
   "/postgresql-14-upgrade-checklist": "2026-11-24",
@@ -52,7 +52,7 @@
   "/postgresql-pr-review": "2026-11-20",
   "/postgresql-query-rescue": "2026-11-20",
   "/postgresql-upgrade-readiness": "2026-12-06",
-  "/pricing": "2026-12-14",
+  "/pricing": "2026-12-25",
   "/privacy": "2026-11-24",
   "/problems": "2026-11-22",
   "/problems/postgresql-connection-exhaustion": "2026-12-04",
@@ -67,6 +67,6 @@
   "/snapshot/thank-you": "2026-11-22",
   "/snowflake-performance": "2026-11-26",
   "/sql-server-performance": "2026-11-26",
-  "/supabase-consulting": "2026-12-14",
+  "/supabase-consulting": "2026-12-25",
   "/terms": "2026-11-24"
 }

@@ -18,7 +18,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [PostgreSQL Consultant for Agencies and Fractional CTOs](https://walstack.io/partners): How partner engagements, confidentiality and white label work.
 - [PostgreSQL Consulting Pricing](https://walstack.io/pricing): All published prices in USD.
 - [How a PostgreSQL investigation works](https://walstack.io/how-it-works): The steps from a slow page to a checked fix.
-- [Supabase consulting](https://walstack.io/supabase-consulting): $499 USD for a read-only RLS, slow query, connection, and production readiness review of one project. Written report within 48 hours of receiving usable evidence or agreed access, plus a 30-minute walkthrough.
+- [Supabase consulting and release readiness](https://walstack.io/supabase-consulting): $499 USD for a read-only database review of one Supabase project before launch or during production issues. Covers RLS, slow queries, connections, and migration readiness. Written report within 48 hours of receiving usable evidence or agreed access, plus a 30-minute walkthrough.
 - [pgvector performance review](https://walstack.io/pgvector-performance): HNSW and IVFFlat choices, recall and latency, filtered search.
 
 ## Problems

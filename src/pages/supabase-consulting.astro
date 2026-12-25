@@ -9,9 +9,13 @@ import { servicePageSchema, type Faq } from '../lib/schema';
 const offer = offers.supabase;
 const review = site.supabaseOffer;
 const price = offer.price;
-const description = `Independent Supabase consultant. ${price} USD for a read-only review of RLS, slow queries, and connection limits. Written report within ${review.turnaround}.`;
+const description = `Independent Supabase consulting for app launches and production issues. A ${price} USD review covers RLS, slow queries, connection limits and migration readiness.`;
 const inquiry = contactHref('supabase', offer.href);
 const faq: Faq[] = [
+  {
+    q: 'What is a Supabase release readiness review?',
+    a: 'It is a read-only review of the database behind your Supabase app before launch, a major release or a client handoff. WalStack checks row-level security, key queries, connection headroom, planned schema changes and recovery readiness. The report identifies what should block the release, what can wait and which checks to run before shipping.'
+  },
   {
     q: 'How much does a Supabase consultant cost?',
     a: `WalStack charges ${price} USD for a read-only review of one Supabase project. The price includes a written report within ${review.turnaround} of receiving usable evidence or agreed access and a ${review.callMinutes}-minute walkthrough. If you want help implementing the recommendations, I quote that work separately before you commit.`
@@ -50,17 +54,19 @@ const schema = servicePageSchema({
   offers: [{ name: 'Review of one Supabase project', price: review.usd }]
 });
 ---
-<BaseLayout title="Supabase Consultant for RLS & Performance" description={description} schema={schema}>
+<BaseLayout title="Supabase Consulting & Release Readiness | WalStack" description={description} schema={schema} serviceId="supabase">
   <PageHero
-    eyebrow="Independent Supabase consulting"
-    title="Supabase consultant for RLS, security and performance"
-    description={`I’m Kiran Sabne, an independent PostgreSQL consultant. I review one Supabase project for ${price} USD, focusing on data access through Row Level Security (RLS), slow queries, and connection limits. The review is read-only. You get a written report with ranked fixes within ${review.turnaround} of sharing usable evidence or agreed access.`}
+    eyebrow="Independent PostgreSQL consultant"
+    title="Supabase consulting and release readiness"
+    description={`I’m Kiran Sabne. I review the database behind your Supabase app before launch, before a major release or when production slows down. For ${price} USD, you get a read-only review of one project, with findings ranked by risk and a plan your team can verify.`}
     primaryLabel={offer.askLabel}
     primaryHref={inquiry}
-    secondaryLabel="See Sample Report"
-    secondaryHref="/sample-report"
+    secondaryLabel="See a sample Supabase finding"
+    secondaryHref="#sample-finding"
+    secondaryTrack="sample_report_click"
+    secondaryOffer="supabase"
   >
-    <p>I do the review and walk you through the findings on a {review.callMinutes}-minute call.</p>
+    <p>Get a written report within {review.turnaround} of sharing usable evidence or agreeing on access, plus a {review.callMinutes}-minute walkthrough.</p>
   </PageHero>
 
   <section aria-labelledby="scope">
@@ -71,18 +77,42 @@ const schema = servicePageSchema({
       </div>
       <div class="grid three">
         <article class="card">
-          <h3 class="card-heading">RLS and data exposure</h3>
+          <h3 class="card-heading">Supabase RLS audit</h3>
           <p>I check grants, table policies, and tenant boundaries against your intended permissions. I also review exposed views, callable database functions, Storage policies, and how your app handles privileged keys.</p>
         </article>
         <article class="card">
-          <h3 class="card-heading">Queries and indexes</h3>
+          <h3 class="card-heading">Supabase performance tuning</h3>
           <p>I use query statistics and representative plans to identify expensive statements, costly RLS predicates, and index gaps. I check vacuum and planner statistics when the evidence points to them.</p>
         </article>
         <article class="card">
-          <h3 class="card-heading">Connections and launch readiness</h3>
-          <p>I check direct and pooled connection usage, long-lived transactions, capacity, backup and recovery settings, and how you deploy schema changes.</p>
+          <h3 class="card-heading">Connection pooling and capacity</h3>
+          <p>I look at connection usage, pooler mode, long-running transactions and how new app instances affect the connection budget.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="release-readiness">
+    <div class="container prose">
+      <h2 id="release-readiness">What should you check before launching a Supabase app?</h2>
+      <p>For a Supabase production readiness review, start with the access rules and database changes your release depends on. I use your intended permissions, staging evidence and expected workload to identify which findings should block launch.</p>
+      <ul>
+        <li><strong>Data access.</strong> Define which workspace roles can read or change each type of record. Verify those rules in staging using synthetic accounts and data.</li>
+        <li><strong>Database performance.</strong> Identify the requests users will make most often. Check representative query plans and whether the app has connection headroom under expected traffic.</li>
+        <li><strong>Migration and recovery.</strong> Review the planned schema changes, the safest order to apply them, conditions for pausing the release and how to recover if a change fails.</li>
+      </ul>
+      <p>For broader platform checks, see the <a href="https://supabase.com/docs/guides/deployment/going-into-prod">official Supabase production checklist</a> and <a href="https://supabase.com/docs/guides/deployment">deployment and branching guide</a>.</p>
+
+      <h3 id="sample-finding">Sample finding from a launch review</h3>
+      <p class="small muted">Illustrative example using a fictional SaaS app and synthetic accounts.</p>
+      <dl>
+        <dt><strong>Release blocker</strong></dt>
+        <dd>The intended rule limits invoice visibility to current workspace members. In the demo staging scenario, the policy still grants access to a record’s creator after their workspace membership ends.</dd>
+        <dt><strong>Evidence</strong></dt>
+        <dd>The policy checks the record’s creator. The workspace membership rules say access should end when a user leaves.</dd>
+        <dt><strong>Follow-up</strong></dt>
+        <dd>Have the team align the policy with current membership. Validate in staging that current users retain the intended access and former members lose it before approving the release.</dd>
+      </dl>
     </div>
   </section>
 
@@ -105,7 +135,7 @@ const schema = servicePageSchema({
       </ul>
 
       <h2>Who does the work?</h2>
-      <p>I’m <a href="/about">Kiran Sabne</a>, the independent PostgreSQL consultant behind WalStack, also known as WalStack Labs. I work directly with founders, SaaS engineering teams, and agencies. The <a href="/sample-report">sample report</a> shows how I document evidence, recommendations, and validation checks.</p>
+      <p>I’m <a href="/about">Kiran Sabne</a>, the independent PostgreSQL consultant behind WalStack, also known as WalStack Labs. I work directly with founders, SaaS engineering teams, and agencies. The <a href="/sample-report" data-track="sample_report_click" data-offer="supabase">PostgreSQL sample report</a> shows the full report format on a demo database.</p>
 
       <ServiceFAQ items={faq} heading="Supabase consulting questions" />
       <p>See <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consulting</a> if your workload runs on AWS.</p>
