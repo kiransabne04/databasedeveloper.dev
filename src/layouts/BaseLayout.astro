@@ -39,12 +39,12 @@ const schemas = [
   {
     '@context': 'https://schema.org',
     ...practiceIdentity,
-    alternateName: site.alternateName,
     description: site.description,
     email: site.email,
     founder: { '@id': personIdentity['@id'] },
     sameAs: [site.companyLinkedinUrl, site.companyPeerlistUrl, site.europeDirectoryUrl, site.directoryUrl],
     priceRange: '$450 - $900',
+    logo: `${site.url}/favicon.png`,
     image: `${site.url}/og-default.png`,
     address: { '@type': 'PostalAddress', addressCountry: 'IN' },
     areaServed: 'Worldwide',
@@ -62,8 +62,6 @@ const schemas = [
   {
     '@context': 'https://schema.org',
     ...personIdentity,
-    jobTitle: 'Independent PostgreSQL performance consultant',
-    worksFor: { '@id': practiceIdentity['@id'] },
     sameAs: [site.linkedinUrl, site.githubUrl, site.personalSiteUrl]
   },
   ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])
@@ -97,7 +95,8 @@ const schemas = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="theme-color" content="#07100e" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     {schemas.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
   </head>
   <body data-not-found={isNotFound ? 'true' : undefined} data-service-id={serviceId} data-plausible-script={site.plausibleScript} data-analytics-hosts={JSON.stringify(site.analyticsHosts)} data-plausible-domain={site.plausibleDomain}>

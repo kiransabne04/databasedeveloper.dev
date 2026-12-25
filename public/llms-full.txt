@@ -1,4 +1,4 @@
-# WalStack and WalStack Labs
+# WalStack PostgreSQL Consulting
 
 > WalStack is Kiran Sabne’s independent PostgreSQL consulting practice for SaaS engineering teams. WalStack Labs is the name used in the PostgreSQL.org directory. Work is remote from India. Kiran personally evaluates the evidence, writes the report, and reviews it with your team.
 

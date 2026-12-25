@@ -7,6 +7,7 @@ export const practiceIdentity = {
   '@type': 'ProfessionalService',
   '@id': site.url + '/#organization',
   name: site.brand,
+  alternateName: [site.alternateName, site.consultingName],
   url: site.url
 };
 
@@ -14,7 +15,9 @@ export const personIdentity = {
   '@type': 'Person',
   '@id': site.url + '/#person',
   name: site.personName,
-  url: site.url + '/about'
+  url: site.url + '/about',
+  jobTitle: 'Independent PostgreSQL performance consultant',
+  worksFor: { '@id': practiceIdentity['@id'] }
 };
 
 /** Service structured data linked to the WalStack business entity. */
