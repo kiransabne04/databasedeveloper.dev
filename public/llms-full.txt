@@ -221,11 +221,15 @@ Yes, though this page focuses on PostgreSQL. For SQL Server, I check the engine 
 
 [Canonical service page](https://walstack.io/supabase-consulting)
 
-**Scope.** One Supabase project. Kiran reviews table grants, RLS policies, exposed views and functions, Storage policies, query performance, connection usage, and production readiness. The review starts with sanitized evidence. Any additional access is scoped and read-only.
+**Scope.** One Supabase project before launch, a major release or a client handoff, or during production database issues. Kiran reviews table grants, RLS policies, exposed views and functions, Storage policies, query performance, and connection usage. For a release, he also reviews planned schema changes and recovery readiness. The review starts with sanitized evidence. Any additional database access is scoped and read-only.
 
 **Price and delivery.** $499 USD. Written report within 48 hours of receiving usable evidence or agreed access, with findings ranked by risk and effort, proposed SQL where appropriate, and validation checks. A 30-minute walkthrough is included. Implementation can be quoted separately.
 
 [Request a Supabase review](https://walstack.io/contact?offer=supabase&from=%2Fsupabase-consulting) or email hello@walstack.io.
+
+### What is a Supabase release readiness review?
+
+It is a read-only review of the database behind your Supabase app before launch, a major release or a client handoff. WalStack checks row-level security, key queries, connection headroom, planned schema changes and recovery readiness. The report identifies what should block the release, what can wait and which checks to run before shipping.
 
 ### How much does a Supabase consultant cost?
 

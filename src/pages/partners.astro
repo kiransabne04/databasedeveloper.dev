@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
+import { offers } from '../data/offers';
 const enquiry = '/contact?offer=partnership&from=%2Fpartners';
 ---
 <BaseLayout title="PostgreSQL Consultant for Agencies & Fractional CTOs" description="Specialist PostgreSQL and SQL Server engineer for agencies and fractional CTOs: read-only reviews, upgrade assessments and migration reviews, scoped up front.">
@@ -32,6 +33,7 @@ const enquiry = '/contact?offer=partnership&from=%2Fpartners';
     <ul><li><a href="/postgresql-performance-investigation">PostgreSQL slowdown investigation</a>: {site.investigationOffer.display}.</li>
       <li><a href="/postgresql-upgrade-readiness">PostgreSQL upgrade readiness review</a>: {site.upgradeOffer.display}.</li>
       <li><a href="/query-rescue">Query Rescue</a> and <a href="/database-code-review">Database Code Review</a> for one query or one change set, quoted per scope.</li>
+      <li><a href={offers.supabase.href}>Supabase release readiness review</a> for a client launch or handoff, {offers.supabase.price} USD for one project.</li>
       <li><a href="/sql-server-performance">SQL Server performance review</a>, quoted per scope.</li></ul>
     <p>Each engagement has a written scope, a fixed fee and a delivery date before work starts. You can see the format in the <a href="/sample-report" data-track="sample_report_click">sample report</a>, built on a demo database.</p>
     <h2>Who you'd be working with</h2>

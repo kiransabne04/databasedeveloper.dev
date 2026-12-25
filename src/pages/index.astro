@@ -7,6 +7,7 @@ import Testimonial from '../components/Testimonial.astro';
 import Portrait from '../components/Portrait.astro';
 import { site } from '../config/site';
 import { pg14Facts } from '../data/facts';
+import { offers } from '../data/offers';
 ---
 <BaseLayout title="PostgreSQL Performance Consultant for RDS & Aurora | WalStack"
   description="Independent PostgreSQL performance consulting for RDS, Aurora and self-managed Postgres. I find why your database is slow or expensive and give you safe fixes.">
@@ -27,6 +28,13 @@ import { pg14Facts } from '../data/facts';
       <li>You have no dedicated DBA. The engineer who knows the database is busy shipping features.</li></ul>
     <p>If one of these is happening now, <a href="/snapshot">start with the free snapshot</a>. Running PostgreSQL on AWS? See the <a href="/aws-rds-aurora-postgresql">fixed-scope RDS and Aurora PostgreSQL performance review</a>.</p>
   </div></div></section>
+  <section aria-labelledby="supabase-consulting"><div class="container split">
+    <h2 id="supabase-consulting">Launching a Supabase app?</h2>
+    <div>
+      <p>Get an independent review of row-level security, query performance, connection limits and database migrations before your app goes live.</p>
+      <a class="button" href={offers.supabase.href} data-track="supabase_consulting_click" data-offer="supabase">Explore Supabase consulting</a>
+    </div>
+  </div></section>
   <section><div class="container"><h2>How it works</h2>
     <ol class="steps"><li><h3>Free snapshot</h3><p>You run one read-only script and send me the output. I check it fits, then reply with 3 written findings within 2 business days.</p></li>
       <li><h3>Investigation at a fixed price</h3><p>If you want to go further, I trace the slowdown using a read-only role. You can also run my scripts yourself.</p></li>
