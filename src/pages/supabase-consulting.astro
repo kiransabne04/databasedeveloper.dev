@@ -4,55 +4,66 @@ import PageHero from '../components/PageHero.astro';
 import ServiceFAQ from '../components/ServiceFAQ.astro';
 import { site } from '../config/site';
 import { contactHref, offers } from '../data/offers';
-import { servicePageSchema, type Faq } from '../lib/schema';
+import { breadcrumbSchema, faqSchema, serviceSchema, type Faq } from '../lib/schema';
 
 const offer = offers.supabase;
 const review = site.supabaseOffer;
 const price = offer.price;
 const description = `Independent Supabase consulting for app launches and production issues. A ${price} USD review covers RLS, slow queries, connection limits and migration readiness.`;
 const inquiry = contactHref('supabase', offer.href);
+const serviceUrl = site.url + offer.href;
 const faq: Faq[] = [
   {
-    q: 'What is a Supabase release readiness review?',
-    a: 'It is a read-only review of the database behind your Supabase app before launch, a major release or a client handoff. WalStack checks row-level security, key queries, connection headroom, planned schema changes and recovery readiness. The report identifies what should block the release, what can wait and which checks to run before shipping.'
+    q: 'What does a Supabase launch readiness review include?',
+    a: 'It is a read-only database review before launch, a major release or a client handoff. WalStack checks tenant isolation through row-level security, slow queries and indexes, connection budgets, and rollback and recovery plans for schema changes. The report identifies release blockers, ranks fixes by risk, and gives your team checks to run before shipping.'
   },
   {
-    q: 'How much does a Supabase consultant cost?',
+    q: 'How much does a Supabase audit cost?',
     a: `WalStack charges ${price} USD for a read-only review of one Supabase project. The price includes a written report within ${review.turnaround} of receiving usable evidence or agreed access and a ${review.callMinutes}-minute walkthrough. If you want help implementing the recommendations, I quote that work separately before you commit.`
   },
   {
-    q: 'What access does a Supabase review require?',
+    q: 'What access do you need for a Supabase review?',
     a: 'Start with redacted schema and policy definitions, Advisor findings, query summaries, and connection metrics. If those exports leave questions open, I can discuss temporary read-only database access or validation in staging with synthetic accounts. The review requires no production write access, project owner access, or service_role key.'
   },
   {
-    q: 'What does the review cover beyond Supabase Security Advisor?',
+    q: 'How is this different from the built-in Supabase Security Advisor?',
     a: 'Start with Security Advisor for configuration warnings such as missing RLS on exposed tables. The review compares grants and policies with your intended user and tenant permissions. For example, I check whether a policy intended for members of one workspace actually limits access to that workspace.'
   },
   {
-    q: 'Why is my Supabase database slow?',
+    q: 'Why are my Supabase queries running slowly?',
     a: 'Slow Supabase requests can come from expensive statements, indexes that miss common filters, row-by-row work in RLS policies, or requests waiting on connections or locks. I compare query statistics, representative plans, and connection metrics from the affected window to decide which change to test first.'
   },
   {
-    q: 'What does “Max client connections reached” mean on Supabase?',
-    a: 'First identify which endpoint raised the error, since the pooler client limit and the PostgreSQL connection limit are separate. Check how many connections your application opens per instance and whether sessions are left idle in a transaction. For compatible short-lived SQL clients, consider the shared transaction pooler.'
+    q: 'How do I fix “Max client connections reached” in Supabase?',
+    a: 'First identify which endpoint raised the error. The Supavisor client limit and the PostgreSQL connection limit are separate. Check whether the app opens too many connections per instance or leaves transactions idle. For short-lived connections, consider the shared transaction pooler on port 6543 if your driver and workload support transaction mode.'
   },
   {
-    q: 'Can you review a Supabase app built with Lovable, Bolt, or v0?',
+    q: 'Do you audit Supabase apps built with Lovable, Bolt, or v0?',
     a: 'Yes, if the app uses a Supabase project you can share evidence from. I review the Postgres schema, intended user and tenant permissions, and slow database paths. That can help before launch, when you add paid workspaces, or when an agency is handing over a client app.'
   },
   {
-    q: 'Can an agency bring in WalStack for a client project?',
-    a: 'Yes. Agencies can bring me in as a subcontractor or refer the client directly. Before work starts, I confirm who may share evidence and who receives the report. I work remotely from India, and most of the review happens asynchronously around the report and walkthrough.'
+    q: 'Can development agencies hire WalStack for client handoffs?',
+    a: 'Yes. Agencies can bring me in as a subcontractor or refer the client directly. For white-label work, I confirm attribution, evidence access, and report recipients with your agency in writing.'
   }
 ];
-const schema = servicePageSchema({
-  name: offer.name,
-  path: offer.href,
-  description,
-  breadcrumb: 'Supabase consulting',
-  faq,
-  offers: [{ name: 'Review of one Supabase project', price: review.usd }]
-});
+const schema = [
+  {
+    ...serviceSchema(
+      offer.name,
+      offer.href,
+      'Read-only database review for Supabase app launches and performance issues. Covers row-level security, slow queries, indexes, Supavisor connection pooling and migration readiness.',
+      [{
+        name: 'Review of one Supabase project',
+        price: review.usd,
+        description: `Read-only review with a written report within ${review.turnaround} of receiving usable evidence or agreed access, plus a ${review.callMinutes}-minute walkthrough.`
+      }]
+    ),
+    '@id': serviceUrl + '#service',
+    serviceType: 'PostgreSQL & Supabase Database Consulting'
+  },
+  breadcrumbSchema('Supabase consulting', offer.href),
+  { ...faqSchema(faq), '@id': serviceUrl + '#faq' }
+];
 ---
 <BaseLayout title="Supabase Consulting & Release Readiness | WalStack" description={description} schema={schema} serviceId="supabase">
   <PageHero
