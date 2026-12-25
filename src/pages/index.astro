@@ -9,10 +9,10 @@ import { site } from '../config/site';
 import { pg14Facts } from '../data/facts';
 import { offers } from '../data/offers';
 ---
-<BaseLayout title="PostgreSQL Performance Consultant for RDS & Aurora | WalStack"
+<BaseLayout title={`${site.consultingName} for RDS & Aurora`}
   description="Independent PostgreSQL performance consulting for RDS, Aurora and self-managed Postgres. I find why your database is slow or expensive and give you safe fixes.">
   <header class="container hero intro">
-    <div><p class="eyebrow">WalStack · PostgreSQL performance consultant · Kiran Sabne, India</p>
+    <div><p class="eyebrow">{site.consultingName} · {site.personName}, India</p>
       <h1>Find what's slowing down production PostgreSQL.</h1>
       <p class="lede">WalStack helps SaaS engineering teams investigate slow or expensive production PostgreSQL on Amazon RDS, Aurora, and self-managed deployments. I’m Kiran Sabne. I compare query timings, database activity, and recent changes to find the cause. You get a written plan for what to change first, how to undo it, and how to check it worked.</p>
       <ConversionActions />

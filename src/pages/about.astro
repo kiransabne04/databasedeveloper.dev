@@ -12,9 +12,9 @@ const profileSchema = {
   mainEntity: personIdentity
 };
 ---
-<BaseLayout title="About Kiran Sabne, PostgreSQL Performance Consultant" description="I’m Kiran Sabne, an independent PostgreSQL performance consultant in India. I investigate slow RDS, Aurora and self-managed databases myself, asynchronously." schema={profileSchema}>
+<BaseLayout title={`${site.personName} | ${site.consultingName}`} description="I’m Kiran Sabne, an independent PostgreSQL performance consultant in India. I investigate slow RDS, Aurora and self-managed databases myself, asynchronously." schema={profileSchema}>
   <header class="container hero intro"><div><p class="eyebrow">PostgreSQL performance consultant · India · remote, worldwide</p><h1>I'm Kiran Sabne.</h1>
-    <p class="lede">I founded WalStack to help engineering teams find what changed when production PostgreSQL slows down. I lead every investigation and write the report myself.</p></div><Portrait /></header>
+    <p class="lede">I founded {site.consultingName} to help engineering teams find what changed when production PostgreSQL slows down. I lead every investigation and write the report myself.</p></div><Portrait /></header>
   <section><div class="container prose"><h2>My background</h2>
     <p>I've worked in database and backend engineering for about 8 years. About 6 of those years have focused on PostgreSQL in production, including RDS and Aurora.</p>
     <p>As an independent <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consultant</a>, I work from Database Insights, CloudWatch and <code>pg_stat_statements</code> evidence rather than access to your AWS account.</p>

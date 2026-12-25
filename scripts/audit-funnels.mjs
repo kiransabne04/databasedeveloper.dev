@@ -48,7 +48,8 @@ for (const route of ['/postgresql-concurrency-and-locking-a-comprehensive-guide'
 }
 ok(/"@type":"FAQPage"/.test(page('/sharding-postgresql-techniques-for-horizontal-scalability')) && page('/sharding-postgresql-techniques-for-horizontal-scalability').includes('Does PostgreSQL support sharding natively?'), 'Sharding guide FAQ missing');
 const primaryTerms = {
-  '/': 'PostgreSQL Performance Consultant',
+  '/': 'WalStack PostgreSQL Consulting',
+  '/about': 'Kiran Sabne | WalStack PostgreSQL Consulting',
   '/postgresql-performance-investigation': 'PostgreSQL Performance Tuning &amp; Slowdown Audit',
   '/postgresql-upgrade-readiness': 'PostgreSQL 14 Upgrade Readiness Assessment',
   '/aws-rds-aurora-postgresql': 'AWS RDS &amp; Aurora PostgreSQL Performance Tuning Consultant',
@@ -156,7 +157,7 @@ for (const route of ['/', '/pricing', '/partners']) {
   const nodes = [...page(route).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
   const org = nodes.find((n) => n['@id'] === organizationId);
   const founder = nodes.find((n) => n['@id'] === org?.founder?.['@id']);
-  ok(org?.['@type'] === 'ProfessionalService' && org.name === 'WalStack' && org.alternateName === 'WalStack Labs' && org.url === 'https://walstack.io', `${route} organization identity`);
+  ok(org?.['@type'] === 'ProfessionalService' && org.name === 'WalStack' && ['WalStack Labs', 'WalStack PostgreSQL Consulting'].every((name) => org.alternateName.includes(name)) && org.url === 'https://walstack.io', `${route} organization identity`);
   ok(org.priceRange === '$450 - $900' && org.knowsAbout.length === 7, `${route} business price range and expertise`);
   ok([companyLinkedIn, companyPeerlist, directoryEurope].every((url) => org.sameAs.includes(url)), `${route} company identity links`);
   ok(founder?.['@id'] === personId && founder.worksFor?.['@id'] === organizationId && founder.sameAs.includes('https://github.com/kiransabne04') && founder.sameAs.includes('https://www.linkedin.com/in/kiransabne/'), `${route} founder identity links`);
@@ -169,6 +170,9 @@ for (const route of ['/sql-server-performance', '/pgvector-performance', '/snowf
   const service = nodes.find((n) => n['@type'] === 'Service');
   ok(service && service.provider?.['@id'] === organizationId, `${route} needs Service schema linked to the practice`);
 }
+const favicon = readFileSync(join(dist, 'favicon.png'));
+ok(favicon.subarray(1, 4).toString() === 'PNG' && favicon.readUInt32BE(16) === 128 && favicon.readUInt32BE(20) === 128, 'Search favicon should be a 128px square PNG');
+ok(page('/').includes('rel="icon" href="/favicon.png"') && page('/').includes('rel="icon" href="/favicon.svg"'), 'Homepage should link to both same-origin favicon formats');
 ok(page('/').includes('<meta name="viewport" content="width=device-width, initial-scale=1"'), 'Viewport must set initial-scale=1');
 const answerHeadings = {
   '/aws-rds-aurora-postgresql': ['audit-cost', 'production-access', 'review-scope'],

@@ -1,6 +1,6 @@
 # WalStack
 
-> WalStack, also listed as WalStack Labs, is Kiran Sabne’s independent PostgreSQL performance consulting practice for SaaS engineering teams. It offers read-only, fixed-price reviews for Amazon RDS, Aurora PostgreSQL, and self-managed PostgreSQL.
+> WalStack PostgreSQL Consulting, also listed as WalStack Labs, is Kiran Sabne’s independent practice for SaaS engineering teams. It offers read-only, fixed-price reviews for Amazon RDS, Aurora PostgreSQL, and self-managed PostgreSQL.
 
 Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. The Free Snapshot is $0 USD. The Slowdown Investigation is $450 USD for the first three clients, then $750 USD. PostgreSQL 14 Upgrade Readiness is $600 USD at the founding price and $900 USD at the standard price. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
 

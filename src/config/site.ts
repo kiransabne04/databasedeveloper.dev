@@ -1,5 +1,6 @@
 export const site = {
   brand: 'WalStack',
+  consultingName: 'WalStack PostgreSQL Consulting',
   alternateName: 'WalStack Labs',
   legalName: 'WalStack',
   url: 'https://walstack.io',
