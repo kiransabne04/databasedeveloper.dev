@@ -1,6 +1,6 @@
 {
   "submitted": {
-    "https://walstack.io/": "2026-12-06",
+    "https://walstack.io/": "2026-12-25",
     "https://walstack.io/about": "2026-12-06",
     "https://walstack.io/aws-rds-aurora-postgresql": "2026-12-06",
     "https://walstack.io/building-a-semantic-similarity-search-api-with-fastapi-sentence-bert-and-postgresql-pgvector": "2026-11-22",
@@ -8,7 +8,7 @@
     "https://walstack.io/case-studies": "2026-11-25",
     "https://walstack.io/case-studies/lab-generic-plan-regression": "2026-11-05",
     "https://walstack.io/case-studies/lab-lock-queue": "2026-11-05",
-    "https://walstack.io/contact": "2026-11-22",
+    "https://walstack.io/contact": "2026-12-25",
     "https://walstack.io/database-code-review": "2026-11-25",
     "https://walstack.io/evidence-collection": "2026-11-08",
     "https://walstack.io/how-it-works": "2026-11-25",
@@ -42,15 +42,15 @@
     "https://walstack.io/mastering-mongodb-locking-concurrency-and-performance-optimization-a-deep-dive": "extra 2026-11-25",
     "https://walstack.io/olap-analytical-performance": "extra 2026-11-25",
     "https://walstack.io/partner-kit": "extra 2026-11-25",
-    "https://walstack.io/partners": "2026-11-25",
+    "https://walstack.io/partners": "2026-12-25",
     "https://walstack.io/pgvector-performance": "2026-11-22",
     "https://walstack.io/postgresql-14-eol": "2026-12-03",
     "https://walstack.io/postgresql-14-upgrade-checklist": "2026-11-24",
     "https://walstack.io/postgresql-concurrency-and-locking-a-comprehensive-guide": "2026-11-27",
     "https://walstack.io/postgresql-indexing-when-brin-beats-b-tree": "2026-11-22",
-    "https://walstack.io/postgresql-performance-investigation": "2026-12-06",
+    "https://walstack.io/postgresql-performance-investigation": "2026-12-17",
     "https://walstack.io/postgresql-upgrade-readiness": "2026-12-06",
-    "https://walstack.io/pricing": "2026-12-14",
+    "https://walstack.io/pricing": "2026-12-25",
     "https://walstack.io/privacy": "extra 2026-11-25",
     "https://walstack.io/problems": "2026-11-22",
     "https://walstack.io/problems/postgresql-connection-exhaustion": "2026-12-04",
@@ -61,15 +61,15 @@
     "https://walstack.io/sample-report": "2026-11-22",
     "https://walstack.io/sample-upgrade-readiness-report": "2026-11-22",
     "https://walstack.io/sharding-postgresql-techniques-for-horizontal-scalability": "2026-11-25",
-    "https://walstack.io/snapshot": "2026-11-25",
+    "https://walstack.io/snapshot": "2026-12-17",
     "https://walstack.io/snowflake-performance": "extra 2026-11-25",
     "https://walstack.io/sql-server-performance": "extra 2026-11-25",
-    "https://walstack.io/supabase-consulting": "2026-12-14",
+    "https://walstack.io/supabase-consulting": "2026-12-25",
     "https://walstack.io/terms": "extra 2026-11-25"
   },
   "lastSubmission": {
-    "date": "2026-12-14",
-    "count": 14,
+    "date": "2026-12-25",
+    "count": 7,
     "status": 200
   }
 }
