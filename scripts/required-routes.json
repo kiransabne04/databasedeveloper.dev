@@ -30,6 +30,7 @@
   "/insights/rds-aurora-postgresql-14-to-18-blue-green",
   "/insights/snowflake-gen2-vs-adaptive-warehouses",
   "/insights/sql-server-parameter-sniffing-query-store",
+  "/insights/supabase-rls-in-vs-any-array",
   "/insights/what-ai-misses-postgresql",
   "/mastering-clustering-in-postgresql-for-enhanced-query-performance",
   "/mastering-mongodb-locking-concurrency-and-performance-optimization-a-deep-dive",

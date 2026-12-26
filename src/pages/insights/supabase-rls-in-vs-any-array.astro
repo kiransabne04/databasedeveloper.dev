@@ -1,0 +1,94 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import ArticleOffer from '../../components/ArticleOffer.astro';
+import results from '../../../labs/supabase-rls-policies/results.json';
+
+const row = (id: string, n: number) => {
+  const found = results.find((r) => r.id === id && r.n === n && r.q === 'page');
+  if (!found || found.ms === null) throw new Error(`Missing lab result: ${id} at ${n} rows`);
+  return found;
+};
+const num = (ms: number) => ms >= 10 ? Math.round(ms).toLocaleString('en-US') : ms >= 1 ? ms.toFixed(1) : ms.toFixed(2);
+const ms = (id: string, n: number) => num(row(id, n).ms);
+const sizes = [100_000, 1_000_000, 10_000_000];
+const policies = [
+  { id: 'A1', sql: 'user_id = auth.uid()', note: ', no index' },
+  { id: 'A2', sql: 'user_id = (select auth.uid())', note: ', no index' },
+  { id: 'A3', sql: 'user_id = auth.uid()', note: ', indexed' },
+  { id: 'A4', sql: 'user_id = (select auth.uid())', note: ', indexed' },
+  { id: 'B1', sql: 'is_member(team_id)', note: ', called for each row' },
+  { id: 'B2', sql: 'exists (...)', note: ', correlated' },
+  { id: 'B3', sql: 'team_id in (select ...)', note: '' },
+  { id: 'B5', sql: 'team_id = any(array(select ...))', note: '' }
+];
+const wrapGain = Math.round(row('A1', 1_000_000).ms / row('A2', 1_000_000).ms);
+const buffers = (id: string) => row(id, 1_000_000).buf.toLocaleString('en-US');
+
+const faq = [
+  { q: 'Is ANY(ARRAY(SELECT ...)) safe to use in a Supabase RLS policy?', a: 'In this example both forms check the same list of non-null team IDs. A user with an empty team list sees no matching documents. Before replacing a live policy, compare visible rows in staging with representative roles, including a user with no teams.' },
+  { q: 'Do I still need an index on team_id?', a: 'The bitmap index scan in this lab requires an index on team_id. For a live table, assess whether CREATE INDEX CONCURRENTLY fits your migration and validate the new query plan.' },
+  { q: 'Is wrapping auth.uid() in a SELECT still worth it?', a: 'It made unindexed scans much faster in this lab. The indexed variants were both well below a millisecond in the tested queries.' },
+  { q: 'Will I see the same gain on my project?', a: 'It depends on how many rows the requesting user can see. Users here belonged to about five teams, with about 1,000 rows per team. If a user can see most of the table, a sequential scan can be the right plan. Compare both policies with EXPLAIN (ANALYZE, BUFFERS) in staging.' }
+];
+---
+<ArticleLayout title="Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows" documentTitle="Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows" description="A PostgreSQL 17 lab compares Supabase RLS policy patterns at 100K, 1M and 10M rows. See when ANY(ARRAY(...)) used the team index." eyebrow="Supabase · Lab-tested" published="2026-12-26" updated="2026-12-26" offer="supabase" schemaType="Article" faq={faq} ctaTitle="Not sure which Supabase policy is slowing you down?" ctaDescription="I review one Supabase project's policies, queries and connections with read-only evidence, and send a written report with the changes to test first.">
+  <p>If your Supabase policy checks team membership with <code>team_id in (select ...)</code>, PostgreSQL may read the whole table even when <code>team_id</code> is indexed. At 10 million rows in this lab, that policy took {ms('B3', 10_000_000)} ms to return 20 rows. Rewriting it as <code>team_id = any(array(select ...))</code> took {ms('B5', 10_000_000)} ms, with the same index and team membership rules.</p>
+  <p>The <code>IN</code> form is a sensible starting point, and it is the example in <a href="https://supabase.com/docs/guides/database/postgres/row-level-security-performance">Supabase's RLS performance guide</a>. The guide also mentions <code>any</code>. I wanted to see how far apart the two get as a table grows.</p>
+
+  <h2>The results</h2>
+  <p>Time to fetch the 20 newest rows, median of five warm runs, in milliseconds:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Policy</th><th scope="col">100K rows</th><th scope="col">1M rows</th><th scope="col">10M rows</th></tr></thead>
+    <tbody>
+      {policies.map((p) => <tr><th scope="row"><code>{p.sql}</code>{p.note}</th>{sizes.map((n) => <td>{ms(p.id, n)}{row(p.id, n).runs === 1 ? '*' : ''}</td>)}</tr>)}
+    </tbody>
+  </table></div>
+  <p class="small muted">*Single run.</p>
+
+  <h2>Why IN missed the index in this query</h2>
+  <p>Inside this policy, PostgreSQL kept the <code>IN</code> subquery as a filter and checked it against every row. This is the plan for the newest-20 query at 1 million rows:</p>
+<pre><code>{`Seq Scan on docs (actual rows=5132 loops=1)
+  Filter: (ANY (team_id = (hashed SubPlan 3).col1))
+  Rows Removed by Filter: 994868`}</code></pre>
+  <p>The <code>ARRAY(...)</code> version runs the subquery once, first. The result is a plain array, which can drive an index lookup:</p>
+<pre><code>{`Bitmap Index Scan on docs_team_id_idx (actual rows=5132 loops=1)
+  Index Cond: (team_id = ANY ((InitPlan 3).col1))`}</code></pre>
+  <p>For that query, the recorded <code>IN</code> runs show {buffers('B3')} shared buffer accesses. The array form shows {buffers('B5')}. These counts include both hits and reads.</p>
+
+  <h2>The rewrite</h2>
+<pre><code>{`-- before
+using (team_id in (
+  select m.team_id from team_members m
+  where m.user_id = (select auth.uid())))
+
+-- after
+using (team_id = any (array(
+  select m.team_id from team_members m
+  where m.user_id = (select auth.uid()))))`}</code></pre>
+  <p>The bitmap plan uses an index on <code>team_id</code>. The ninth variant uses a security definer function to return the user's teams inside <code>array(select ...)</code>. It took {ms('B4', 10_000_000)} ms at 10 million rows.</p>
+  <p>Before you change a live policy, test it with a member, a non-member and a user with no teams. Compare the rows they can see under both policies.</p>
+
+  <ArticleOffer offer="supabase" title="Launching with policies you haven't tested at scale?" text="The review checks who can see which rows, finds the policies and queries that slow down as tables grow, and gives you the changes to test in order." />
+
+  <h2>Does wrapping auth.uid() still matter?</h2>
+  <p>Writing it as <code>(select auth.uid())</code> made unindexed scans about {wrapGain} times faster at 1 million rows. Both indexed variants took less than a millisecond in this lab.</p>
+
+  <h2>The cost of a per-row membership check</h2>
+  <p>A function that takes the row's <code>team_id</code> can run once for every row. It took {num(row('B1', 1_000_000).ms / 1000)} seconds at 1 million rows and {num(row('B1', 10_000_000).ms / 1000)} seconds at 10 million. Checking the user's team list once avoids that per-row function call in this query.</p>
+
+  <h2>How I tested</h2>
+  <p>I used plain PostgreSQL 17 with a function in the shape of Supabase's <code>auth.uid()</code>. It had 2 GB of shared buffers and a warm cache, with parallel query and JIT turned off. Each user had about 100 rows and up to five teams, and each team had about 1,000 rows. The table gained more teams as it grew, while each user still belonged to about five. A user's visible fraction therefore fell from roughly 5% at 100K rows to 0.05% at 10M, which favors the index. A user who can see a large share of the table may get a different plan.</p>
+  <p>The <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/supabase-rls-policies">scripts, results and full plans</a> are public. Check your own policies in staging with <code>EXPLAIN (ANALYZE, BUFFERS)</code>, running as the <code>authenticated</code> role with representative test accounts.</p>
+  <p><a href="https://github.com/GaryAustin1/RLS-Performance">Gary Austin's tests</a> compare RLS policy variants at 100,000 rows. <a href="https://axonbuild.com/blog/supabase-rls-performance">AxonBuild</a> also recommends the array form.</p>
+  <p>To find which statements to check first, see <a href="/insights/postgresql-slow-queries-pg-stat-statements">finding slow queries with pg_stat_statements</a>.</p>
+
+  <section class="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Frequently asked questions</h2>
+    {faq.map((item) => (
+      <>
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </>
+    ))}
+  </section>
+</ArticleLayout>
