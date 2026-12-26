@@ -13,7 +13,7 @@
     "https://walstack.io/evidence-collection": "2026-11-08",
     "https://walstack.io/how-it-works": "2026-11-25",
     "https://walstack.io/how-to-scale-postgresql-databases-with-partitioning": "2026-10-21",
-    "https://walstack.io/insights": "2026-12-04",
+    "https://walstack.io/insights": "2026-12-26",
     "https://walstack.io/insights/how-to-profile-slow-postgresql-queries": "2026-11-25",
     "https://walstack.io/insights/pg-upgrade-check-failures": "2026-11-26",
     "https://walstack.io/insights/pgvector-087-cve-upgrade": "2026-11-25",
@@ -37,6 +37,7 @@
     "https://walstack.io/insights/snowflake-gen2-vs-adaptive-warehouses": "extra 2026-11-25",
     "https://walstack.io/insights/sql-server-implicit-conversion-nvarchar-varchar": "extra 2026-11-25",
     "https://walstack.io/insights/sql-server-parameter-sniffing-query-store": "extra 2026-11-25",
+    "https://walstack.io/insights/supabase-rls-in-vs-any-array": "2026-12-26",
     "https://walstack.io/insights/what-ai-misses-postgresql": "2026-11-25",
     "https://walstack.io/mastering-clustering-in-postgresql-for-enhanced-query-performance": "2026-11-25",
     "https://walstack.io/mastering-mongodb-locking-concurrency-and-performance-optimization-a-deep-dive": "extra 2026-11-25",
@@ -64,12 +65,12 @@
     "https://walstack.io/snapshot": "2026-12-17",
     "https://walstack.io/snowflake-performance": "extra 2026-11-25",
     "https://walstack.io/sql-server-performance": "extra 2026-11-25",
-    "https://walstack.io/supabase-consulting": "2026-12-25",
+    "https://walstack.io/supabase-consulting": "2026-12-26",
     "https://walstack.io/terms": "extra 2026-11-25"
   },
   "lastSubmission": {
-    "date": "2026-12-25",
-    "count": 7,
+    "date": "2026-12-26",
+    "count": 3,
     "status": 200
   }
 }
