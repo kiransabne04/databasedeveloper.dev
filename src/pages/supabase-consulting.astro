@@ -141,7 +141,7 @@ const schema = [
       <h2>What can you check yourself before booking?</h2>
       <ul>
         <li><strong>Run the dashboard checks.</strong> The <a href="https://supabase.com/docs/guides/observability/advisors">Security and Performance Advisors</a> flag common issues, including missing RLS on exposed tables and unindexed foreign keys.</li>
-        <li><strong>Check one slow path.</strong> Use <a href="https://supabase.com/docs/guides/database/extensions/pg_stat_statements">query statistics</a> and a representative plan. Compare the query filters and policy predicates with your indexes. For session-constant expressions, Supabase documents when a <code>SELECT</code> wrapper can reduce repeated work in <a href="https://supabase.com/docs/guides/auth/row-level-security">RLS policies</a>.</li>
+        <li><strong>Check one slow path.</strong> Use <a href="https://supabase.com/docs/guides/database/extensions/pg_stat_statements">query statistics</a> and a representative plan. Compare the query filters and policy predicates with your indexes. For session-constant expressions, Supabase documents when a <code>SELECT</code> wrapper can reduce repeated work in <a href="https://supabase.com/docs/guides/auth/row-level-security">RLS policies</a>. For team policies, see <a href="/insights/supabase-rls-in-vs-any-array">my IN vs ANY(ARRAY) test at 10 million rows</a>.</li>
         <li><strong>Confirm which connections are under pressure.</strong> Check the <a href="https://supabase.com/docs/guides/database/connecting-to-postgres">connection options</a> for your workload. The shared transaction pooler uses port 6543 and has client compatibility constraints, including prepared statements.</li>
       </ul>
 
