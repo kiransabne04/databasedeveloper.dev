@@ -17,7 +17,7 @@ const policies = [
   { id: 'A3', sql: 'user_id = auth.uid()', note: ', indexed' },
   { id: 'A4', sql: 'user_id = (select auth.uid())', note: ', indexed' },
   { id: 'B1', sql: 'is_member(team_id)', note: ', called for each row' },
-  { id: 'B2', sql: 'exists (...)', note: ', correlated' },
+  { id: 'B2', sql: 'exists (...)', note: '' },
   { id: 'B3', sql: 'team_id in (select ...)', note: '' },
   { id: 'B5', sql: 'team_id = any(array(select ...))', note: '' }
 ];
@@ -50,7 +50,7 @@ const faq = [
 <pre><code>{`Seq Scan on docs (actual rows=5132 loops=1)
   Filter: (ANY (team_id = (hashed SubPlan 3).col1))
   Rows Removed by Filter: 994868`}</code></pre>
-  <p>The <code>ARRAY(...)</code> version runs the subquery once, first. The result is a plain array, which can drive an index lookup:</p>
+  <p>Both versions run the subquery only once. The difference is how PostgreSQL uses the result. With <code>IN</code>, it becomes a hash table that every row is checked against. With <code>ARRAY(...)</code>, it becomes a plain array, which can drive an index lookup:</p>
 <pre><code>{`Bitmap Index Scan on docs_team_id_idx (actual rows=5132 loops=1)
   Index Cond: (team_id = ANY ((InitPlan 3).col1))`}</code></pre>
   <p>For that query, the recorded <code>IN</code> runs show {buffers('B3')} shared buffer accesses. The array form shows {buffers('B5')}. These counts include both hits and reads.</p>
@@ -78,8 +78,9 @@ using (team_id = any (array(
 
   <h2>How I tested</h2>
   <p>I used plain PostgreSQL 17 with a function in the shape of Supabase's <code>auth.uid()</code>. It had 2 GB of shared buffers and a warm cache, with parallel query and JIT turned off. Each user had about 100 rows and up to five teams, and each team had about 1,000 rows. The table gained more teams as it grew, while each user still belonged to about five. A user's visible fraction therefore fell from roughly 5% at 100K rows to 0.05% at 10M, which favors the index. A user who can see a large share of the table may get a different plan.</p>
+  <p>At 10 million rows, the full-scan timings depend on how much of the table is already in memory, so treat those as approximate. For example, <code>EXISTS</code> and <code>IN</code> used the same kind of plan, but their timings differ there.</p>
   <p>The <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/supabase-rls-policies">scripts, results and full plans</a> are public. Check your own policies in staging with <code>EXPLAIN (ANALYZE, BUFFERS)</code>, running as the <code>authenticated</code> role with representative test accounts.</p>
-  <p><a href="https://github.com/GaryAustin1/RLS-Performance">Gary Austin's tests</a> compare RLS policy variants at 100,000 rows. <a href="https://axonbuild.com/blog/supabase-rls-performance">AxonBuild</a> also recommends the array form.</p>
+  <p><a href="https://github.com/GaryAustin1/RLS-Performance">Gary Austin's RLS tests</a> cover many policy variants, mostly at 100,000 rows. They include the array form with a team function on a 1-million-row table. <a href="https://axonbuild.com/blog/supabase-rls-performance">AxonBuild's guide</a> also recommends the array form for team policies. I didn't find a direct comparison with an equivalent <code>IN</code> subquery in either, so that is what this test adds.</p>
   <p>To find which statements to check first, see <a href="/insights/postgresql-slow-queries-pg-stat-statements">finding slow queries with pg_stat_statements</a>.</p>
 
   <section class="faq" aria-labelledby="faq-heading">
