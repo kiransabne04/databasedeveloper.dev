@@ -1,0 +1,113 @@
+SET
+Output format is unaligned.
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+teams|5
+== A3 bare indexed
+psql:labs/supabase-rls-policies/plans-1m.sql:10: NOTICE:  policy "p" for relation "docs" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+SET
+Aggregate (actual rows=1 loops=1)
+  Buffers: shared hit=4
+  ->  Index Only Scan using docs_user_id_idx on docs (actual rows=81 loops=1)
+        Index Cond: (user_id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid)
+        Heap Fetches: 0
+        Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=38
+Planning Time: 0.309 ms
+Execution Time: 0.060 ms
+RESET
+== B3 IN
+DROP POLICY
+CREATE POLICY
+SET
+Limit (actual rows=20 loops=1)
+  Buffers: shared hit=21281
+  ->  Sort (actual rows=20 loops=1)
+        Sort Key: docs.created_at DESC
+        Sort Method: top-N heapsort  Memory: 35kB
+        Buffers: shared hit=21281
+        ->  Seq Scan on docs (actual rows=5132 loops=1)
+              Filter: (ANY (team_id = (hashed SubPlan 3).col1))
+              Rows Removed by Filter: 994868
+              Buffers: shared hit=21281
+              SubPlan 3
+                ->  Result (actual rows=5 loops=1)
+                      One-Time Filter: ((InitPlan 2).col1 = (InitPlan 1).col1)
+                      Buffers: shared hit=4
+                      InitPlan 1
+                        ->  Result (actual rows=1 loops=1)
+                      InitPlan 2
+                        ->  Result (actual rows=1 loops=1)
+                      ->  Index Only Scan using team_members_pkey on team_members m (actual rows=5 loops=1)
+                            Index Cond: (user_id = (InitPlan 1).col1)
+                            Heap Fetches: 0
+                            Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.248 ms
+Execution Time: 123.004 ms
+RESET
+== B4 ANY ARRAY
+DROP POLICY
+CREATE POLICY
+SET
+Limit (actual rows=20 loops=1)
+  Buffers: shared hit=4549 read=15
+  InitPlan 1
+    ->  ProjectSet (actual rows=5 loops=1)
+          Buffers: shared hit=5
+          ->  Result (actual rows=1 loops=1)
+  ->  Sort (actual rows=20 loops=1)
+        Sort Key: docs.created_at DESC
+        Sort Method: top-N heapsort  Memory: 35kB
+        Buffers: shared hit=4549 read=15
+        ->  Bitmap Heap Scan on docs (actual rows=5132 loops=1)
+              Recheck Cond: (team_id = ANY ((InitPlan 1).col1))
+              Heap Blocks: exact=4539
+              Buffers: shared hit=4549 read=15
+              ->  Bitmap Index Scan on docs_team_id_idx (actual rows=5132 loops=1)
+                    Index Cond: (team_id = ANY ((InitPlan 1).col1))
+                    Buffers: shared hit=10 read=15
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.115 ms
+Execution Time: 9.184 ms
+RESET
+== B5 ANY ARRAY inline subquery, no function
+DROP POLICY
+CREATE POLICY
+SET
+Limit (actual rows=20 loops=1)
+  Buffers: shared hit=4563
+  InitPlan 3
+    ->  Result (actual rows=5 loops=1)
+          One-Time Filter: ((InitPlan 2).col1 = (InitPlan 1).col1)
+          Buffers: shared hit=4
+          InitPlan 1
+            ->  Result (actual rows=1 loops=1)
+          InitPlan 2
+            ->  Result (actual rows=1 loops=1)
+          ->  Index Only Scan using team_members_pkey on team_members m (actual rows=5 loops=1)
+                Index Cond: (user_id = (InitPlan 1).col1)
+                Heap Fetches: 0
+                Buffers: shared hit=4
+  ->  Sort (actual rows=20 loops=1)
+        Sort Key: docs.created_at DESC
+        Sort Method: top-N heapsort  Memory: 35kB
+        Buffers: shared hit=4563
+        ->  Bitmap Heap Scan on docs (actual rows=5132 loops=1)
+              Recheck Cond: (team_id = ANY ((InitPlan 3).col1))
+              Heap Blocks: exact=4539
+              Buffers: shared hit=4563
+              ->  Bitmap Index Scan on docs_team_id_idx (actual rows=5132 loops=1)
+                    Index Cond: (team_id = ANY ((InitPlan 3).col1))
+                    Buffers: shared hit=24
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.237 ms
+Execution Time: 9.827 ms
+RESET

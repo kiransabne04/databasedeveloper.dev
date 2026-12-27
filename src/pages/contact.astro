@@ -21,7 +21,7 @@ const action = endpoint || `mailto:${site.email}`;
           </>
         )}
         <div class="form-grid">
-          <div class="field full"><label for="offer">What are you asking about?</label><select id="offer" name="offer" required><option value="">Choose an option</option>{Object.entries(reviews).map(([key, review]) => <option value={key} data-service>{review.name} — PostgreSQL or SQL Server</option>)}<option value="investigation">PostgreSQL Performance Investigation</option><option value="upgrade">PostgreSQL Upgrade Readiness Review</option><option value="sprint">Remediation or Migration Validation Sprint</option><option value="partnership">Technical partnership</option><option value="supabase">Supabase Security &amp; Performance Review</option><option value="pgvector">pgvector review</option><option value="sqlserver">SQL Server Performance Review</option><option value="snowflake">Snowflake review</option></select></div>
+          <div class="field full"><label for="offer">What are you asking about?</label><select id="offer" name="offer" required><option value="">Choose an option</option>{Object.entries(reviews).map(([key, review]) => <option value={key} data-service>{review.name} — PostgreSQL or SQL Server</option>)}<option value="investigation">PostgreSQL Performance Investigation</option><option value="upgrade">PostgreSQL Upgrade Readiness Review</option><option value="sprint">Remediation or Migration Validation Sprint</option><option value="partnership">Technical partnership</option><option value="supabase">Supabase Release Readiness or Performance Review</option><option value="pgvector">pgvector review</option><option value="sqlserver">SQL Server Performance Review</option><option value="snowflake">Snowflake review</option></select></div>
           <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" required autocomplete="email" /></div>
           <div class="field full"><label for="problem">What decision or problem should I review?</label><textarea id="problem" name="problem" required minlength="20" placeholder="A short, sanitized summary of the symptom or proposed change"></textarea></div>
@@ -97,6 +97,10 @@ const action = endpoint || `mailto:${site.email}`;
       const database = form.elements.namedItem('database');
       const platformForOffer: Record<string, string> = { pgvector: 'pgvector', sqlserver: 'SQL Server', snowflake: 'Snowflake', supabase: 'Supabase' };
       if (database instanceof HTMLSelectElement && platformForOffer[offer]) database.value = platformForOffer[offer];
+      const problem = form.querySelector<HTMLTextAreaElement>('#problem');
+      if (problem && normalizedOffer === 'supabase') {
+        problem.placeholder = 'Share your launch date or production symptom and what you want reviewed, such as RLS, slow queries or a planned migration.';
+      }
       const serviceOption = () => {
         const option = offerInput?.selectedOptions[0];
         return option?.hasAttribute('data-service') ? option : undefined;
@@ -104,8 +108,10 @@ const action = endpoint || `mailto:${site.email}`;
       let started = false;
       function startForm() {
         if (!started) {
+          const selectedOffer = offerInput?.value;
           const serviceId = serviceOption()?.value;
-          window.dispatchEvent(new CustomEvent('dd:track', { detail: { name: 'contact_start', props: serviceId ? { service_id: serviceId } : {} } }));
+          const props = selectedOffer ? { offer: selectedOffer, ...(serviceId && { service_id: serviceId }) } : {};
+          window.dispatchEvent(new CustomEvent('dd:track', { detail: { name: 'contact_start', props } }));
           started = true;
         }
       }
