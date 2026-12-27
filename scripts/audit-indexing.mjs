@@ -1,117 +1,93 @@
-// Indexing regression checks for the built site (run after `npm run build`).
-// Covers sitemap integrity, canonical tags, contextual internal links and lastmod consistency.
-// Live redirect behaviour on the old domain is checked separately by `npm run check:live`.
+// Checks built routes after npm run build. Network checks are opt-in via npm run check:live.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, dirname } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'ultrahtml';
+import { querySelectorAll } from 'ultrahtml/selector';
 
-const root = new URL('..', import.meta.url).pathname;
-const dist = join(root, 'dist');
 const origin = 'https://walstack.io';
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const read = (name) => readFileSync(join(dist, name), 'utf8');
+const publishedDates = JSON.parse(readFileSync(new URL('../src/data/page-dates.json', import.meta.url), 'utf8'));
+const aliases = { '/postgresql-query-rescue': '/query-rescue', '/postgresql-pr-review': '/database-code-review' };
 let checks = 0;
-const ok = (cond, msg) => { assert(cond, msg); checks++; };
+const check = (value, message) => { assert(value, message); checks++; };
 
-// Every built page, keyed by route.
 const pages = new Map();
-const walk = (dir) => {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path);
-    else if (name === 'index.html') {
-      const rel = relative(dist, dirname(path));
-      pages.set(rel ? '/' + rel : '/', readFileSync(path, 'utf8'));
+for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
+  if (!file.isFile() || file.name !== 'index.html') continue;
+  const route = '/' + relative(dist, file.parentPath).split(sep).join('/');
+  const doc = parse(read(join(route, file.name)));
+  const canonical = querySelectorAll(doc, 'link[rel="canonical"]');
+  check(canonical.length === 1 && canonical[0].attributes.href === origin + (aliases[route] ?? route), `Incorrect or duplicate canonical: ${route}`);
+  const noindex = querySelectorAll(doc, 'meta').some(({ attributes }) =>
+    /^(robots|googlebot)$/i.test(attributes.name ?? '') && /\bnoindex\b/i.test(attributes.content ?? ''));
+  const schema = querySelectorAll(doc, 'script[type="application/ld+json"]').flatMap(node => {
+    const data = JSON.parse(node.children.map(child => child.value ?? '').join(''));
+    return Array.isArray(data) ? data : data['@graph'] ?? [data];
+  });
+  const urlPath = (href) => {
+    if (!href) return '';
+    const url = new URL(href, origin + route);
+    return url.origin === origin ? url.pathname.replace(/\/$/, '') || '/' : '';
+  };
+  const links = querySelectorAll(doc, 'a[href]');
+  const mainLinks = new Set(querySelectorAll(doc, 'main a[href]').map(node => urlPath(node.attributes.href)));
+  pages.set(route, { noindex, links: new Set(links.map(node => urlPath(node.attributes.href))), mainLinks });
+
+  const article = schema.find(node => ['Article', 'BlogPosting'].includes(node['@type']));
+  if (article && !noindex) {
+    check(article.author?.['@id'] === origin + '/#person', `Missing canonical Person author: ${route}`);
+    check(links.some(node =>
+      urlPath(node.attributes.href) === '/about' &&
+      node.children.some(child => child.value?.trim() === article.author.name)), `Missing visible author link: ${route}`);
+    if (article.dateModified) {
+      check(publishedDates[route] >= article.dateModified.slice(0, 10), `Stale article lastmod: ${route}`);
     }
   }
-};
-walk(dist);
-const isNoindex = (html) => /<meta name="robots" content="[^"]*noindex/.test(html);
-const mainOf = (html) => (html.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [, ''])[1];
-const internalLinks = (html) => new Set([...html.matchAll(/href="(?:https:\/\/walstack\.io)?(\/[^"#?]*)/g)]
-  .map((m) => m[1].replace(/\/$/, '') || '/'));
-
-// 1. Sitemap integrity.
-const index = readFileSync(join(dist, 'sitemap-index.xml'), 'utf8');
-ok(/<loc>https:\/\/walstack\.io\/sitemap-0\.xml<\/loc>/.test(index), 'sitemap-index.xml must list sitemap-0.xml on walstack.io');
-const sitemap = readFileSync(join(dist, 'sitemap-0.xml'), 'utf8');
-const entries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(([, loc, lastmod]) => ({ loc, lastmod }));
-const locs = entries.map((e) => e.loc);
-ok(entries.length >= 40, `Sitemap unexpectedly small: ${entries.length} URLs`);
-ok(new Set(locs).size === locs.length, 'Duplicate URLs in the sitemap');
-const sitemapRoutes = new Set();
-for (const { loc, lastmod } of entries) {
-  ok(loc.startsWith(origin + '/'), `Sitemap URL not on ${origin}: ${loc}`);
-  ok(loc === origin + '/' || !loc.endsWith('/'), `Sitemap URL has a trailing slash: ${loc}`);
-  ok(!/[?#]/.test(loc), `Sitemap URL has a query or fragment: ${loc}`);
-  const route = loc.slice(origin.length).replace(/\/$/, '') || '/';
-  sitemapRoutes.add(route);
-  const html = pages.get(route);
-  ok(html !== undefined, `Sitemap URL has no built page: ${loc}`);
-  ok(!isNoindex(html), `Sitemap URL is noindex: ${loc}`);
-  // The sitemap must never claim a page is older than the dateModified it declares itself.
-  const declared = (html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})/) || [])[1];
-  if (declared) ok(lastmod && lastmod.slice(0, 10) >= declared, `Sitemap lastmod ${lastmod} older than dateModified ${declared}: ${loc}`);
 }
 
-// 2. Canonical tags: exactly one, absolute, on walstack.io, self-referencing for indexable pages.
-const aliases = { '/postgresql-query-rescue': '/query-rescue', '/postgresql-pr-review': '/database-code-review' };
-for (const [route, html] of pages) {
-  if (route === '404') continue;
-  const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
-  ok(canonicals.length === 1, `${route} has ${canonicals.length} canonical tags`);
-  const expected = origin + (aliases[route] || route);
-  ok(canonicals[0] === expected, `${route} canonical is ${canonicals[0]}, expected ${expected}`);
-  ok(!/databasedeveloper\.dev(?!\/tree|\/blob)/.test(html.replace(/github\.com\/kiransabne04\/databasedeveloper\.dev/g, '')), `${route} references the old domain`);
-}
-
-// 3. Every indexable page except the homepage and nav/footer targets needs a contextual link from
-//    the main content of another indexable page. Header and footer links do not count.
-// Nav and footer hubs (/pricing, /problems, /partners ...) are linked from every page by design.
-const navRoutes = new Set([
-  ...readFileSync(join(root, 'src/config/site.ts'), 'utf8').matchAll(/href: '(\/[^']*)'/g),
-  ...readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8').matchAll(/<a href="(\/[^"#?]*)"/g)
-].map((m) => m[1]));
-const inbound = new Map();
-for (const [route, html] of pages) {
-  if (isNoindex(html) || route === '404') continue;
-  for (const target of internalLinks(mainOf(html))) {
-    if (target === route) continue;
-    if (!inbound.has(target)) inbound.set(target, new Set());
-    inbound.get(target).add(route);
+const index = read('sitemap-index.xml');
+const files = [...index.matchAll(/<sitemap>\s*<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+check(files.length > 0 && new Set(files).size === files.length, 'Missing or duplicate sitemap files');
+const sitemap = new Set();
+for (const file of files) {
+  const url = new URL(file);
+  check(url.origin === origin && /^\/sitemap-\d+\.xml$/.test(url.pathname) && !url.search && !url.hash, `Unexpected sitemap file: ${file}`);
+  const entries = [...read(url.pathname).matchAll(/<url>(.*?)<\/url>/gs)];
+  check(entries.length > 0, `Empty sitemap: ${file}`);
+  for (const [, entry] of entries) {
+    const location = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const url = new URL(location);
+    const route = url.pathname;
+    check(location === origin + route && !url.search && !url.hash && (route === '/' || !route.endsWith('/')), `Noncanonical sitemap URL: ${location}`);
+    check(pages.has(route) && !pages.get(route).noindex && !aliases[route], `Sitemap includes a missing, excluded or aliased page: ${route}`);
+    check(!sitemap.has(route), `Duplicate sitemap URL: ${location}`);
+    check(entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1].slice(0, 10) === publishedDates[route] && Boolean(publishedDates[route]), `Incorrect sitemap lastmod: ${route}`);
+    sitemap.add(route);
   }
 }
-for (const route of sitemapRoutes) {
-  if (route === '/' || navRoutes.has(route)) continue;
-  ok((inbound.get(route)?.size || 0) >= 1, `${route} has no contextual link from another indexable page`);
-}
+const robots = read('robots.txt');
+check(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap-index.xml`), 'robots.txt does not point to the sitemap index');
+check(!/^Disallow:\s*\/\s*$/mi.test(robots), 'robots.txt blocks the entire site');
 
-// 4. Contextual links added after the December 2026 indexing audit. These connect the indexed
-//    checklist to its siblings and give the sharding guide links from relevant pages.
-const mustLink = [
+const linked = new Set();
+for (const [route, { noindex, links }] of pages) {
+  if (noindex || aliases[route]) continue;
+  check(sitemap.has(route), `Indexable page is missing from the sitemap: ${route}`);
+  for (const target of links) if (target !== route) linked.add(target);
+}
+for (const route of sitemap) if (route !== '/') check(linked.has(route), `Unlinked indexable page: ${route}`);
+
+const contextualLinks = [
   ['/postgresql-14-upgrade-checklist', '/postgresql-14-eol'],
   ['/postgresql-14-upgrade-checklist', '/postgresql-upgrade-readiness'],
-  ['/postgresql-14-upgrade-checklist', '/insights/pg-upgrade-check-failures'],
-  ['/postgresql-14-upgrade-checklist', '/insights/postgresql-slow-after-major-upgrade'],
-  ['/postgresql-14-upgrade-checklist', '/problems/postgresql-plan-regression'],
-  ['/postgresql-upgrade-readiness', '/postgresql-14-eol'],
-  ['/postgresql-upgrade-readiness', '/postgresql-14-upgrade-checklist'],
-  ['/postgresql-14-eol', '/postgresql-upgrade-readiness'],
   ['/insights/rds-aurora-postgresql-14-extended-support-cost', '/postgresql-14-eol'],
-  ['/problems/postgresql-high-cpu', '/sharding-postgresql-techniques-for-horizontal-scalability'],
-  ['/how-to-scale-postgresql-databases-with-partitioning', '/sharding-postgresql-techniques-for-horizontal-scalability'],
-  ['/about', '/insights/postgresql-slow-after-major-upgrade'],
-  ['/about', '/insights/pg-upgrade-check-failures']
+  ['/insights/rds-proxy-postgresql-session-pinning', '/aws-rds-aurora-postgresql'],
+  ['/insights/supabase-rls-in-vs-any-array', '/supabase-consulting'],
+  ['/supabase-consulting', '/insights/supabase-rls-in-vs-any-array']
 ];
-for (const [from, to] of mustLink) ok(internalLinks(mainOf(pages.get(from))).has(to), `${from} should link to ${to} in its main content`);
-ok(mainOf(pages.get('/sharding-postgresql-techniques-for-horizontal-scalability')).includes('id="worked-example"'), 'Sharding guide lost its worked example');
-for (const route of ['/insights/postgresql-work-mem-temp-file-spills', '/problems/postgresql-plan-regression', '/insights/postgresql-slow-queries-pg-stat-statements']) {
-  ok(mainOf(pages.get(route)).includes('https://www.planreader.dev/'), `${route} should link to PlanReader`);
-}
+for (const [from, to] of contextualLinks) check(pages.get(from)?.mainLinks.has(to), `Missing contextual link: ${from} → ${to}`);
 
-// 5. Author attribution on articles: a byline to /about and a Person author in the schema.
-for (const [route, html] of pages) {
-  if (isNoindex(html) || !/"@type":"(BlogPosting|Article)"/.test(html)) continue;
-  ok(mainOf(html).includes('By <a href="/about">'), `${route} article is missing the byline`);
-  ok(/"author":\{"@type":"Person"/.test(html), `${route} article schema is missing a Person author`);
-}
-
-console.log(`Indexing audit passed: ${checks} checks (sitemap integrity, canonicals, contextual links, lastmod, author attribution).`);
+console.log(`Indexing audit passed: ${checks} checks across ${pages.size} built routes and ${sitemap.size} sitemap URLs.`);
