@@ -70,7 +70,7 @@ export const offers: Record<OfferKey, Offer> = {
     magnet: { label: 'Get the PG14 checklist', href: '/postgresql-14-upgrade-checklist', track: 'checklist_click' }
   },
   supabase: {
-    name: 'Supabase Security & Performance Review',
+    name: 'Supabase Release Readiness & Performance Review',
     href: '/supabase-consulting',
     price: `$${site.supabaseOffer.usd}`,
     terms: `Report within ${site.supabaseOffer.turnaround} of receiving usable evidence or agreed access`,

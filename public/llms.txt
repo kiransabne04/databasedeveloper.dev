@@ -41,6 +41,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [PostgreSQL.org professional services directory, Asia](https://www.postgresql.org/support/professional_support/asia/): Listed as WalStack Labs.
 
 ## Guides
+- [Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows](https://walstack.io/insights/supabase-rls-in-vs-any-array): A PostgreSQL 17 lab compares Supabase RLS policy patterns at 100K, 1M and 10M rows. See when ANY(ARRAY(...)) used the team index.
 - [AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse](https://walstack.io/insights/rds-proxy-postgresql-session-pinning): CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.
 - [PostgreSQL 14 End of Life: What Changed on 12 November 2026](https://walstack.io/postgresql-14-eol): Final community release on 12 November 2026: what changed, the RDS, Aurora and Azure dates that follow, a tested inventory script, and how to choose between 17 and 18.
 - [Find Unused Indexes in PostgreSQL Safely](https://walstack.io/insights/postgresql-find-unused-indexes): Tested on PostgreSQL 18 with a replica: an index the primary reported as never scanned served every reporting query on the replica. Safe candidate queries, duplicates, and the HOT and WAL cost of one unused index.
