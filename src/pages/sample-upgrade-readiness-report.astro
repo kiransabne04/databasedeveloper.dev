@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import { contactHref, offers } from '../data/offers';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 ---
@@ -42,6 +43,9 @@ import PageHero from '../components/PageHero.astro';
       <li>☐ Restore path, backup integrity and rollback decision time are rehearsed.</li>
     </ul>
     <p><strong>Illustrative decision:</strong> no-go until the unmeasured workload and CDC recovery criteria are documented and tested. Passing the mechanical upgrade check alone is insufficient.</p>
-    <p>See the <a href="/postgresql-14-upgrade-checklist">full upgrade checklist</a> and <a href="/postgresql-upgrade-readiness">review scope</a>.</p>
+    <p>See the <a href="/postgresql-14-upgrade-checklist">full upgrade checklist</a> and <a href={offers.upgrade.href}>review scope</a>.</p>
+    <div class="actions">
+      <a class="button primary" href={contactHref('upgrade', Astro.url.pathname)} data-track="primary_cta_click" data-offer="upgrade">{offers.upgrade.askLabel}</a>
+    </div>
   </div></section>
 </BaseLayout>

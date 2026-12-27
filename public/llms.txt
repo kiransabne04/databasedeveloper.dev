@@ -75,4 +75,4 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [Contact](https://walstack.io/contact): Enquiry form; email hello@walstack.io.
 - [About](https://walstack.io/about): Kiran Sabne: background and links.
 - [LinkedIn (WalStack)](https://www.linkedin.com/company/walstack-labs): Company page for WalStack Labs.
-- [Peerlist (WalStack)](https://peerlist.io/walstack): WalStack company profile.
+- [Kiran Sabne on Peerlist](https://peerlist.io/walstack/resume): Personal profile.

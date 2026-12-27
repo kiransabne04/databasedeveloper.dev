@@ -44,13 +44,12 @@ for (const [index, item] of feedItems.entries()) {
   assert(content.includes('&lt;h2') && content.includes('&lt;p') && !content.includes('article-offer') && !content.includes('data-feed-exclude'), `Missing editorial HTML or leftover promotion: ${path}`);
   const walstackSignature = item.match(signatureAtEnd)?.[0];
   const planetSignature = planetItems[index].match(signatureAtEnd)?.[0];
-  for (const signature of [walstackSignature, planetSignature]) {
-    assert(signature?.includes('Written by Kiran Sabne') && signature.includes('&lt;br&gt;'), `Missing two-line byline: ${path}`);
-    assert(signature.includes(`href=&quot;${origin}/postgresql-14-upgrade-checklist&quot;`) && signature.includes('Feb 28, 2027'), `Missing PG14 checklist or cutoff in signature: ${path}`);
-  }
+  assert(walstackSignature?.includes('Written by Kiran Sabne') && walstackSignature.includes('&lt;br&gt;'), `Missing WalStack byline: ${path}`);
+  assert(walstackSignature.includes(`href=&quot;${origin}/postgresql-14-upgrade-checklist&quot;`) && walstackSignature.includes('Feb 28, 2027'), `Missing WalStack checklist or cutoff: ${path}`);
   const snapshotLink = `href=&quot;${origin}/snapshot&quot;`;
   assert(walstackSignature.includes(snapshotLink), `Missing WalStack snapshot link: ${path}`);
-  assert(!planetItems[index].includes(snapshotLink) && !planetSignature.includes('request a free'), `Unexpected snapshot promotion in Planet feed: ${path}`);
+  assert(planetSignature === `&lt;p class=&quot;feed-signature&quot;&gt;Written by &lt;a href=&quot;${origin}/about&quot;&gt;Kiran Sabne&lt;/a&gt;.&lt;/p&gt;`, `Planet signature should contain author attribution only: ${path}`);
+  assert(!planetItems[index].includes(snapshotLink), `Unexpected snapshot promotion in Planet feed: ${path}`);
 }
 assert(feedLinks.has(`${origin}/case-studies/lab-generic-plan-regression`), 'Missing generic-plan lab feed item');
 
