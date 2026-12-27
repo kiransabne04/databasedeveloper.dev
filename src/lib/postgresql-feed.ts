@@ -15,7 +15,7 @@ const caseStudies = [
 const entries = [...posts.filter((post) => post.postgresql), ...caseStudies];
 const servicePaths = new Set([...Object.values(offers).map((offer) => offer.href), '/aws-rds-aurora-postgresql', '/contact', '/pricing', '/snapshot', '/olap-analytical-performance']);
 const upgradeChecklist = `<a href="${site.url}${offers.upgrade.magnet.href}">PG14 Upgrade Readiness checklist</a>`;
-const planetSignature = `<p class="feed-signature">Written by ${site.personName}.<br>For PostgreSQL 14 on AWS RDS or Aurora, see the ${upgradeChecklist} before standard support ends on Feb 28, 2027.</p>`;
+const planetSignature = `<p class="feed-signature">Written by <a href="${site.url}/about">${site.personName}</a>.</p>`;
 const walstackSignature = `<p class="feed-signature">Written by ${site.personName}, independent PostgreSQL performance consultant at ${site.brand}.<br>Running PostgreSQL 14 on AWS RDS or Aurora before the Feb 28, 2027 standard support cutoff? See our ${upgradeChecklist} or <a href="${site.url}/snapshot">request a free read-only performance snapshot</a>.</p>`;
 
 const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
