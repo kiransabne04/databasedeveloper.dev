@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'ultrahtml';
+import { querySelectorAll } from 'ultrahtml/selector';
 import { submitSnapshot } from '../src/lib/snapshot-submit.mjs';
 import { createTracker, clickProps } from '../src/lib/analytics.mjs';
 
@@ -23,6 +25,19 @@ for (const [route, offer] of [
   const body = main(route);
   ok(body.includes(enquiry(offer, route)) || body.includes(enquiry(offer, '/' + offer)), `${route} missing ${offer} enquiry`);
   ok(!/class="button primary"[^>]*href="\/snapshot"|href="\/snapshot"[^>]*class="button primary"/.test(body), `${route} primary button sends buyers to the PostgreSQL snapshot`);
+}
+const serviceJourneyLinks = [
+  ['/', '/postgresql-upgrade-readiness', 'primary_cta_click', 'upgrade'],
+  ['/postgresql-14-eol', '/postgresql-upgrade-readiness', 'article_offer_click', 'upgrade'],
+  ['/postgresql-upgrade-readiness', '/sample-upgrade-readiness-report', 'sample_report_click', 'upgrade'],
+  ['/sample-upgrade-readiness-report', '/contact?offer=upgrade&from=%2Fsample-upgrade-readiness-report', 'primary_cta_click', 'upgrade'],
+  ['/insights/rds-proxy-postgresql-session-pinning', '/aws-rds-aurora-postgresql', 'article_offer_click', 'investigation'],
+  ['/insights/supabase-rls-in-vs-any-array', '/supabase-consulting', 'article_offer_click', 'supabase']
+];
+for (const [route, href, event, offer] of serviceJourneyLinks) {
+  const links = querySelectorAll(parse(main(route)), 'a[data-track]');
+  ok(links.some(({ attributes }) => attributes.href.replace(/&amp;/g, '&') === href &&
+    attributes['data-track'] === event && attributes['data-offer'] === offer), `Missing tracked service journey: ${route} → ${href}`);
 }
 const investigation = main('/postgresql-performance-investigation');
 ok(investigation.includes('href="/snapshot"') && investigation.includes(enquiry('investigation', '/postgresql-performance-investigation')), 'Investigation needs snapshot and direct paid route');
