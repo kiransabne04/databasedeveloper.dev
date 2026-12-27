@@ -1,6 +1,5 @@
 export const site = {
   brand: 'WalStack',
-  consultingName: 'WalStack PostgreSQL Consulting',
   alternateName: 'WalStack Labs',
   legalName: 'WalStack',
   url: 'https://walstack.io',
@@ -10,7 +9,7 @@ export const site = {
   personName: 'Kiran Sabne',
   linkedinUrl: 'https://www.linkedin.com/in/kiransabne/',
   companyLinkedinUrl: 'https://www.linkedin.com/company/walstack-labs',
-  companyPeerlistUrl: 'https://peerlist.io/walstack',
+  personPeerlistUrl: 'https://peerlist.io/walstack/resume',
   githubUrl: 'https://github.com/kiransabne04',
   personalSiteUrl: 'https://kiransabne.dev',
   planReaderUrl: 'https://www.planreader.dev/',

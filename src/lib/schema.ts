@@ -7,7 +7,7 @@ export const practiceIdentity = {
   '@type': 'ProfessionalService',
   '@id': site.url + '/#organization',
   name: site.brand,
-  alternateName: [site.alternateName, site.consultingName],
+  alternateName: site.alternateName,
   url: site.url
 };
 
