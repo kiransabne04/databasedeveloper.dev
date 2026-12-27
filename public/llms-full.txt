@@ -3,7 +3,8 @@
 > WalStack is Kiran Sabne’s independent PostgreSQL consulting practice for SaaS engineering teams. WalStack Labs is the name used in the PostgreSQL.org directory. Work is remote from India. Kiran personally evaluates the evidence, writes the report, and reviews it with your team.
 
 - Website: [WalStack](https://walstack.io/)
-- Company profiles: [WalStack Labs on LinkedIn](https://www.linkedin.com/company/walstack-labs) and [WalStack on Peerlist](https://peerlist.io/walstack)
+- Company profile: [WalStack Labs on LinkedIn](https://www.linkedin.com/company/walstack-labs).
+- Founder profile: [Kiran Sabne on Peerlist](https://peerlist.io/walstack/resume).
 - Directory listing: [PostgreSQL.org Europe](https://www.postgresql.org/support/professional_support/europe/) and [PostgreSQL.org Asia](https://www.postgresql.org/support/professional_support/asia/)
 - Founder: [Kiran Sabne](https://walstack.io/about), [personal LinkedIn](https://www.linkedin.com/in/kiransabne/), and [GitHub](https://github.com/kiransabne04)
 - Published prices: [PostgreSQL consulting pricing](https://walstack.io/pricing)
