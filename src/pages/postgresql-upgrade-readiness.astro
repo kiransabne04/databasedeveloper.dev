@@ -55,7 +55,7 @@ const faq: Faq[] = [
     <p>Most teams leaving PostgreSQL 14 choose 17 or 18 as the target. I check which one your extensions, drivers and platform support before you commit to it.</p>
     <h2 id="upgrade-deliverables">What does a PostgreSQL upgrade readiness assessment deliver?</h2>
     <p>WalStack uses read-only evidence and the results of any rehearsal to document compatibility blockers, recommend an upgrade path, and record a baseline for key queries. The report defines when to proceed, stop, or roll back and how to handle writes accepted after cutover. Your engineering team runs the production upgrade.</p>
-    <p><a href="/sample-upgrade-readiness-report">See a sample upgrade report</a>. I built it on a demo database.</p>
+    <p><a href="/sample-upgrade-readiness-report" data-track="sample_report_click" data-offer="upgrade">See a sample upgrade report</a>. I built it on a demo database.</p>
     <h2>Query regression testing and the rollback plan</h2>
     <p>On self-managed PostgreSQL, <code>pg_upgrade --check</code> tests whether the old and new installations are compatible. It can't predict how quickly an important query will run.</p>
     <p>On RDS or Aurora, I check whether a blue/green deployment fits. That means testing the new version on a separate environment before switching traffic.</p>
