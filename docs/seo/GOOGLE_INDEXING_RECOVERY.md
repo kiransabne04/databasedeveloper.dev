@@ -135,3 +135,11 @@ Treat these as real problems: a 4xx or 5xx on a sitemap URL, a redirect that lan
 ## 4. Brand query "walstack"
 
 A US search for "walstack" was dominated by WallStack wallpaper products. Google can only tie the brand to this site if the name appears consistently. This branch adds the `WebSite` structured data (`name: WalStack`, `alternateName: walstack.io`) that Google reads for [site names](https://developers.google.com/search/docs/appearance/site-names), adds `og:site_name`, and puts WalStack in the homepage eyebrow. The PostgreSQL.org listing uses the name "WAL Stack Labs". Aligning it with "WalStack" is an owner decision, tracked in the local owner checklist.
+
+## 5. December indexing review
+
+Stored Search Console inspection showed the homepage indexed and several commercial pages crawled but currently outside Google's index. That describes coverage. It does not establish the reason for Google's decision. Verify redirects, crawl directives, canonicals and sitemap membership independently.
+
+The upgrade checklist links the PG14 end-of-life and plan-regression guides at the point where readers need them. The Extended Support cost guide links the end-of-life chronology. The About page points to public labs with generated data and the PG14 minor-deadline guide shows its existing author and dates.
+
+Run `npm run audit:content` after building to check the generated pages, sitemap, canonicals, bylines and important internal paths. Run `npm run check:live` separately to check production redirects. Update sitemap dates only for routes with substantive changes. Keep article publication dates tied to the original publication.
