@@ -1,10 +1,13 @@
 ---
 import ArticleLayout from '../layouts/ArticleLayout.astro';
-import ArticleOffer from '../components/ArticleOffer.astro';
+import { site } from '../config/site';
 import { pg14Facts as f } from '../data/facts';
+import { contactHref } from '../data/offers';
 
-const title = 'PostgreSQL 14 End of Life: What Changed on 12 November 2026';
-const description = 'PostgreSQL 14 got its final release on 12 November 2026. What changed, the RDS, Aurora and Azure dates that follow, an inventory script and choosing a target.';
+const upgradeEnquiry = contactHref('upgrade', '/postgresql-14-eol');
+
+const title = 'PostgreSQL 14 End of Life Date: RDS, Aurora and Azure';
+const description = 'PostgreSQL 14’s final community release was 14.25 on 12 November 2026. See RDS, Aurora and Azure support deadlines, minor-version dates and a tested upgrade inventory.';
 
 const faq = [
   {
@@ -42,14 +45,40 @@ const faq = [
   description={description}
   eyebrow="PostgreSQL upgrades · End of life"
   published="2026-10-13"
-  updated="2026-12-03"
+  updated="2026-12-28"
   offer="upgrade"
+  offerLine={false}
   schemaType="Article"
   faq={faq}
   ctaTitle="Still running PostgreSQL 14 in production?"
   ctaDescription="Send your platform, current minor version and extension list. A readiness review ranks the blockers per cluster, captures a performance baseline and gives you a dated, reversible upgrade plan."
 >
-  <p class="notice"><strong>Short answer:</strong> PostgreSQL 14 received its final community release on <strong>{f.communityEol}</strong>. Your servers will not stop, but no further bug or security fixes will be published for the 14 branch. On AWS RDS and Aurora, standard support runs until <strong>{f.rdsStandardSupportEnd}</strong> and paid Extended Support starts on {f.rdsExtendedSupportYear1Start}. On Azure Flexible Server, standard support ends on {f.azureStandardSupportEnd}. Check the latest eligible 14.x release for your platform, then inventory dependencies and capture a workload baseline before choosing the major upgrade path.</p>
+  <p class="notice"><strong>Answer:</strong> PostgreSQL 14 reached community end of life on <strong>{f.communityEol}</strong>, with final minor release PostgreSQL <strong>{f.latestMinorAtEol}</strong>. Existing servers keep running, but the community no longer publishes fixes for PostgreSQL 14. Amazon RDS and Aurora PostgreSQL 14 standard support ends <strong>{f.rdsStandardSupportEnd}</strong>; Extended Support charges start {f.rdsExtendedSupportYear1Start} for eligible enrolled databases that remain on 14. Azure Flexible Server standard support ends {f.azureStandardSupportEnd}, then its Extended Support period begins {f.azureExtendedSupportStart}.</p>
+
+  <h2 id="dates">PostgreSQL 14 end-of-life dates by platform</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Platform</th><th scope="col">Milestone</th><th scope="col">Date</th></tr></thead>
+      <tbody>
+        <tr><td>Community PostgreSQL</td><td>First release</td><td>30 September 2021</td></tr>
+        <tr><td>Community PostgreSQL</td><td>Final release (end of life)</td><td>{f.communityEol}</td></tr>
+        <tr><td>RDS for PostgreSQL and Aurora PostgreSQL</td><td>End of standard support</td><td>{f.rdsStandardSupportEnd}</td></tr>
+        <tr><td>RDS and Aurora</td><td>Extended Support, year 1–2 pricing starts</td><td>{f.rdsExtendedSupportYear1Start}</td></tr>
+        <tr><td>RDS and Aurora</td><td>Extended Support, year 3 pricing starts</td><td>{f.rdsExtendedSupportYear3Start}</td></tr>
+        <tr><td>RDS and Aurora</td><td>End of Extended Support</td><td>{f.rdsExtendedSupportEnd}</td></tr>
+        <tr><td>Azure Database for PostgreSQL Flexible Server</td><td>End of standard support</td><td>{f.azureStandardSupportEnd}</td></tr>
+        <tr><td>Azure Flexible Server</td><td>Extended Support</td><td>{f.azureExtendedSupportStart} to {f.azureExtendedSupportEnd}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">Dates checked {f.verifiedOn} against the <a href={f.postgresqlSource}>PostgreSQL versioning policy</a>, <a href={f.awsSource}>Amazon RDS release calendar</a>, <a href={f.auroraSource}>Aurora PostgreSQL release calendar</a> and <a href={f.azureSource}>Azure PostgreSQL support policy</a>. Providers can revise dates; verify your exact minor version before scheduling.</p>
+  <p>For comparison, community end-of-life dates are 11 November 2027 (PostgreSQL 15), 9 November 2028 (16), 8 November 2029 (17), 14 November 2030 (18) and {f.pg19CommunityEnd} (19).</p>
+
+  <aside class="article-offer" aria-label="PostgreSQL 14 upgrade readiness">
+    <p class="article-offer-title"><strong>Planning a production PostgreSQL 14 upgrade?</strong></p>
+    <p>A readiness review covers one cluster and its proposed target version. It checks compatibility blockers, captures a query baseline and sets go/no-go and rollback criteria. Your team runs the upgrade. Fixed price: {site.upgradeOffer.display}.</p>
+    <p class="small"><a href={upgradeEnquiry} data-track="primary_cta_click" data-offer="upgrade">Ask about PostgreSQL 14 upgrade readiness</a> · <a href="/sample-upgrade-readiness-report" data-track="sample_report_click" data-offer="upgrade">View the synthetic sample report</a></p>
+  </aside>
 
   <nav class="notice" aria-label="On this page">
     <strong>On this page</strong>
@@ -66,26 +95,6 @@ const faq = [
       <li><a href="#sources">Sources</a></li>
     </ol>
   </nav>
-
-  <h2 id="dates">PostgreSQL 14 support dates by platform</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th scope="col">Platform</th><th scope="col">Milestone</th><th scope="col">Date</th></tr></thead>
-      <tbody>
-        <tr><td>Community PostgreSQL</td><td>First release</td><td>30 September 2021</td></tr>
-        <tr><td>Community PostgreSQL</td><td>Final release (end of life)</td><td>{f.communityEol}</td></tr>
-        <tr><td>RDS for PostgreSQL and Aurora PostgreSQL</td><td>End of standard support</td><td>{f.rdsStandardSupportEnd}</td></tr>
-        <tr><td>RDS and Aurora</td><td>Extended Support, year 1–2 pricing starts</td><td>{f.rdsExtendedSupportYear1Start}</td></tr>
-        <tr><td>RDS and Aurora</td><td>Extended Support, year 3 pricing starts</td><td>{f.rdsExtendedSupportYear3Start}</td></tr>
-        <tr><td>RDS and Aurora</td><td>End of Extended Support</td><td>{f.rdsExtendedSupportEnd}</td></tr>
-        <tr><td>Azure Database for PostgreSQL Flexible Server</td><td>End of standard support</td><td>{f.azureStandardSupportEnd}</td></tr>
-        <tr><td>Azure Flexible Server</td><td>Extended Support</td><td>{f.azureExtendedSupportStart} to {f.azureExtendedSupportEnd}</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="small muted">Dates verified {f.verifiedOn} against the PostgreSQL versioning policy and the AWS and Microsoft calendars linked in <a href="#sources">Sources</a>. Providers change these pages; re-check before you schedule a change. Other managed services (Google Cloud SQL, Crunchy Bridge, Supabase, Neon and others) publish their own policies.</p>
-  <p>For comparison, the community final-release dates for the newer branches are 11 November 2027 (15), 9 November 2028 (16), 8 November 2029 (17) and 14 November 2030 (18). The project supports each major version for five years after its first release.</p>
-
   <h2 id="what-changes">What end of life changes, and what it does not</h2>
   <p>The PostgreSQL project ships a final minor release for a branch on its end-of-life date, then stops. In practice:</p>
   <ul>
@@ -206,8 +215,6 @@ FROM pg_database WHERE datallowconn ORDER BY pg_database_size(datname) DESC;`}</
     <li><strong>Extensions</strong> must exist on the target, at a version the target supports. After a major upgrade, run <code>ALTER EXTENSION … UPDATE</code> per database. On RDS, compare with the extension list for the target version.</li>
   </ul>
   <p>The full <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a> adds the blockers <code>pg_upgrade --check</code> and RDS pre-checks look for. See <a href="/insights/pg-upgrade-check-failures">real pg_upgrade --check failures and fixes</a>.</p>
-
-  <ArticleOffer offer="upgrade" title="Several PostgreSQL 14 clusters, CDC on some of them, and no upgrade date yet?" text="The readiness review runs this inventory per cluster, adds the parameter group, client driver and CDC review, captures a pg_stat_statements baseline and gives you a dated plan to be off 14 before Extended Support billing starts." />
 
   <h2 id="target">Choose a target version: 17 or 18</h2>
   <div class="table-wrap">

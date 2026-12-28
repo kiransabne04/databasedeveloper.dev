@@ -2,7 +2,7 @@
 
 > WalStack, also listed as WalStack Labs, is Kiran Sabne’s independent PostgreSQL performance consulting practice for SaaS engineering teams. It offers read-only, fixed-price reviews for Amazon RDS, Aurora PostgreSQL, and self-managed PostgreSQL.
 
-Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. The Free Snapshot is $0 USD. The Slowdown Investigation is $450 USD for the first three clients, then $750 USD. PostgreSQL 14 Upgrade Readiness is $600 USD at the founding price and $900 USD at the standard price. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
+Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sample reports and case studies use generated lab data. The Free Snapshot is $0 USD. The Slowdown Investigation is $450 USD for the first three clients, then $750 USD. PostgreSQL upgrade readiness is $750–900 USD. AWS standard support for PostgreSQL 14 ends on 28 February 2027 in Amazon RDS and Aurora. Extended Support charges start on 1 March 2027 for eligible enrolled databases that remain on 14.
 
 ## Start here
 - [WalStack](https://walstack.io/): Canonical homepage.
@@ -10,7 +10,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 
 ## Services
 - [PostgreSQL Performance Tuning & Slowdown Audit](https://walstack.io/postgresql-performance-investigation): Fixed-price audit of one production PostgreSQL database: the cause, the SQL fix, its lock risk, rollback and a 14-day check. $450 for my first 3 clients, then $750.
-- [PostgreSQL 14 Upgrade Readiness Assessment for RDS & Aurora](https://walstack.io/postgresql-upgrade-readiness): Blockers, a query baseline, regression checks and a rollback plan for a major-version upgrade, before RDS standard support for 14 ends on 28 February 2027. $600 founding price, then $900.
+- [PostgreSQL 14 Upgrade Readiness Assessment for RDS & Aurora](https://walstack.io/postgresql-upgrade-readiness): Blockers, a query baseline, regression checks and a rollback plan for a major-version upgrade, before RDS standard support for 14 ends on 28 February 2027. $750–900 USD.
 - [AWS RDS & Aurora PostgreSQL Performance Tuning Consultant](https://walstack.io/aws-rds-aurora-postgresql): High CPU, slow queries, connection pressure, RDS Proxy pinning and Aurora I/O cost, from Database Insights and CloudWatch evidence. Priced as the slowdown audit.
 - [PostgreSQL Slow Query Optimization & Plan Review](https://walstack.io/query-rescue): One known slow PostgreSQL statement reviewed with its plan: ranked fixes, lock risk and a before-and-after check.
 - [PostgreSQL Schema & Migration Code Review](https://walstack.io/database-code-review): One schema change, migration or database pull request reviewed for locks, rollout order and performance risk before it ships.
@@ -43,7 +43,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 ## Guides
 - [Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows](https://walstack.io/insights/supabase-rls-in-vs-any-array): A PostgreSQL 17 lab compares Supabase RLS policy patterns at 100K, 1M and 10M rows. See when ANY(ARRAY(...)) used the team index.
 - [AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse](https://walstack.io/insights/rds-proxy-postgresql-session-pinning): CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.
-- [PostgreSQL 14 End of Life: What Changed on 12 November 2026](https://walstack.io/postgresql-14-eol): Final community release on 12 November 2026: what changed, the RDS, Aurora and Azure dates that follow, a tested inventory script, and how to choose between 17 and 18.
+- [PostgreSQL 14 End of Life Date: RDS, Aurora and Azure](https://walstack.io/postgresql-14-eol): PostgreSQL 14.25 was the final community release on 12 November 2026. Compare RDS, Aurora and Azure support deadlines, minor-version dates and a tested read-only upgrade inventory.
 - [Find Unused Indexes in PostgreSQL Safely](https://walstack.io/insights/postgresql-find-unused-indexes): Tested on PostgreSQL 18 with a replica: an index the primary reported as never scanned served every reporting query on the replica. Safe candidate queries, duplicates, and the HOT and WAL cost of one unused index.
 - [pgvector HNSW Index Build Slow? Memory and Parallel Workers](https://walstack.io/insights/pgvector-hnsw-index-build-slow): Lab-tested on pgvector 0.8.7: 9 minutes at the default maintenance_work_mem, under 2 at 1GB. Why parallel workers never started for TOASTed 768-dimension vectors, and the Docker /dev/shm error.
 - [CREATE INDEX CONCURRENTLY Stuck? Find the PostgreSQL Wait](https://walstack.io/insights/postgresql-create-index-concurrently-stuck): Use pg_stat_progress_create_index, pg_blocking_pids and catalog checks to tell a slow concurrent index build from a blocked one, then choose a safe next step.

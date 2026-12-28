@@ -90,13 +90,25 @@ AWS Support covers the managed service: instance health, maintenance and platfor
 
 Only if sessions are not pinned. Pinned sessions keep a backend connection each, which cancels the pooling. Check the DatabaseConnectionsCurrentlySessionPinned metric and the statements that cause pinning before relying on it.
 
+## PostgreSQL 14 end-of-life dates
+
+[Canonical guide](https://walstack.io/postgresql-14-eol)
+
+**Community end of life.** PostgreSQL 14.25 was the final community release, on 12 November 2026. Existing servers continue to run, but the PostgreSQL project no longer publishes fixes for the 14 branch. See the [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/) and [14.25 release notes](https://www.postgresql.org/docs/14/release-14-25.html).
+
+**Amazon RDS and Aurora PostgreSQL.** Standard support for major version 14 ends on 28 February 2027. Extended Support year 1 pricing starts on 1 March 2027 for eligible enrolled databases that remain on 14. Some minor versions have earlier deadlines. Check the [RDS calendar](https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html) and [Aurora calendar](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html).
+
+**Azure Database for PostgreSQL Flexible Server.** Standard support ends on 31 January 2027; Extended Support begins on 1 February 2027 and ends on 11 November 2029. See the [Azure support policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy) and [Extended Support dates](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/extended-support).
+
+The guide includes a reproducible, read-only inventory script for extensions, logical replication slots, removed settings, backup-function calls and MD5 password roles. It was tested on PostgreSQL 14.24 and published with its seeded setup and output.
+
 ## PostgreSQL upgrade readiness
 
 [Canonical service page](https://walstack.io/postgresql-upgrade-readiness)
 
 **Scope.** One PostgreSQL cluster and its proposed target version on RDS, Aurora, or self-managed PostgreSQL. WalStack checks major-version compatibility and workload regression risk. The customer runs the rehearsal and production upgrade.
 
-**Price and delivery.** $600 USD founding price, then $900 USD standard. WalStack confirms the delivery date when scoping the review. The assessment uses read-only evidence.
+**Price and delivery.** $750–900 USD. WalStack confirms the fixed price and delivery date when scoping the review. The assessment uses read-only evidence.
 
 **Inputs.** Current exact version, proposed target, hosting platform, extensions, drivers, ORMs, CDC and replication dependencies, previous rehearsal evidence if available, and a query baseline.
 
@@ -108,7 +120,7 @@ Only if sessions are not pinned. Pinned sessions keep a backend connection each,
 
 ### Should I upgrade PostgreSQL 14 to 17 or 18?
 
-Choose a target that fits your support window and that your platform, extensions, drivers, CDC tooling and ORM all support. On RDS and Aurora the allowed targets depend on your exact minor version, so check them with aws rds describe-db-engine-versions before choosing. PostgreSQL 19 was released on 19 November 2026, but the RDS and Aurora calendars did not list it on 2026-11-26.
+Choose a target that fits your support window and that your platform, extensions, drivers, CDC tooling and ORM all support. On RDS and Aurora the allowed targets depend on your exact minor version, so check them with aws rds describe-db-engine-versions before choosing. PostgreSQL 19 was released on 19 November 2026, but the RDS and Aurora calendars did not list it on 28 December 2026.
 
 ### Can I upgrade a production RDS or Aurora PostgreSQL 14 database safely before Extended Support charges begin?
 

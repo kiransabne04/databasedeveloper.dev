@@ -16,7 +16,7 @@ const step = nextStep(offer, Astro.url.pathname);
 const allRoutes = {
   snapshot: { label: 'Free performance snapshot', href: '/snapshot', track: 'primary_cta_click' },
   investigation: { label: 'Slowdown investigation, $450 for the first 3 clients', href: '/postgresql-performance-investigation', track: 'article_offer_click' },
-  upgrade: { label: 'Upgrade readiness, $600 founding price', href: '/postgresql-upgrade-readiness', track: 'article_offer_click' }
+  upgrade: { label: 'Upgrade readiness review', href: '/postgresql-upgrade-readiness', track: 'article_offer_click' }
 };
 const routes = offer === 'upgrade' ? [allRoutes.upgrade, allRoutes.snapshot, allRoutes.investigation]
   : offer === 'investigation' ? [allRoutes.snapshot, allRoutes.investigation, allRoutes.upgrade]

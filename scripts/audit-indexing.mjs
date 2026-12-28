@@ -72,6 +72,18 @@ const robots = read('robots.txt');
 check(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap-index.xml`), 'robots.txt does not point to the sitemap index');
 check(!/^Disallow:\s*\/\s*$/mi.test(robots), 'robots.txt blocks the entire site');
 
+const eolHtml = read('postgresql-14-eol/index.html');
+check(eolHtml.includes('<title>PostgreSQL 14 End of Life Date: RDS, Aurora and Azure — WalStack</title>'), 'PG14 EOL title must match the page’s primary date query');
+const eolAnswerAt = eolHtml.indexOf('<strong>Answer:</strong>');
+const eolDatesAt = eolHtml.indexOf('<h2 id="dates">');
+const eolOfferAt = eolHtml.indexOf('aria-label="PostgreSQL 14 upgrade readiness"');
+check(eolAnswerAt >= 0 && eolAnswerAt < eolDatesAt && eolDatesAt < eolOfferAt, 'PG14 EOL answer and date table must appear before the commercial callout');
+const llms = read('llms.txt');
+const llmsFull = read('llms-full.txt');
+check(llms.includes('[PostgreSQL 14 End of Life Date: RDS, Aurora and Azure](https://walstack.io/postgresql-14-eol)') && llms.includes('PostgreSQL 14.25 was the final community release'), 'llms.txt must identify the EOL guide with its direct answer');
+check(llmsFull.includes('## PostgreSQL 14 end-of-life dates') && llmsFull.includes('Azure Database for PostgreSQL Flexible Server.** Standard support ends on 31 January 2027'), 'llms-full.txt must include the current EOL dates with platform attribution');
+check(!llms.includes('$600 founding price') && !llmsFull.includes('$600 USD founding price'), 'LLM reference files must not repeat superseded upgrade pricing');
+
 const linked = new Set();
 for (const [route, { noindex, links }] of pages) {
   if (noindex || aliases[route]) continue;
