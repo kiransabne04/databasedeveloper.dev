@@ -74,8 +74,8 @@ export const investigationOffers: PriceOffer[] = [
   { name: 'Standard price', price: 750, description: 'Fixed price after the first 3 clients.' }
 ];
 export const upgradeOffers: PriceOffer[] = [
-  { name: 'Founding price', price: 600, description: 'Fixed price for one cluster and its proposed target version.' },
-  { name: 'Standard price', price: 900, description: 'Fixed price after the founding period.' }
+  { name: 'Starting price', price: 750, description: 'Fixed price for one cluster and its proposed target version; confirmed before work starts.' },
+  { name: 'Upper price', price: 900, description: 'Fixed price for one cluster and its proposed target version; confirmed before work starts.' }
 ];
 export const snapshotOffers: PriceOffer[] = [
   { name: 'Free snapshot review', price: 0, description: `Up to ${site.snapshotMonthlyCap} accepted snapshots a month.` }
