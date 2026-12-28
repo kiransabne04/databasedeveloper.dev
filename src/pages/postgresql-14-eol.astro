@@ -1,7 +1,10 @@
 ---
 import ArticleLayout from '../layouts/ArticleLayout.astro';
-import ArticleOffer from '../components/ArticleOffer.astro';
+import { site } from '../config/site';
 import { pg14Facts as f } from '../data/facts';
+import { contactHref } from '../data/offers';
+
+const upgradeEnquiry = contactHref('upgrade', '/postgresql-14-eol');
 
 const title = 'PostgreSQL 14 End of Life: What Changed on 12 November 2026';
 const description = 'PostgreSQL 14 got its final release on 12 November 2026. What changed, the RDS, Aurora and Azure dates that follow, an inventory script and choosing a target.';
@@ -42,14 +45,21 @@ const faq = [
   description={description}
   eyebrow="PostgreSQL upgrades · End of life"
   published="2026-10-13"
-  updated="2026-12-03"
+  updated="2026-12-28"
   offer="upgrade"
+  offerLine={false}
   schemaType="Article"
   faq={faq}
   ctaTitle="Still running PostgreSQL 14 in production?"
   ctaDescription="Send your platform, current minor version and extension list. A readiness review ranks the blockers per cluster, captures a performance baseline and gives you a dated, reversible upgrade plan."
 >
   <p class="notice"><strong>Short answer:</strong> PostgreSQL 14 received its final community release on <strong>{f.communityEol}</strong>. Your servers will not stop, but no further bug or security fixes will be published for the 14 branch. On AWS RDS and Aurora, standard support runs until <strong>{f.rdsStandardSupportEnd}</strong> and paid Extended Support starts on {f.rdsExtendedSupportYear1Start}. On Azure Flexible Server, standard support ends on {f.azureStandardSupportEnd}. Check the latest eligible 14.x release for your platform, then inventory dependencies and capture a workload baseline before choosing the major upgrade path.</p>
+
+  <aside class="article-offer" aria-label="PostgreSQL 14 upgrade readiness">
+    <p class="article-offer-title"><strong>Planning a production PostgreSQL 14 upgrade?</strong></p>
+    <p>A readiness review covers one cluster and its proposed target version. It checks compatibility blockers, captures a query baseline and sets go/no-go and rollback criteria. Your team runs the upgrade. Fixed price: {site.upgradeOffer.display}.</p>
+    <p class="small"><a href={upgradeEnquiry} data-track="primary_cta_click" data-offer="upgrade">Ask about PostgreSQL 14 upgrade readiness</a> · <a href="/sample-upgrade-readiness-report" data-track="sample_report_click" data-offer="upgrade">View the synthetic sample report</a></p>
+  </aside>
 
   <nav class="notice" aria-label="On this page">
     <strong>On this page</strong>
@@ -206,8 +216,6 @@ FROM pg_database WHERE datallowconn ORDER BY pg_database_size(datname) DESC;`}</
     <li><strong>Extensions</strong> must exist on the target, at a version the target supports. After a major upgrade, run <code>ALTER EXTENSION … UPDATE</code> per database. On RDS, compare with the extension list for the target version.</li>
   </ul>
   <p>The full <a href="/postgresql-14-upgrade-checklist">PostgreSQL 14 upgrade checklist</a> adds the blockers <code>pg_upgrade --check</code> and RDS pre-checks look for. See <a href="/insights/pg-upgrade-check-failures">real pg_upgrade --check failures and fixes</a>.</p>
-
-  <ArticleOffer offer="upgrade" title="Several PostgreSQL 14 clusters, CDC on some of them, and no upgrade date yet?" text="The readiness review runs this inventory per cluster, adds the parameter group, client driver and CDC review, captures a pg_stat_statements baseline and gives you a dated plan to be off 14 before Extended Support billing starts." />
 
   <h2 id="target">Choose a target version: 17 or 18</h2>
   <div class="table-wrap">

@@ -28,6 +28,8 @@ for (const [route, offer] of [
 }
 const serviceJourneyLinks = [
   ['/', '/postgresql-upgrade-readiness', 'primary_cta_click', 'upgrade'],
+  ['/postgresql-14-eol', '/contact?offer=upgrade&from=%2Fpostgresql-14-eol', 'primary_cta_click', 'upgrade'],
+  ['/postgresql-14-eol', '/sample-upgrade-readiness-report', 'sample_report_click', 'upgrade'],
   ['/postgresql-14-eol', '/postgresql-upgrade-readiness', 'article_offer_click', 'upgrade'],
   ['/postgresql-upgrade-readiness', '/sample-upgrade-readiness-report', 'sample_report_click', 'upgrade'],
   ['/sample-upgrade-readiness-report', '/contact?offer=upgrade&from=%2Fsample-upgrade-readiness-report', 'primary_cta_click', 'upgrade'],
@@ -57,10 +59,15 @@ ok(awsClosing.includes('href="/snapshot"') && awsClosing.includes(awsPaidEnquiry
 const awsExample = aws.match(/<h2>Worked example<\/h2>(.*?)<\/section>/s)?.[1] || '';
 const awsSample = [...awsExample.matchAll(/<a [^>]*>/g)].find(([link]) => link.includes('href="/sample-report"'))?.[0] || '';
 ok(awsSample.includes('data-track="sample_report_click"') && awsSample.includes('data-offer="investigation"'), 'AWS worked example must link to the attributed sample report');
-for (const route of ['/postgresql-concurrency-and-locking-a-comprehensive-guide', '/sharding-postgresql-techniques-for-horizontal-scalability', '/postgresql-14-eol', '/insights/pg-upgrade-check-failures']) {
+for (const route of ['/postgresql-concurrency-and-locking-a-comprehensive-guide', '/sharding-postgresql-techniques-for-horizontal-scalability', '/insights/pg-upgrade-check-failures']) {
   const routes = page(route).match(/<p class="small article-offer-routes">(.*?)<\/p>/s)?.[1] || '';
   ok(['href="/snapshot"', 'href="/postgresql-performance-investigation"', 'href="/postgresql-upgrade-readiness"'].every((href) => routes.includes(href)) && routes.includes('$450') && routes.includes('$600'), route + ' callout should list all three ways to start with prices');
 }
+const eolMain = main('/postgresql-14-eol');
+const eolOffer = eolMain.match(/<aside class="article-offer"[^>]*>.*?<\/aside>/s)?.[0] || '';
+ok(eolOffer.includes('Fixed price: $600 founding price, then $900'), 'PG14 EOL page must show the current upgrade scope and price near the short answer');
+ok(!eolOffer.includes('Free performance snapshot') && !eolOffer.includes('Slowdown investigation'), 'PG14 EOL offer must stay focused on upgrade readiness');
+ok(eolOffer.includes('synthetic sample report'), 'PG14 EOL page must label its sample report as synthetic');
 ok(/"@type":"FAQPage"/.test(page('/sharding-postgresql-techniques-for-horizontal-scalability')) && page('/sharding-postgresql-techniques-for-horizontal-scalability').includes('Does PostgreSQL support sharding natively?'), 'Sharding guide FAQ missing');
 const primaryTerms = {
   '/': 'PostgreSQL Performance Consultant',
