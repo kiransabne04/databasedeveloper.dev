@@ -215,7 +215,7 @@ ok((comparison.match(/scope="col"/g) || []).length === 4 && (comparison.match(/s
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
 ok(llms.startsWith('# WalStack\n') && llms.includes('Up to 5 accepted reviews a month'), 'llms.txt identity and snapshot cap');
 for (const [filename, document] of [['llms.txt', llms], ['llms-full.txt', fullReference]]) {
-  ok(['WalStack Labs', companyLinkedIn, personPeerlist, directoryEurope, '28 February 2027', '1 March 2027', '$0 USD', '$450 USD', '$750 USD', '$900 USD', 'hello@walstack.io'].every((fact) => document.includes(fact)), `${filename} needs brand, deadline, price and contact details`);
+  ok(['WalStack Labs', companyLinkedIn, personPeerlist, directoryEurope, '28 February 2027', '1 March 2027', '$0 USD', '$450 USD', '$750 USD', '$750–900 USD', 'hello@walstack.io'].every((fact) => document.includes(fact)), `${filename} needs brand, deadline, price and contact details`);
   for (const [, path, fragment] of document.matchAll(/\]\(https:\/\/walstack\.io(\/[^)#?]*)(?:#([^)]+))?\)/g)) {
     const target = path.endsWith('.txt') ? readFileSync(join(dist, path.slice(1)), 'utf8') : page(path);
     ok(target && (!fragment || target.includes(`id="${fragment}"`)), `${filename} links to missing destination ${path}${fragment ? '#' + fragment : ''}`);
