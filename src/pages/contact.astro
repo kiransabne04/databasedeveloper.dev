@@ -12,8 +12,9 @@ const action = endpoint || `mailto:${site.email}`;
   <section>
     <div class="container grid two">
       <form id="inquiry-form" class="card" action={action} method="POST" enctype={endpoint ? undefined : "text/plain"} data-email={site.email} data-mailto-fallback={endpoint ? "false" : "true"}>
-        {[...campaignFields, ...campaignFields.map(key => 'first_' + key), 'landing_page', 'latest_landing_page', 'referring_page', 'referral_source', 'referral_landing_page'].map(key => <input type="hidden" name={key} data-campaign />)}
+        {[...campaignFields, ...campaignFields.map(key => 'first_' + key), 'landing_page', 'first_landing_page', 'latest_landing_page', 'referring_page', 'referral_source', 'referral_landing_page', 'first_referral_source', 'first_referral_domain', 'latest_referral_source', 'latest_referral_domain'].map(key => <input type="hidden" name={key} data-campaign />)}
         <input type="hidden" name="from_page" />
+        <input type="hidden" name="enquiry_channel" value="website_form" />
         {endpoint && (
           <>
             <input type="hidden" name="_subject" value="Database investigation request" />
@@ -22,6 +23,9 @@ const action = endpoint || `mailto:${site.email}`;
         )}
         <div class="form-grid">
           <div class="field full"><label for="offer">What are you asking about?</label><select id="offer" name="offer" required><option value="">Choose an option</option>{Object.entries(reviews).map(([key, review]) => <option value={key} data-service>{review.name} — PostgreSQL or SQL Server</option>)}<option value="investigation">PostgreSQL Performance Investigation</option><option value="upgrade">PostgreSQL Upgrade Readiness Review</option><option value="sprint">Remediation or Migration Validation Sprint</option><option value="partnership">Technical partnership</option><option value="supabase">Supabase Release Readiness or Performance Review</option><option value="pgvector">pgvector review</option><option value="sqlserver">SQL Server Performance Review</option><option value="snowflake">Snowflake review</option></select></div>
+          <div class="field full"><label for="discovery-source">How did you first hear about WalStack? <span class="muted">(optional)</span></label><select id="discovery-source" name="discovery_source_reported"><option value="">Choose an option if you remember</option><option value="search_engine">Google or another search engine</option><option value="chatgpt">ChatGPT</option><option value="perplexity">Perplexity</option><option value="gemini">Gemini</option><option value="other_ai">Claude or another AI assistant</option><option value="postgresql_directory">PostgreSQL.org Professional Services directory</option><option value="planet_postgresql">Planet PostgreSQL</option><option value="github">GitHub, PlanReader or pg_stat_index_queries</option><option value="linkedin_community">LinkedIn or another online community</option><option value="recommendation">Someone recommended WalStack</option><option value="other">Other</option><option value="not_sure">Not sure</option></select>
+            <div id="discovery-other-wrap" hidden><label for="discovery-source-other">Where did you find WalStack? <span class="muted">(optional)</span></label><input id="discovery-source-other" name="discovery_source_other" maxlength="120" autocomplete="off" aria-describedby="discovery-other-help" /><p id="discovery-other-help" class="small muted">A short source name is enough. Don’t include private or confidential information.</p></div>
+          </div>
           <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" required autocomplete="email" /></div>
           <div class="field full"><label for="problem">What decision or problem should I review?</label><textarea id="problem" name="problem" required minlength="20" placeholder="A short, sanitized summary of the symptom or proposed change"></textarea></div>
@@ -70,6 +74,7 @@ const action = endpoint || `mailto:${site.email}`;
   </section>
   <script>
     import { successfulSubmissionEvent } from '../lib/campaign-context.mjs';
+    import { buildMailtoInquiry, createFormspreeSubmitter, sanitizeDiscoveryOther } from '../lib/inquiry-submission.mjs';
     const form = document.querySelector<HTMLFormElement>('#inquiry-form');
     if (form) {
       // Guides link here with ?offer=…&from=… so the inquiry shows which page produced it.
@@ -94,6 +99,13 @@ const action = endpoint || `mailto:${site.email}`;
       const normalizedOffer = offer === 'pr-review' ? 'database-code-review' : offer;
       if (offerInput instanceof HTMLSelectElement && [...offerInput.options].some((option) => option.value === normalizedOffer)) offerInput.value = normalizedOffer;
       if (fromInput instanceof HTMLInputElement && fromPage.startsWith('/')) fromInput.value = fromPage;
+      if (!fromPage.startsWith('/')) {
+        let campaign: Record<string, unknown> = {};
+        try { campaign = JSON.parse(sessionStorage.getItem('walstack-campaign-context') || '{}'); } catch { /* Referrer and storage are optional. */ }
+        const storedPage = typeof campaign.referring_page === 'string' ? campaign.referring_page : '';
+        fromPage = storedPage.startsWith('/') ? storedPage : '';
+        if (fromInput instanceof HTMLInputElement) fromInput.value = fromPage;
+      }
       const database = form.elements.namedItem('database');
       const platformForOffer: Record<string, string> = { pgvector: 'pgvector', sqlserver: 'SQL Server', snowflake: 'Snowflake', supabase: 'Supabase' };
       if (database instanceof HTMLSelectElement && platformForOffer[offer]) database.value = platformForOffer[offer];
@@ -105,6 +117,18 @@ const action = endpoint || `mailto:${site.email}`;
         const option = offerInput?.selectedOptions[0];
         return option?.hasAttribute('data-service') ? option : undefined;
       }
+      const discoveryInput = form.querySelector<HTMLSelectElement>('#discovery-source');
+      const discoveryOtherWrap = form.querySelector<HTMLElement>('#discovery-other-wrap');
+      const discoveryOtherInput = form.querySelector<HTMLInputElement>('#discovery-source-other');
+      const updateDiscoveryOther = () => {
+        const show = discoveryInput?.value === 'other';
+        if (discoveryOtherWrap) discoveryOtherWrap.hidden = !show;
+        if (!show && discoveryOtherInput) discoveryOtherInput.value = '';
+      };
+      discoveryInput?.addEventListener('change', updateDiscoveryOther);
+      const submitToFormspree = createFormspreeSubmitter({
+        onSuccess: (response, props) => window.dispatchEvent(successfulSubmissionEvent(response, props))
+      });
       let started = false;
       function startForm() {
         if (!started) {
@@ -131,10 +155,12 @@ const action = endpoint || `mailto:${site.email}`;
           if (button?.disabled) return;
           if (button) button.disabled = true;
           if (status) status.textContent = 'Sending…';
-          fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+          if (discoveryOtherInput) discoveryOtherInput.value = sanitizeDiscoveryOther(discoveryOtherInput.value);
+          submitToFormspree({ action: form.action, body: new FormData(form), props: { offer: selectedOffer, service_id: serviceId, from_page: fromPage.startsWith('/') ? fromPage : undefined, enquiry_channel: 'website_form' } })
             .then((response) => {
-              window.dispatchEvent(successfulSubmissionEvent(response, { offer: selectedOffer, service_id: serviceId, from_page: fromPage.startsWith('/') ? fromPage : undefined }));
+              if (!response.ok) throw new Error(response.status === 429 ? '429' : 'send');
               form.reset();
+              updateDiscoveryOther();
               if (status) { status.textContent = 'Thanks. Your inquiry was sent. I will review it and respond by email if there is a fit.'; status.focus(); }
             })
             .catch((error) => {
@@ -147,19 +173,17 @@ const action = endpoint || `mailto:${site.email}`;
         const labels: Record<string, string> = {
           name: 'Name', email: 'Email', database: 'Database / platform', version: 'Version',
           problem: 'Problem', evidence: 'Evidence available', impact: 'Production impact', timeline: 'Desired timeline',
-          utm_source: 'Latest source', utm_medium: 'Latest medium', utm_campaign: 'Latest campaign', utm_content: 'Latest campaign content',
-          first_utm_source: 'First source', first_utm_medium: 'First medium', first_utm_campaign: 'First campaign', first_utm_content: 'First campaign content',
-          landing_page: 'First landing page', latest_landing_page: 'Latest tagged landing page', referring_page: 'Previous page',
-          referral_source: 'External referral source', referral_landing_page: 'Referral landing page',
+          discovery_source_reported: 'How you first heard about WalStack', discovery_source_other: 'Other discovery source', enquiry_channel: 'Enquiry channel',
+          utm_source: 'Latest UTM source', utm_medium: 'Latest UTM medium', utm_campaign: 'Latest UTM campaign', utm_content: 'Latest UTM content', utm_term: 'Latest UTM term',
+          first_utm_source: 'First UTM source', first_utm_medium: 'First UTM medium', first_utm_campaign: 'First UTM campaign', first_utm_content: 'First UTM content', first_utm_term: 'First UTM term',
+          landing_page: 'First landing page', first_landing_page: 'First landing page', latest_landing_page: 'Latest meaningful landing page', referring_page: 'Previous internal page',
+          referral_source: 'Legacy PostgreSQL.org referral', referral_landing_page: 'PostgreSQL.org referral landing page',
+          first_referral_source: 'First observed external referral', first_referral_domain: 'First observed referral domain', latest_referral_source: 'Latest observed external referral', latest_referral_domain: 'Latest observed referral domain',
           offer: 'Offer', from_page: 'Service or article that opened contact'
         };
-        const body = Object.entries(labels)
-          .filter(([key]) => String(fields.get(key) ?? '').trim())
-          .map(([key, label]) => `${label}: ${String(fields.get(key)).trim()}`)
-          .join('\n');
-        const subject = encodeURIComponent('WalStack inquiry');
-        const message = encodeURIComponent(body);
-        window.location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${message}`;
+        const discoveryOther = fields.get('discovery_source_other');
+        if (discoveryOther) fields.set('discovery_source_other', sanitizeDiscoveryOther(discoveryOther));
+        window.location.href = buildMailtoInquiry(form.dataset.email, fields, labels);
       });
     }
   </script>
