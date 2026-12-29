@@ -165,7 +165,7 @@ const schemas = [
     <script>
       // @ts-nocheck
       import { resolveCampaignContext } from '../lib/campaign-context.mjs';
-      import { createTracker, clickProps } from '../lib/analytics.mjs';
+      import { createTracker, clickProps, withBookingCampaign } from '../lib/analytics.mjs';
       const serviceId = document.body.dataset.serviceId || null;
       const analyticsHosts = JSON.parse(document.body.dataset.analyticsHosts || '[]');
       const domain = document.body.dataset.plausibleDomain;
@@ -191,6 +191,12 @@ const schemas = [
 
       for (const field of document.querySelectorAll('form [data-campaign]')) {
         field.value = campaignContext[field.name] || '';
+      }
+
+      // Cal.com stores standard UTM values with a completed booking. Referrer
+      // classifications stay in the WalStack form and are not disguised as UTMs.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-track="book_call_click"]')) {
+        link.href = withBookingCampaign(link.href, campaignContext);
       }
 
       const track = createTracker({ getPlausible: () => window.plausible, location, campaignContext });

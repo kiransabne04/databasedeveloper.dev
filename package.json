@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs",
+    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs && node scripts/audit-attribution.mjs",
+    "audit:attribution": "node scripts/audit-attribution.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "page-dates": "node scripts/page-dates.mjs",
