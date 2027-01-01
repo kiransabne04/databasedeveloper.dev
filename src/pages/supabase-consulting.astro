@@ -9,7 +9,7 @@ import { breadcrumbSchema, faqSchema, serviceSchema, type Faq } from '../lib/sch
 const offer = offers.supabase;
 const review = site.supabaseOffer;
 const price = offer.price;
-const description = `Founder-led Supabase review of RLS, performance and release readiness. Fixed ${price} USD; report within 48 hours after usable evidence or agreed access.`;
+const description = `Founder-led Supabase review of RLS, performance and release readiness. Fixed ${price} USD; report within 48 hours after receiving usable evidence or agreeing on access.`;
 const inquiry = contactHref('supabase', offer.href);
 const serviceUrl = site.url + offer.href;
 const faq: Faq[] = [

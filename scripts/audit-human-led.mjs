@@ -43,9 +43,11 @@ check(awsAnswer.includes('personally interprets') && awsAnswer.includes('do not 
 
 const supabaseHtml = read('/supabase-consulting');
 const supabaseText = text(supabaseHtml);
+const supabaseDescription = supabaseHtml.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '';
 check(supabaseText.includes('Personally reviewed by Kiran Sabne') && supabaseText.includes('I personally review the agreed RLS and database evidence'), 'Supabase page names its reviewer accurately');
 check(!/100% manual|manually by hand|never with automated AI wrapper scripts/i.test(supabaseText), 'Supabase copy avoids overbroad manual-work claims');
 check(supabaseText.includes('$499') && supabaseText.includes('48 hours'), 'Supabase price and delivery remain intact');
+check(supabaseDescription.includes('Fixed $499') && supabaseDescription.includes('after receiving usable evidence or agreeing on access'), 'Supabase meta description preserves price and conditional turnaround');
 const supabaseQuestion = 'Do you use AI tools to generate the Supabase audit report?';
 check(faqFor(supabaseHtml, supabaseQuestion).includes('Diagnostic tools can collect and display metrics'), 'Supabase FAQ distinguishes evidence collection from assessment');
 
