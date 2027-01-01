@@ -67,6 +67,20 @@ PR #65 merged at **2027-01-02 19:08:04 UTC (2027-01-02 00:38:04 Asia/Kolkata)** 
 | `/snapshot` | 2026-12-17 | 2026-12-27 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-27 | Correct stale date |
 | `/supabase-consulting` | 2027-01-02 | 2027-01-02 — PR #66 changed the title/description, RLS and service explanations, migration section, FAQ, and supporting content; PR #69 adds same-day human-led wording. | Material merged page change; additional material pending change | 2027-01-02 | Preserve; date already reflects PR #66 and PR #69 is same-day |
 
+## PR #69 human-led content date reconciliation
+
+These seven visible page changes in PR #69 are material. The five pages whose dates advance below receive the current Asia/Kolkata date for this review. AWS and Supabase already have that date from PRs #65 and #66, so their same-day additions are documented in `src/data/page-date-review-decisions.json`. The draft dates should not be bumped every day while approval is pending. If PR #69 is approved or deployed after 2027-01-02, reassess the dates against the actual publication date before merge; do not leave a date in the future.
+
+| Page | Date before PR #69 | Significant PR #69 change | Appropriate date policy | Final expected lastmod |
+|---|---:|---|---|---:|
+| `/` | 2026-12-28 | Adds concise first-person explanation that Kiran interprets evidence and writes reports; tools collect evidence. | Material visible positioning update; use review/publication date. | 2027-01-02 |
+| `/how-it-works` | 2026-12-27 | Clarifies that scripts and monitoring collect evidence while Kiran interprets it and prepares findings. | Material methodology clarification; use review/publication date. | 2027-01-02 |
+| `/aws-rds-aurora-postgresql` | 2027-01-02 | Adds a human-led section, evidence links and an FAQ distinguishing tools from the assessment. | Same-day date already set by PR #65; document same-date material review. | 2027-01-02 |
+| `/supabase-consulting` | 2027-01-02 | Replaces overbroad automation language with a precise founder-led explanation and corrects the conditional report timing in the description. | Same-day date already set by PR #66; document same-date material review. | 2027-01-02 |
+| `/postgresql-performance-investigation` | 2026-12-27 | Updates the FAQ to explain human evidence interpretation versus monitoring/AI tools. | Material FAQ update; use review/publication date. | 2027-01-02 |
+| `/postgresql-upgrade-readiness` | 2026-12-28 | Identifies Kiran as the person reviewing evidence and rehearsal results. | Material service-method wording update; use review/publication date. | 2027-01-02 |
+| `/snapshot` | 2026-12-27 | Clarifies that the script collects statistics and Kiran reviews each accepted output and writes findings. | Material description of the review process; use review/publication date. | 2027-01-02 |
+
 ## Sitemap eligibility and technical results
 
 The Astro sitemap integration excludes noindex aliases, the thank-you receipt, secondary capability pages, legal pages, and selected non-PostgreSQL pages. The built sitemap contains 56 unique canonical WalStack URLs. All included routes have valid date metadata; no query strings, noncanonical hostnames, duplicate locations, trailing-slash aliases, or future dates were found. The route-by-route build audit checks canonical consistency, indexability, internal-link discovery, required commercial pages, and exact agreement between generated `<lastmod>` and the data file.

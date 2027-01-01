@@ -1,1 +1,12 @@
-{}
+{
+  "/aws-rds-aurora-postgresql": {
+    "decision": "material_same_date",
+    "date": "2027-01-02",
+    "reason": "PR #65 materially revised this page earlier on 2027-01-02; PR #69 adds human-led wording the same day, so the existing date already represents the final calendar day."
+  },
+  "/supabase-consulting": {
+    "decision": "material_same_date",
+    "date": "2027-01-02",
+    "reason": "PR #66 materially revised this page earlier on 2027-01-02; PR #69 adds human-led wording the same day, so the existing date already represents the final calendar day."
+  }
+}
