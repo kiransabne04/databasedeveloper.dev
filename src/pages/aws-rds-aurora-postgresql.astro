@@ -10,8 +10,8 @@ const description = 'Independent AWS RDS and Aurora PostgreSQL consultant: perfo
 const faq: Faq[] = [
   { q: 'Should I scale up the RDS instance or fix the queries?', a: 'Look at Database Insights load by SQL statement first. If a few statements account for most of the load, a bigger instance only buys time until data grows again. Scale up when the load is spread across the workload and the instance is at a real CPU, memory or I/O ceiling.' },
   { q: 'Can you work without access to my AWS account?', a: 'Yes. Your team exports Database Insights views, CloudWatch metrics and the parameter group, and runs a read-only SQL script. No AWS credentials or database write access are needed.' },
-  { q: 'Does the review cover Aurora cost?', a: 'Yes, as far as the database workload drives it. On the Aurora Standard storage configuration, read and write I/O are billed per request, so scan-heavy statements show up on the bill. I identify which statements drive the I/O and whether the I/O-Optimized configuration is worth evaluating. I do not promise a savings figure.' },
-  { q: 'Do I need Database Insights advanced mode?', a: 'No. Standard mode and pg_stat_statements are enough to start. Advanced mode adds longer history and execution plans, which helps when the slowdown started weeks ago.' },
+  { q: 'Does the review cover Aurora cost?', a: 'Yes. I correlate PostgreSQL workload statistics with Aurora storage and I/O metrics, database configuration, and AWS pricing or billing data when you provide it. This can identify probable workload cost drivers, but it does not prove the exact billed I/O for each SQL statement or guarantee savings. The review can assess whether Aurora I/O-Optimized is worth evaluating.' },
+  { q: 'Do I need Database Insights Advanced mode?', a: 'No. Standard mode can show database load and top SQL contributors, and PostgreSQL statistics or redacted plans can add evidence. Advanced mode adds longer detailed-metric retention and guided SQL-lock analysis for RDS and Aurora PostgreSQL; guided execution-plan analysis is documented for Aurora PostgreSQL, not RDS PostgreSQL. Check your engine, version, instance class, and Region before relying on a feature.' },
   { q: 'How much does an RDS or Aurora PostgreSQL consultant cost here?', a: `A fixed price, agreed before work starts: ${site.investigationOffer.display}, the same as the slowdown audit. It is priced per review, not by the hour. A free performance snapshot comes first if you are not sure the audit fits.` },
   { q: 'Do you work remotely as an Aurora PostgreSQL consultant?', a: 'Yes, remotely and asynchronously from India. Your team exports the evidence and I send a written report. Calls overlap with US mornings and UK/EU afternoons. There is no 24/7 on-call or incident response.' },
   { q: 'How is this different from AWS Support?', a: 'AWS Support covers the managed service: instance health, maintenance and platform problems. This review covers your workload on it: which statements, plans, indexes, connection patterns and settings cause the load, and which change to make first, with its lock risk and rollback.' },
@@ -36,7 +36,7 @@ import CTA from '../components/CTA.astro';
   <section>
     <div class="container card">
       <div class="grid two">
-        <div><h2 class="card-heading">What you need to start</h2><p>Your RDS or Aurora PostgreSQL version, the approximate time of the slowdown, the affected database or cluster, and available Database Insights or CloudWatch evidence. Redacted query statistics or a read-only snapshot can help narrow the investigation. No AWS credentials or production write access are required.</p></div>
+        <div><h2 class="card-heading">What you need to start</h2><p>Share the engine and PostgreSQL version, RDS instance or Aurora cluster, approximate incident window, and symptom (for example CPU, slow queries, waits, connection saturation, or I/O cost). Recent deployments or parameter changes, Database Insights and CloudWatch exports, and redacted query statistics help when available. No AWS IAM credentials or production write access are required. Do not send passwords, raw secrets, or sensitive customer data; evidence and scope are agreed before work starts.</p></div>
         <div><h2 class="card-heading">What you receive</h2><p>A written diagnosis connecting database load to the available evidence, prioritized recommendations with risks and validation steps, and an agreed review walkthrough. The precise database, instances and workload included are confirmed before payment.</p></div>
       </div>
     </div>
@@ -59,7 +59,7 @@ import CTA from '../components/CTA.astro';
         <table>
           <thead><tr><th>Source</th><th>What it answers</th></tr></thead>
           <tbody>
-            <tr><td>CloudWatch Database Insights (formerly Performance Insights)</td><td>Database load by wait event and by SQL statement over time. Shows whether the instance is busy on CPU, I/O, locks or client waits, and which statements drive it. Advanced mode adds execution plans and lock analysis.</td></tr>
+            <tr><td><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Database-Insights.html">CloudWatch Database Insights</a></td><td>The current successor to Performance Insights. Standard mode can show database load and top SQL contributors. Advanced mode adds longer detailed-metric retention and guided SQL-lock analysis for RDS and Aurora PostgreSQL; guided execution-plan analysis is documented for Aurora PostgreSQL, not RDS PostgreSQL. Feature support varies by engine, version, instance class, and Region. When a feature is unavailable, PostgreSQL query statistics and redacted execution plans can still support the review. See AWS's <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DatabaseInsights.Engines.html">RDS</a> and <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_DatabaseInsights.Engines.html">Aurora</a> support matrices.</td></tr>
             <tr><td><code>pg_stat_statements</code></td><td>Total time, calls, rows and buffer use per normalized statement. Ranks the workload by total cost instead of by the slowest single query.</td></tr>
             <tr><td>CloudWatch instance metrics</td><td>CPU, freeable memory, read/write IOPS and latency, disk queue depth, connections and replica lag. On burstable classes and gp2 storage, CPU credit and burst balance show whether the ceiling is real or a credit drain.</td></tr>
             <tr><td>Enhanced Monitoring</td><td>OS-level view at up to one-second granularity: per-process CPU and memory, load and swap. This separates PostgreSQL work from the operating system and AWS agents.</td></tr>
@@ -83,7 +83,7 @@ import CTA from '../components/CTA.astro';
         <div class="card"><h3>High CPU, and a “scale up” that only buys time</h3><p>CPU climbs and the instance class goes up a size. Database Insights still shows the same three statements dominating load, so the bigger instance fills again as data grows.</p></div>
         <div class="card"><h3>Connection pressure and RDS Proxy pinning</h3><p>Connection counts spike after a deploy or a retry storm. Each query is fast; there are just too many backends competing. Pool sizing, RDS Proxy pinning and idle-in-transaction sessions matter more than indexes. For the proxy-specific checks, see the <a href="/insights/rds-proxy-postgresql-session-pinning">RDS Proxy session-pinning investigation</a>.</p></div>
         <div class="card"><h3>Storage and I/O limits</h3><p>Latency rises with disk queue depth while CPU looks fine. Check provisioned IOPS and throughput, burst balance, and whether the working set still fits in memory.</p></div>
-        <div class="card"><h3>Aurora I/O and cost surprises</h3><p>On Aurora, read and write I/O is part of the bill on the Standard storage configuration. Scan-heavy workloads can show up in cost before they show up in latency.</p></div>
+        <div class="card"><h3>Aurora I/O and cost surprises</h3><p>On Aurora Standard, I/O charges can reflect workload and storage behavior. I compare PostgreSQL workload statistics with Aurora I/O metrics and supplied AWS pricing or billing data to identify probable cost drivers; that evidence does not always attribute billed requests to an individual SQL statement.</p></div>
       </div>
     </div>
   </section>
@@ -91,9 +91,9 @@ import CTA from '../components/CTA.astro';
   <section><div class="container prose">
     <h2 id="audit-cost">How much does an AWS RDS PostgreSQL performance audit cost?</h2>
     <p>A WalStack performance audit covers one production RDS or Aurora PostgreSQL database. The fixed price is {site.investigationOffer.display}, payable upfront in USD. WalStack delivers the report within {site.investigationTurnaround} of receiving read-only access or usable exports. It includes a diagnosis, prioritized fixes, rollback steps, a review call, and a 14-day follow-up.</p>
-    <p>For this review, one production target means either one RDS for PostgreSQL DB instance or one Aurora PostgreSQL cluster, including its writer and any reader instances, and one affected application or workload. Additional RDS instances, Aurora clusters, applications or materially separate workloads require a revised scope. The listed price applies to the scope above; I confirm any expanded scope and fee with you before payment.</p>
+    <p>Before payment, I confirm the exact scope: one identified RDS for PostgreSQL DB instance or one Aurora PostgreSQL cluster, relevant writer and reader instances, a defined incident or comparison window, the application workload and symptoms, and the evidence sources available. The price does not assume unlimited instances, multiple clusters, unrelated incidents, or implementation work. If the investigation needs materially broader coverage, I confirm the revised scope and fee with you before payment.</p>
     <h2 id="production-access">Do you need production write access or AWS credentials?</h2>
-    <p>No. Your team can export Database Insights load by wait and SQL statement, CloudWatch metrics for the same time window, the parameter group, and the output of a read-only PostgreSQL script. I review those files without logging into your AWS account. Your engineers stay in control of production changes.</p>
+    <p>No. Your team can export Database Insights load by wait and SQL statement, CloudWatch metrics for the same time window, the parameter group, and the output of a read-only PostgreSQL script. I review those files without logging into your AWS account. Send redacted evidence only; do not transmit passwords, raw secrets, or sensitive customer data.</p>
     <h2 id="review-scope">What does an RDS and Aurora PostgreSQL performance review cover?</h2>
     <p>WalStack compares database load, query timings, connections, and instance metrics over the same time window. The review looks for causes of high CPU, slow queries, lock waits, RDS Proxy pinning, and high Aurora I/O costs. Its report identifies the evidence behind each finding and the first change to test.</p>
     <ul>
@@ -101,7 +101,7 @@ import CTA from '../components/CTA.astro';
       <li><strong>Aurora PostgreSQL slow queries:</strong> separate plan regressions, lock waits and I/O waits on the writer and readers.</li>
       <li><strong>RDS high CPU:</strong> decide between fixing a few statements and scaling the instance class. See <a href="/problems/postgresql-high-cpu">PostgreSQL high CPU causes</a>.</li>
       <li><strong>Connection limits and RDS Proxy:</strong> pool sizing, session pinning and idle-in-transaction sessions. See <a href="/problems/postgresql-connection-exhaustion">PostgreSQL connection exhaustion</a>.</li>
-      <li><strong>Aurora cost optimization:</strong> which statements drive billed I/O, and whether the I/O-Optimized configuration is worth testing.</li>
+      <li><strong>Aurora I/O and cost assessment:</strong> correlate PostgreSQL workload statistics, Aurora storage and I/O metrics, configuration, and supplied AWS pricing or billing data to identify probable cost drivers and assess whether I/O-Optimized is worth testing. This does not prove exact per-statement billing attribution or guarantee savings.</li>
       <li><strong>Parameter group tuning:</strong> review non-default settings such as <code>work_mem</code>, autovacuum and <code>random_page_cost</code> against the workload.</li>
       <li><strong>RDS and Aurora PostgreSQL upgrades:</strong> the <a href="/postgresql-upgrade-readiness">PostgreSQL 14 upgrade readiness assessment</a> and <a href="/insights/rds-aurora-postgresql-14-to-18-blue-green">Blue/Green versus in-place upgrades</a>.</li>
     </ul>
@@ -110,14 +110,15 @@ import CTA from '../components/CTA.astro';
     <ExampleFinding label="An illustrative pattern on RDS. No client data and no measured figures."
       symptom="CPU on the writer climbs to its ceiling after a release, and the proposal is to move up one instance size."
       cause="Database Insights shows most load from one statement that the release started calling once per item in a list. pg_stat_statements shows its calls multiplied while its mean time stayed flat."
-      sqlHeading="Diagnostic SQL"
-      fix={`-- Confirm the call growth, then fix the access pattern in the application
+      fixLabel="Diagnostic SQL"
+      fix={`-- Inspect statement call counts; compare snapshots across the incident window
 SELECT queryid, calls, mean_exec_time, total_exec_time
 FROM pg_stat_statements
 ORDER BY total_exec_time DESC
 LIMIT 10;`}
-      lockRisk="The diagnosis is read-only. The fix is an application change that batches the lookups, so no database lock is involved. If an index is also added, CREATE INDEX CONCURRENTLY avoids blocking writes."
+      lockRisk="This query is diagnostic and read-only; it does not implement a fix. A separate proposed application change could batch repeated lookups to reduce call amplification. Any index change is a separate decision based on plan evidence. CREATE INDEX CONCURRENTLY permits ordinary inserts, updates, and deletes, but still uses resources, waits on transactions, and can leave an invalid index if it fails; assess those operational risks before running it."
       validation="Database Insights load for that statement and the writer's CPU return to the pre-release level at the same traffic, without changing the instance class." />
+    <p>In this illustrative case, reducing repeated application calls is a proposed remedy, not the SQL above. Any index work would need separate evidence and risk review.</p>
     <p>The <a href="/postgresql-performance-investigation">PostgreSQL performance tuning and slowdown audit</a> applies this method to your own RDS or Aurora evidence.</p>
     <p><a href="/sample-report" data-track="sample_report_click" data-offer="investigation">Read a sample PostgreSQL investigation report</a>. It uses synthetic lab data and shows the evidence, risk, rollback and validation behind a recommendation.</p>
     <ServiceFAQ items={faq} />

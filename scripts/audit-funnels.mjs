@@ -288,6 +288,10 @@ const track = createTracker({ getPlausible: () => (name, opts) => { sent.push([n
 let called = 0;
 track('book_call_click', clickProps({ offer: 'upgrade' }, 'query-rescue'), () => called++);
 ok(sent[0][0] === 'book_call_click' && sent[0][1].props.offer === 'upgrade' && sent[0][1].props.service_id === 'query-rescue' && sent[0][1].props.source_page === '/pricing' && sent[0][1].props.utm_source === 'hn' && called === 1, 'Tracked props');
+const awsSent = [];
+const awsTrack = createTracker({ getPlausible: () => (name, opts) => awsSent.push([name, opts]), location: { pathname: '/aws-rds-aurora-postgresql' }, campaignContext: { first_referral_source: 'postgresql_directory' } });
+awsTrack('primary_cta_click', clickProps({ offer: 'investigation' }, 'investigation'));
+ok(awsSent[0][0] === 'primary_cta_click' && awsSent[0][1].props.source_page === '/aws-rds-aurora-postgresql' && awsSent[0][1].props.service_id === 'investigation' && awsSent[0][1].props.offer === 'investigation' && awsSent[0][1].props.first_referral_source === 'postgresql_directory', 'AWS service and referral context');
 const silent = createTracker({ getPlausible: () => undefined, location: { pathname: '/' }, campaignContext: {} });
 silent('x', {}, () => called++);
 ok(called === 2, 'Callback runs without analytics');

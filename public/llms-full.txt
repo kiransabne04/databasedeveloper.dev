@@ -68,11 +68,11 @@ Yes. Your team exports Database Insights views, CloudWatch metrics and the param
 
 ### Does the review cover Aurora cost?
 
-Yes, as far as the database workload drives it. On the Aurora Standard storage configuration, read and write I/O are billed per request, so scan-heavy statements show up on the bill. I identify which statements drive the I/O and whether the I/O-Optimized configuration is worth evaluating. I do not promise a savings figure.
+Yes. I correlate PostgreSQL workload statistics with Aurora storage and I/O metrics, database configuration, and AWS pricing or billing data when you provide it. This can identify probable workload cost drivers, but it does not prove the exact billed I/O for each SQL statement or guarantee savings. The review can assess whether Aurora I/O-Optimized is worth evaluating.
 
-### Do I need Database Insights advanced mode?
+### Do I need Database Insights Advanced mode?
 
-No. Standard mode and pg_stat_statements are enough to start. Advanced mode adds longer history and execution plans, which helps when the slowdown started weeks ago.
+No. Standard mode can show database load and top SQL contributors, and PostgreSQL statistics or redacted plans can add evidence. Advanced mode adds longer detailed-metric retention and guided SQL-lock analysis for RDS and Aurora PostgreSQL; guided execution-plan analysis is documented for Aurora PostgreSQL, not RDS PostgreSQL. Check your engine, version, instance class, and Region before relying on a feature.
 
 ### How much does an RDS or Aurora PostgreSQL consultant cost here?
 

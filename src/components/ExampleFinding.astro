@@ -1,13 +1,13 @@
 ---
-interface Props { label: string; symptom: string; cause: string; fix: string; sqlHeading?: string; lockRisk: string; validation: string; source?: { href: string; label: string }; }
-const { label, symptom, cause, fix, sqlHeading = 'SQL fix', lockRisk, validation, source } = Astro.props;
+interface Props { label: string; symptom: string; cause: string; fix: string; fixLabel?: string; lockRisk: string; validation: string; source?: { href: string; label: string }; }
+const { label, symptom, cause, fix, fixLabel = 'SQL fix', lockRisk, validation, source } = Astro.props;
 ---
 <div class="example-finding">
   <p class="small muted">{label}</p>
   <dl>
     <dt>Symptom</dt><dd>{symptom}</dd>
     <dt>Root cause</dt><dd>{cause}</dd>
-    <dt>{sqlHeading}</dt><dd><pre><code>{fix}</code></pre></dd>
+    <dt>{fixLabel}</dt><dd><pre><code>{fix}</code></pre></dd>
     <dt>Lock risk</dt><dd>{lockRisk}</dd>
     <dt>Validation</dt><dd>{validation}</dd>
   </dl>
