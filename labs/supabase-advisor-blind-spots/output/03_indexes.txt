@@ -1,0 +1,221 @@
+=== 3a no index on workspace_id
+Advisor findings for tickets
+unindexed_foreign_keys | INFO | Table \`public.tickets\` has a foreign key \`tickets_workspace_id_fkey\` without a covering index. This can lead to suboptimal query performance. 
+auth_rls_initplan | WARN | Table \`public.tickets\` has a row level security policy \`tenant_read\` that re-evaluates current_setting() or auth.<function>() for each row. This produces suboptimal query performance at scale. Resolv
+Limit  (cost=66367.46..66367.58 rows=50 width=93) (actual time=200.436..200.440 rows=50 loops=1)
+  Buffers: shared hit=15246 read=21121
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.005..0.005 rows=1 loops=1)
+  ->  Sort  (cost=66367.43..66367.69 rows=105 width=93) (actual time=200.435..200.437 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=15246 read=21121
+        ->  Seq Scan on tickets  (cost=0.00..66363.94 rows=105 width=93) (actual time=0.173..199.692 rows=4000 loops=1)
+              Filter: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+              Rows Removed by Filter: 1996000
+              Buffers: shared hit=15243 read=21121
+Planning:
+  Buffers: shared hit=35 read=2
+Planning Time: 0.133 ms
+Execution Time: 200.468 ms
+Limit  (cost=66367.46..66367.58 rows=50 width=93) (actual time=62.779..62.782 rows=50 loops=1)
+  Buffers: shared hit=15275 read=21089
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.007..0.007 rows=1 loops=1)
+  ->  Sort  (cost=66367.43..66367.69 rows=105 width=93) (actual time=62.779..62.780 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=15275 read=21089
+        ->  Seq Scan on tickets  (cost=0.00..66363.94 rows=105 width=93) (actual time=0.187..62.246 rows=4000 loops=1)
+              Filter: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+              Rows Removed by Filter: 1996000
+              Buffers: shared hit=15275 read=21089
+Planning Time: 0.095 ms
+Execution Time: 62.805 ms
+=== 3b index on workspace_id only
+Advisor findings for tickets
+auth_rls_initplan | WARN | Table \`public.tickets\` has a row level security policy \`tenant_read\` that re-evaluates current_setting() or auth.<function>() for each row. This produces suboptimal query performance at scale. Resolv
+Limit  (cost=22463.33..22463.45 rows=50 width=93) (actual time=188.961..188.965 rows=50 loops=1)
+  Buffers: shared read=36703 written=12582
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.005..0.005 rows=1 loops=1)
+  ->  Sort  (cost=22463.30..22463.54 rows=96 width=93) (actual time=188.960..188.961 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared read=36703 written=12582
+        ->  Bitmap Heap Scan on tickets  (cost=111.45..22460.14 rows=96 width=93) (actual time=8.604..188.264 rows=4000 loops=1)
+              Recheck Cond: (workspace_id = (InitPlan 1).col1)
+              Filter: (status = 'open'::text)
+              Rows Removed by Filter: 396000
+              Heap Blocks: exact=36364
+              Buffers: shared read=36703 written=12582
+              ->  Bitmap Index Scan on tickets_ws  (cost=0.00..111.43 rows=10000 width=0) (actual time=5.738..5.738 rows=400000 loops=1)
+                    Index Cond: (workspace_id = (InitPlan 1).col1)
+                    Buffers: shared read=339
+Planning:
+  Buffers: shared hit=35 read=1 dirtied=1
+Planning Time: 0.109 ms
+Execution Time: 188.987 ms
+Limit  (cost=22463.33..22463.45 rows=50 width=93) (actual time=72.653..72.656 rows=50 loops=1)
+  Buffers: shared read=36703 written=6
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.008..0.008 rows=1 loops=1)
+  ->  Sort  (cost=22463.30..22463.54 rows=96 width=93) (actual time=72.652..72.654 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared read=36703 written=6
+        ->  Bitmap Heap Scan on tickets  (cost=111.45..22460.14 rows=96 width=93) (actual time=7.166..72.189 rows=4000 loops=1)
+              Recheck Cond: (workspace_id = (InitPlan 1).col1)
+              Filter: (status = 'open'::text)
+              Rows Removed by Filter: 396000
+              Heap Blocks: exact=36364
+              Buffers: shared read=36703 written=6
+              ->  Bitmap Index Scan on tickets_ws  (cost=0.00..111.43 rows=10000 width=0) (actual time=4.315..4.316 rows=400000 loops=1)
+                    Index Cond: (workspace_id = (InitPlan 1).col1)
+                    Buffers: shared read=339
+Planning Time: 0.068 ms
+Execution Time: 72.678 ms
+=== 3c composite (workspace_id, status), text column
+Advisor findings for tickets
+auth_rls_initplan | WARN | Table \`public.tickets\` has a row level security policy \`tenant_read\` that re-evaluates current_setting() or auth.<function>() for each row. This produces suboptimal query performance at scale. Resolv
+Limit  (cost=383.08..383.20 rows=50 width=93) (actual time=6.527..6.530 rows=50 loops=1)
+  Buffers: shared hit=1480 read=2526
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.006..0.006 rows=1 loops=1)
+  ->  Sort  (cost=383.05..383.29 rows=97 width=93) (actual time=6.526..6.527 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=1480 read=2526
+        ->  Bitmap Heap Scan on tickets  (cost=5.42..379.85 rows=97 width=93) (actual time=0.423..6.135 rows=4000 loops=1)
+              Recheck Cond: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+              Heap Blocks: exact=4000
+              Buffers: shared hit=1480 read=2526
+              ->  Bitmap Index Scan on tickets_ws_status  (cost=0.00..5.40 rows=97 width=0) (actual time=0.169..0.169 rows=4000 loops=1)
+                    Index Cond: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+                    Buffers: shared read=6
+Planning:
+  Buffers: shared hit=25 read=1
+Planning Time: 0.109 ms
+Execution Time: 6.551 ms
+Limit  (cost=383.08..383.20 rows=50 width=93) (actual time=2.263..2.267 rows=50 loops=1)
+  Buffers: shared hit=4006
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.006..0.006 rows=1 loops=1)
+  ->  Sort  (cost=383.05..383.29 rows=97 width=93) (actual time=2.262..2.263 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=4006
+        ->  Bitmap Heap Scan on tickets  (cost=5.42..379.85 rows=97 width=93) (actual time=0.372..1.880 rows=4000 loops=1)
+              Recheck Cond: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+              Heap Blocks: exact=4000
+              Buffers: shared hit=4006
+              ->  Bitmap Index Scan on tickets_ws_status  (cost=0.00..5.40 rows=97 width=0) (actual time=0.142..0.142 rows=4000 loops=1)
+                    Index Cond: ((workspace_id = (InitPlan 1).col1) AND (status = 'open'::text))
+                    Buffers: shared hit=6
+Planning Time: 0.062 ms
+Execution Time: 2.282 ms
+=== 3d composite (workspace_id, status_enum), enum column, with RLS
+Advisor findings for tickets
+auth_rls_initplan | WARN | Table \`public.tickets\` has a row level security policy \`tenant_read\` that re-evaluates current_setting() or auth.<function>() for each row. This produces suboptimal query performance at scale. Resolv
+Limit  (cost=22627.49..22627.62 rows=50 width=93) (actual time=81.548..81.552 rows=50 loops=1)
+  Buffers: shared hit=643 read=36060 written=4
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.012..0.012 rows=1 loops=1)
+  ->  Sort  (cost=22627.46..22639.96 rows=5000 width=93) (actual time=81.547..81.549 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=643 read=36060 written=4
+        ->  Bitmap Heap Scan on tickets  (cost=112.68..22461.37 rows=5000 width=93) (actual time=7.847..80.905 rows=4000 loops=1)
+              Recheck Cond: (workspace_id = (InitPlan 1).col1)
+              Filter: (status_enum = 'open'::ticket_status)
+              Rows Removed by Filter: 396000
+              Heap Blocks: exact=36364
+              Buffers: shared hit=643 read=36060 written=4
+              ->  Bitmap Index Scan on tickets_ws_enum  (cost=0.00..111.43 rows=10000 width=0) (actual time=4.917..4.917 rows=400000 loops=1)
+                    Index Cond: (workspace_id = (InitPlan 1).col1)
+                    Buffers: shared read=339
+Planning:
+  Buffers: shared hit=27 read=4
+Planning Time: 0.124 ms
+Execution Time: 81.575 ms
+Limit  (cost=22627.49..22627.62 rows=50 width=93) (actual time=75.552..75.556 rows=50 loops=1)
+  Buffers: shared read=36703 written=1
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.010..0.010 rows=1 loops=1)
+  ->  Sort  (cost=22627.46..22639.96 rows=5000 width=93) (actual time=75.551..75.553 rows=50 loops=1)
+        Sort Key: tickets.created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared read=36703 written=1
+        ->  Bitmap Heap Scan on tickets  (cost=112.68..22461.37 rows=5000 width=93) (actual time=7.664..75.036 rows=4000 loops=1)
+              Recheck Cond: (workspace_id = (InitPlan 1).col1)
+              Filter: (status_enum = 'open'::ticket_status)
+              Rows Removed by Filter: 396000
+              Heap Blocks: exact=36364
+              Buffers: shared read=36703 written=1
+              ->  Bitmap Index Scan on tickets_ws_enum  (cost=0.00..111.43 rows=10000 width=0) (actual time=4.808..4.809 rows=400000 loops=1)
+                    Index Cond: (workspace_id = (InitPlan 1).col1)
+                    Buffers: shared read=339
+Planning Time: 0.066 ms
+Execution Time: 75.582 ms
+=== 3e same enum query and explicit tenant filter, RLS bypassed (owner)
+Limit  (cost=12265.91..12266.04 rows=50 width=93) (actual time=6.255..6.259 rows=50 loops=1)
+  Buffers: shared hit=1530 read=2476
+  ->  Sort  (cost=12265.91..12276.47 rows=4224 width=93) (actual time=6.254..6.255 rows=50 loops=1)
+        Sort Key: created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=1530 read=2476
+        ->  Bitmap Heap Scan on tickets  (cost=59.72..12125.60 rows=4224 width=93) (actual time=0.482..5.862 rows=4000 loops=1)
+              Recheck Cond: ((workspace_id = 1) AND (status_enum = 'open'::ticket_status))
+              Heap Blocks: exact=4000
+              Buffers: shared hit=1530 read=2476
+              ->  Bitmap Index Scan on tickets_ws_enum  (cost=0.00..58.67 rows=4224 width=0) (actual time=0.234..0.234 rows=4000 loops=1)
+                    Index Cond: ((workspace_id = 1) AND (status_enum = 'open'::ticket_status))
+                    Buffers: shared read=6
+Planning Time: 0.043 ms
+Execution Time: 6.274 ms
+Limit  (cost=12265.91..12266.04 rows=50 width=93) (actual time=1.860..1.863 rows=50 loops=1)
+  Buffers: shared hit=4006
+  ->  Sort  (cost=12265.91..12276.47 rows=4224 width=93) (actual time=1.860..1.861 rows=50 loops=1)
+        Sort Key: created_at DESC
+        Sort Method: top-N heapsort  Memory: 38kB
+        Buffers: shared hit=4006
+        ->  Bitmap Heap Scan on tickets  (cost=59.72..12125.60 rows=4224 width=93) (actual time=0.381..1.523 rows=4000 loops=1)
+              Recheck Cond: ((workspace_id = 1) AND (status_enum = 'open'::ticket_status))
+              Heap Blocks: exact=4000
+              Buffers: shared hit=4006
+              ->  Bitmap Index Scan on tickets_ws_enum  (cost=0.00..58.67 rows=4224 width=0) (actual time=0.133..0.133 rows=4000 loops=1)
+                    Index Cond: ((workspace_id = 1) AND (status_enum = 'open'::ticket_status))
+                    Buffers: shared hit=6
+Planning Time: 0.034 ms
+Execution Time: 1.872 ms
+=== 3f partial index on the enum value, with RLS
+Limit  (cost=0.32..188.97 rows=50 width=93) (actual time=0.015..0.042 rows=50 loops=1)
+  Buffers: shared hit=50 read=2
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.006..0.006 rows=1 loops=1)
+  ->  Index Scan using tickets_open on tickets  (cost=0.29..18866.03 rows=5000 width=93) (actual time=0.015..0.040 rows=50 loops=1)
+        Index Cond: (workspace_id = (InitPlan 1).col1)
+        Buffers: shared hit=50 read=2
+Planning:
+  Buffers: shared hit=25 read=1
+Planning Time: 0.094 ms
+Execution Time: 0.055 ms
+Limit  (cost=0.32..188.97 rows=50 width=93) (actual time=0.007..0.019 rows=50 loops=1)
+  Buffers: shared hit=52
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=1)
+  ->  Index Scan using tickets_open on tickets  (cost=0.29..18866.03 rows=5000 width=93) (actual time=0.007..0.016 rows=50 loops=1)
+        Index Cond: (workspace_id = (InitPlan 1).col1)
+        Buffers: shared hit=52
+Planning Time: 0.027 ms
+Execution Time: 0.028 ms
+@> | anyarray | arraycontains | f
+= | anyenum | enum_eq | f
+@> | jsonb | jsonb_contains | f
+~~* | text | texticlike | f
+@@@ | tsvector | ts_match_vq | f
+@@ | tsvector | ts_match_vq | f
+= | integer | int4eq | t
+= | text | texteq | t
+> | timestamp with time zone | timestamptz_gt | t
+= | uuid | uuid_eq | t
