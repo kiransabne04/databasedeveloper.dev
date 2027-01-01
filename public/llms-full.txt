@@ -272,6 +272,10 @@ Yes, if the app uses a Supabase project you can share evidence from. I review th
 
 Yes. Agencies can bring me in as a subcontractor or refer the client directly. For white-label work, I confirm attribution, evidence access, and report recipients with your agency in writing.
 
+### Do you use AI tools to generate the Supabase audit report?
+
+No. Every Supabase review is performed manually by Kiran Sabne using your query statistics, execution plans, and policy definitions. You get engineering judgment backed by exact SQL and reproducible checks—not an automated LLM summary of your Advisor tab.
+
 ## pgvector performance review
 
 [Canonical service page](https://walstack.io/pgvector-performance)

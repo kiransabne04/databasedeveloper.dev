@@ -9,7 +9,7 @@ import { breadcrumbSchema, faqSchema, serviceSchema, type Faq } from '../lib/sch
 const offer = offers.supabase;
 const review = site.supabaseOffer;
 const price = offer.price;
-const description = `Independent Supabase consulting for app launches and production issues. A ${price} USD review covers RLS, slow queries, connection limits and migration readiness.`;
+const description = `100% manual Supabase PostgreSQL audit by a senior database engineer. Find slow RLS policies, connection limits and release blockers. 48-hour report, ${price} USD.`;
 const inquiry = contactHref('supabase', offer.href);
 const serviceUrl = site.url + offer.href;
 const faq: Faq[] = [
@@ -44,12 +44,16 @@ const faq: Faq[] = [
   {
     q: 'Can development agencies hire WalStack for client handoffs?',
     a: 'Yes. Agencies can bring me in as a subcontractor or refer the client directly. For white-label work, I confirm attribution, evidence access, and report recipients with your agency in writing.'
+  },
+  {
+    q: 'Do you use AI tools to generate the Supabase audit report?',
+    a: 'No. Every Supabase review is performed manually by Kiran Sabne using your query statistics, execution plans, and policy definitions. You get engineering judgment backed by exact SQL and reproducible checks—not an automated LLM summary of your Advisor tab.'
   }
 ];
 const schema = [
   {
     ...serviceSchema(
-      offer.name,
+      'Supabase Performance Consulting & Release Readiness Audit',
       offer.href,
       'Read-only database review for Supabase app launches and performance issues. Covers row-level security, slow queries, indexes, Supavisor connection pooling and migration readiness.',
       [{
@@ -65,10 +69,10 @@ const schema = [
   { ...faqSchema(faq), '@id': serviceUrl + '#faq' }
 ];
 ---
-<BaseLayout title="Supabase Consulting & Release Readiness | WalStack" description={description} schema={schema} serviceId="supabase">
+<BaseLayout title={`Supabase Performance Consultant & RLS Database Audit (${price}) | WalStack`} description={description} schema={schema} serviceId="supabase">
   <PageHero
     eyebrow="Independent PostgreSQL consultant"
-    title="Supabase consulting and release readiness"
+    title="Supabase Performance Consultant: RLS Audits & Release Readiness"
     description={`I’m Kiran Sabne. I review the database behind your Supabase app before launch, before a major release or when production slows down. For ${price} USD, you get a read-only review of one project, with findings ranked by risk and a plan your team can verify.`}
     primaryLabel={offer.askLabel}
     primaryHref={inquiry}
@@ -76,6 +80,7 @@ const schema = [
     secondaryHref="#sample-finding"
     secondaryTrack="sample_report_click"
     secondaryOffer="supabase"
+    supportingText={`100% manual review by a senior PostgreSQL engineer · No AI-generated reports · Read-only by default · ${price} USD fixed`}
   >
     <p>Get a written report within {review.turnaround} of sharing usable evidence or agreeing on access, plus a {review.callMinutes}-minute walkthrough.</p>
   </PageHero>
@@ -127,6 +132,20 @@ const schema = [
     </div>
   </section>
 
+  <section aria-labelledby="migrate-to-aws">
+    <div class="container prose">
+      <h2 id="migrate-to-aws">Outgrowing Supabase? Migrating to AWS RDS or Aurora</h2>
+      <p>Teams usually plan this move after reaching a Supabase compute or I/O ceiling, or when a compliance requirement calls for running PostgreSQL in their own AWS account. I first check whether the ceiling is real. A few expensive statements or RLS policies would use up a larger AWS instance too.</p>
+      <p>If the move still makes sense, I offer a fixed-scope migration readiness review. It covers:</p>
+      <ul>
+        <li><strong>Cutover risk.</strong> Whether <code>pg_dump</code> and restore fits your downtime window or you need logical replication. For replication, I check replica identity, sequences, schema changes during the sync, WAL retention and the rollback point. Supabase requires a direct connection for replication, not the pooler.</li>
+        <li><strong>Auth and RLS replacement.</strong> Policies that call <code>auth.uid()</code> or <code>auth.jwt()</code>, or target roles such as <code>authenticated</code>, need equivalents on RDS or Aurora. I map those dependencies and list what your team must replace for Auth, Storage, Realtime and the Data API.</li>
+        <li><strong>Connection pool sizing.</strong> A connection budget for the target instance, whether RDS Proxy or PgBouncer fits your workload, and how session state used by RLS behaves behind the pooler.</li>
+      </ul>
+      <p>This is separate from the {price} Supabase review. I agree the scope and fixed price with you before work starts. See <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consulting</a> for how I work on AWS, or <a href={inquiry} data-track="primary_cta_click" data-offer="supabase">ask about a migration review</a>.</p>
+    </div>
+  </section>
+
   <section>
     <div class="container prose">
       <h2>How does the Supabase review work?</h2>
@@ -146,7 +165,7 @@ const schema = [
       </ul>
 
       <h2>Who does the work?</h2>
-      <p>I’m <a href="/about">Kiran Sabne</a>, the independent PostgreSQL consultant behind WalStack, also known as WalStack Labs. I work directly with founders, SaaS engineering teams, and agencies. The <a href="/sample-report" data-track="sample_report_click" data-offer="supabase">PostgreSQL sample report</a> shows the full report format on a demo database.</p>
+      <p>I’m <a href="/about">Kiran Sabne</a>, the independent PostgreSQL consultant behind WalStack. With 8+ years in production database and backend engineering, I audit every project manually by hand—never with automated AI wrapper scripts. I work directly with founders, SaaS engineering teams, and agencies. The <a href="/sample-report" data-track="sample_report_click" data-offer="supabase">PostgreSQL sample report</a> shows the full report format on a demo database.</p>
 
       <ServiceFAQ items={faq} heading="Supabase consulting questions" />
       <p>See <a href="/aws-rds-aurora-postgresql">AWS RDS and Aurora PostgreSQL consulting</a> if your workload runs on AWS.</p>
