@@ -71,7 +71,7 @@ The Astro sitemap integration excludes noindex aliases, the thank-you receipt, s
 
 ## Date review safeguard
 
-`npm run page-dates` is preview-only. It prints proposals and does not write. After reviewing page semantics, an editor can explicitly run `npm run page-dates -- --write`; the implementation also prevents proposals from moving an already later date backward. For pull requests, `audit-page-date-review.mjs` detects changed sitemap-eligible Astro pages and requires either a changed corresponding date or a route-specific reason in `src/data/page-date-review-exceptions.json`. CI fetches full history for this comparison.
+`npm run page-dates` is preview-only. It prints proposals and does not write. After reviewing page semantics, an editor can explicitly run `npm run page-dates -- --write`; the implementation also prevents proposals from moving an already later date backward. For pull requests, `audit-page-date-review.mjs` detects changed sitemap-eligible Astro pages and requires the recorded date to be on or after the source commit date in Asia/Kolkata, or a route-specific reason in `src/data/page-date-review-exceptions.json`. This permits multiple substantive edits on one calendar day without artificial date changes. CI fetches full history for this comparison.
 
 ## Live verification snapshot
 
