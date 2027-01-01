@@ -6,13 +6,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs && node scripts/audit-attribution.mjs",
+    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs && node scripts/audit-page-date-review.mjs && node scripts/audit-attribution.mjs",
     "audit:attribution": "node scripts/audit-attribution.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "page-dates": "node scripts/page-dates.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "check:live": "node scripts/check-live-redirects.mjs"
+    "check:live": "node scripts/check-live-sitemap.mjs && node scripts/check-live-redirects.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
