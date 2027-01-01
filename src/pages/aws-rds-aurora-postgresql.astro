@@ -15,6 +15,7 @@ const faq: Faq[] = [
   { q: 'How much does an RDS or Aurora PostgreSQL consultant cost here?', a: `A fixed price, agreed before work starts: ${site.investigationOffer.display}, the same as the slowdown audit. It is priced per review, not by the hour. A free performance snapshot comes first if you are not sure the audit fits.` },
   { q: 'Do you work remotely as an Aurora PostgreSQL consultant?', a: 'Yes, remotely and asynchronously from India. Your team exports the evidence and I send a written report. Calls overlap with US mornings and UK/EU afternoons. There is no 24/7 on-call or incident response.' },
   { q: 'How is this different from AWS Support?', a: 'AWS Support covers the managed service: instance health, maintenance and platform problems. This review covers your workload on it: which statements, plans, indexes, connection patterns and settings cause the load, and which change to make first, with its lock risk and rollback.' },
+  { q: "Is WalStack's AWS PostgreSQL audit automated or AI-generated?", a: 'No. Kiran Sabne personally interprets the agreed RDS or Aurora evidence and prepares the written findings and recommendations. Database Insights, CloudWatch, PostgreSQL statistics, scripts and execution plans help collect or inspect evidence; they do not generate the substantive assessment or final consulting report. The findings explain supporting evidence, risks and validation steps, and Kiran discusses them directly with your team.' },
   { q: 'Will RDS Proxy fix my connection problems?', a: 'Only if sessions are not pinned. Pinned sessions keep a backend connection each, which cancels the pooling. Check the DatabaseConnectionsCurrentlySessionPinned metric and the statements that cause pinning before relying on it.' }
 ];
 import PageHero from '../components/PageHero.astro';
@@ -121,6 +122,17 @@ LIMIT 10;`}
     <p>In this illustrative case, reducing repeated application calls is a proposed remedy, not the SQL above. Any index work would need separate evidence and risk review.</p>
     <p>The <a href="/postgresql-performance-investigation">PostgreSQL performance tuning and slowdown audit</a> applies this method to your own RDS or Aurora evidence.</p>
     <p><a href="/sample-report" data-track="sample_report_click" data-offer="investigation">Read a sample PostgreSQL investigation report</a>. It uses synthetic lab data and shows the evidence, risk, rollback and validation behind a recommendation.</p>
+    <section class="card" aria-labelledby="human-led-review">
+      <h2 id="human-led-review">Personally investigated. Not an AI-generated database audit.</h2>
+      <p>Kiran Sabne, WalStack's founder, personally examines the agreed RDS or Aurora evidence, prepares the findings and recommendations, and explains them to your team. Diagnostic tools and scripts help collect and inspect evidence; they do not produce the substantive assessment or final report.</p>
+      <ul>
+        <li><strong>Personally performed diagnosis:</strong> an engineer examines your actual workload and incident evidence.</li>
+        <li><strong>Evidence-backed conclusions:</strong> findings state what the metrics, query statistics and plans support, and where evidence is incomplete.</li>
+        <li><strong>Production-aware recommendations:</strong> the report includes operational risks and validation steps within the agreed scope.</li>
+        <li><strong>Direct technical accountability:</strong> you discuss the findings with the engineer who conducted the review.</li>
+      </ul>
+      <p><a href="/about">Meet the engineer conducting your review</a>. You can also <a href="/evidence-collection">inspect the evidence-collection process</a> before sharing data.</p>
+    </section>
     <ServiceFAQ items={faq} />
   </div></section>
 

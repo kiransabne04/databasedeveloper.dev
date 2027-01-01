@@ -8,7 +8,7 @@ The sitewide Organization/Person structured-data identity change in PR #55 was m
 
 | Page | Current baseline lastmod | Latest relevant change | Classification | Expected lastmod | Action |
 |---|---:|---|---|---:|---|
-| `/` | 2026-12-28 | 2026-12-28 — existing dated substantive homepage/commercial update retained. | Material page change | 2026-12-28 | Preserve; no stale date found |
+| `/` | 2026-12-28 | 2027-01-02 — concise human-led consulting trust statement added. | Material page change | 2027-01-02 | Update for positioning change |
 | `/about` | 2026-12-27 | 2026-12-27 — existing dated visible founder/experience content update retained. | Material page change | 2026-12-27 | Preserve; no stale date found |
 | `/aws-rds-aurora-postgresql` | 2026-12-06 | 2027-01-02 — PR #65 materially revised evidence, scope, technical claims, worked example and service attribution. | Material page change | 2027-01-02 | Correct stale date |
 | `/building-a-semantic-similarity-search-api-with-fastapi-sentence-bert-and-postgresql-pgvector` | 2026-11-22 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
@@ -18,7 +18,7 @@ The sitewide Organization/Person structured-data identity change in PR #55 was m
 | `/contact` | 2026-12-25 | 2026-12-29 — optional visible discovery-source question added. | Material page change | 2026-12-29 | Correct stale date |
 | `/database-code-review` | 2026-11-25 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
 | `/evidence-collection` | 2026-11-08 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
-| `/how-it-works` | 2026-11-25 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
+| `/how-it-works` | 2026-11-25 | 2027-01-02 — clarified that tools collect evidence while Kiran interprets it and prepares findings. | Material page change | 2027-01-02 | Update for positioning change |
 | `/how-to-scale-postgresql-databases-with-partitioning` | 2026-10-21 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
 | `/insights` | 2026-12-26 | 2026-12-26 — Supabase RLS guide added to the index page. | Material page change | 2026-12-26 | Preserve; no stale date found |
 | `/insights/how-to-profile-slow-postgresql-queries` | 2026-11-25 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
@@ -50,8 +50,8 @@ The sitewide Organization/Person structured-data identity change in PR #55 was m
 | `/postgresql-14-upgrade-checklist` | 2026-12-28 | 2026-12-28 — existing substantive checklist update retained. | Material page change | 2026-12-28 | Preserve; no stale date found |
 | `/postgresql-concurrency-and-locking-a-comprehensive-guide` | 2026-11-27 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
 | `/postgresql-indexing-when-brin-beats-b-tree` | 2026-11-22 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
-| `/postgresql-performance-investigation` | 2026-12-17 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
-| `/postgresql-upgrade-readiness` | 2026-12-28 | 2026-12-28 — existing offer/content update retained. | Material page change | 2026-12-28 | Preserve; no stale date found |
+| `/postgresql-performance-investigation` | 2026-12-17 | 2027-01-02 — AI/monitoring FAQ now identifies who interprets the evidence and prepares findings. | Material page change | 2027-01-02 | Update for positioning change |
+| `/postgresql-upgrade-readiness` | 2026-12-28 | 2027-01-02 — deliverables text now identifies the person reviewing evidence and rehearsal results. | Material page change | 2027-01-02 | Update for positioning change |
 | `/pricing` | 2026-12-28 | 2026-12-28 — existing pricing/content update retained. | Material page change | 2026-12-28 | Preserve; no stale date found |
 | `/problems` | 2026-11-22 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
 | `/problems/postgresql-connection-exhaustion` | 2026-12-04 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
@@ -62,8 +62,8 @@ The sitewide Organization/Person structured-data identity change in PR #55 was m
 | `/sample-report` | 2026-11-22 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
 | `/sample-upgrade-readiness-report` | 2026-12-27 | 2026-12-27 — visible sample-report CTA/content update retained. | Material page change | 2026-12-27 | Preserve; no stale date found |
 | `/sharding-postgresql-techniques-for-horizontal-scalability` | 2026-11-25 | 2026-12-27 — substantial worked example removed during the PR #53 content cleanup. | Material page change | 2026-12-27 | Correct stale date |
-| `/snapshot` | 2026-12-17 | 2026-12-25 sitewide Organization/Person structured-data update (PR #55), applied to the rendered page. | Material shared schema change / no newer material change | 2026-12-25 | Correct stale date |
-| `/supabase-consulting` | 2026-12-26 | 2027-01-02 — owner confirmed the Supabase consulting page is also being changed; live sitemap independently reports 2027-01-02. The current `origin/main` checkout does not contain the corresponding Supabase source diff. | Material change reported; source diff not available in this checkout | 2027-01-02 | Update per owner confirmation; verify the matching page edit is included before merge |
+| `/snapshot` | 2026-12-17 | 2027-01-02 — clarified that the script collects statistics and Kiran prepares the findings. | Material page change | 2027-01-02 | Update for positioning change |
+| `/supabase-consulting` | 2026-12-26 | 2027-01-02 — PR #66 materially updated the Supabase consulting page and supporting reference text; live sitemap also reports 2027-01-02. | Material page change | 2027-01-02 | Correct stale date |
 
 ## Sitemap eligibility and technical results
 
@@ -75,7 +75,7 @@ The Astro sitemap integration excludes noindex aliases, the thank-you receipt, s
 
 ## Live verification snapshot
 
-On 2027-01-02, production `robots.txt`, the sitemap index, and its child sitemap returned HTTP 200. The index referenced one child sitemap containing 56 unique URLs. Every URL returned HTTP 200, had a matching canonical, and lacked a page or response-header noindex directive. AWS was present with live lastmod 2026-12-06; Supabase was present with live lastmod 2027-01-02. The Supabase repository date was updated to align with the owner-confirmed page change and live sitemap, but the corresponding source diff is not in this `origin/main` checkout and must be present/reviewed before merge. The AWS date remains stale in production until this change is deployed. No sitemap or URL was submitted to Google, Bing, or IndexNow.
+On 2027-01-02, production `robots.txt`, the sitemap index, and its child sitemap returned HTTP 200. The index referenced one child sitemap containing 56 unique URLs. Every URL returned HTTP 200, had a matching canonical, and lacked a page or response-header noindex directive. AWS was present with live lastmod 2026-12-06; Supabase was present with live lastmod 2027-01-02. PR #66's Supabase source change is present on current `main`, and the repository date matches the live sitemap. The AWS date remains stale in production until the sitemap-date PR is deployed. No sitemap or URL was submitted to Google, Bing, or IndexNow.
 
 The historical domain’s AWS service URL redirects permanently to the matching WalStack URL in one hop. The historical-domain `/sitemap.xml` currently takes two hops because the live platform first redirects it to WalStack’s `/sitemap.xml`, which then redirects to `/sitemap-index.xml`; repository configuration appears to intend a direct rule, so this needs review in Vercel/domain redirect settings rather than an unrelated code change.
 
