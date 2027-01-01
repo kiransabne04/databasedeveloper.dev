@@ -21,7 +21,7 @@ import PageHero from '../components/PageHero.astro';
 import PG14Notice from '../components/PG14Notice.astro';
 import CTA from '../components/CTA.astro';
 ---
-<BaseLayout title="AWS RDS & Aurora PostgreSQL Performance Tuning Consultant" description={description} schema={servicePageSchema({ name: 'AWS RDS and Aurora PostgreSQL consulting and performance tuning', path: '/aws-rds-aurora-postgresql', description, breadcrumb: 'AWS RDS and Aurora PostgreSQL consultant', faq, offers: investigationOffers })}>
+<BaseLayout serviceId="investigation" title="AWS RDS & Aurora PostgreSQL Performance Tuning Consultant" description={description} schema={servicePageSchema({ name: 'AWS RDS and Aurora PostgreSQL consulting and performance tuning', path: '/aws-rds-aurora-postgresql', description, breadcrumb: 'AWS RDS and Aurora PostgreSQL consultant', faq, offers: investigationOffers })}>
   <PageHero
     eyebrow="Independent RDS and Aurora PostgreSQL consultant · fixed price"
     title="AWS RDS and Aurora PostgreSQL consultant for performance tuning and cost optimization"
@@ -33,6 +33,14 @@ import CTA from '../components/CTA.astro';
   >
     <p>This review uses the <a href="/postgresql-performance-investigation">fixed-price PostgreSQL investigation</a>. {site.investigationOffer.display}.</p>
   </PageHero>
+  <section>
+    <div class="container card">
+      <div class="grid two">
+        <div><h2 class="card-heading">What you need to start</h2><p>Your RDS or Aurora PostgreSQL version, the approximate time of the slowdown, the affected database or cluster, and available Database Insights or CloudWatch evidence. Redacted query statistics or a read-only snapshot can help narrow the investigation. No AWS credentials or production write access are required.</p></div>
+        <div><h2 class="card-heading">What you receive</h2><p>A written diagnosis connecting database load to the available evidence, prioritized recommendations with risks and validation steps, and an agreed review walkthrough. The precise database, instances and workload included are confirmed before payment.</p></div>
+      </div>
+    </div>
+  </section>
   <section>
     <div class="container grid three">
       <div class="card"><h2 class="card-heading">Workload concentration</h2><p>Which statements, calls and I/O patterns actually account for database time?</p></div>
@@ -73,7 +81,7 @@ import CTA from '../components/CTA.astro';
       </div>
       <div class="grid two">
         <div class="card"><h3>High CPU, and a “scale up” that only buys time</h3><p>CPU climbs and the instance class goes up a size. Database Insights still shows the same three statements dominating load, so the bigger instance fills again as data grows.</p></div>
-        <div class="card"><h3>Connection pressure and RDS Proxy pinning</h3><p>Connection counts spike after a deploy or a retry storm. Each query is fast; there are just too many backends competing. Pool sizing, RDS Proxy pinning and idle-in-transaction sessions matter more than indexes.</p></div>
+        <div class="card"><h3>Connection pressure and RDS Proxy pinning</h3><p>Connection counts spike after a deploy or a retry storm. Each query is fast; there are just too many backends competing. Pool sizing, RDS Proxy pinning and idle-in-transaction sessions matter more than indexes. For the proxy-specific checks, see the <a href="/insights/rds-proxy-postgresql-session-pinning">RDS Proxy session-pinning investigation</a>.</p></div>
         <div class="card"><h3>Storage and I/O limits</h3><p>Latency rises with disk queue depth while CPU looks fine. Check provisioned IOPS and throughput, burst balance, and whether the working set still fits in memory.</p></div>
         <div class="card"><h3>Aurora I/O and cost surprises</h3><p>On Aurora, read and write I/O is part of the bill on the Standard storage configuration. Scan-heavy workloads can show up in cost before they show up in latency.</p></div>
       </div>
@@ -83,6 +91,7 @@ import CTA from '../components/CTA.astro';
   <section><div class="container prose">
     <h2 id="audit-cost">How much does an AWS RDS PostgreSQL performance audit cost?</h2>
     <p>A WalStack performance audit covers one production RDS or Aurora PostgreSQL database. The fixed price is {site.investigationOffer.display}, payable upfront in USD. WalStack delivers the report within {site.investigationTurnaround} of receiving read-only access or usable exports. It includes a diagnosis, prioritized fixes, rollback steps, a review call, and a 14-day follow-up.</p>
+    <p>For this review, one production target means either one RDS for PostgreSQL DB instance or one Aurora PostgreSQL cluster, including its writer and any reader instances, and one affected application or workload. Additional RDS instances, Aurora clusters, applications or materially separate workloads require a revised scope. The listed price applies to the scope above; I confirm any expanded scope and fee with you before payment.</p>
     <h2 id="production-access">Do you need production write access or AWS credentials?</h2>
     <p>No. Your team can export Database Insights load by wait and SQL statement, CloudWatch metrics for the same time window, the parameter group, and the output of a read-only PostgreSQL script. I review those files without logging into your AWS account. Your engineers stay in control of production changes.</p>
     <h2 id="review-scope">What does an RDS and Aurora PostgreSQL performance review cover?</h2>
@@ -101,6 +110,7 @@ import CTA from '../components/CTA.astro';
     <ExampleFinding label="An illustrative pattern on RDS. No client data and no measured figures."
       symptom="CPU on the writer climbs to its ceiling after a release, and the proposal is to move up one instance size."
       cause="Database Insights shows most load from one statement that the release started calling once per item in a list. pg_stat_statements shows its calls multiplied while its mean time stayed flat."
+      sqlHeading="Diagnostic SQL"
       fix={`-- Confirm the call growth, then fix the access pattern in the application
 SELECT queryid, calls, mean_exec_time, total_exec_time
 FROM pg_stat_statements

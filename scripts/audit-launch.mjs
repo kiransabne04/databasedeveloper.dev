@@ -136,12 +136,26 @@ for (const key of ['query-rescue', 'database-code-review']) {
   assert(page('/').includes(`href="/${key}"`), `Homepage missing service path: ${key}`);
 }
 const baseSource = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+const analyticsSource = readFileSync(join(root, 'src/lib/analytics.mjs'), 'utf8');
 const campaignSource = readFileSync(join(root, 'src/lib/campaign-context.mjs'), 'utf8');
 for (const route of ['/query-rescue', '/database-code-review']) {
   const html = page(route);
   assert(html.includes(`data-service-id="${route.slice(1)}"`) && baseSource.includes("track('service_page_view'"), `${route} analytics hooks missing`);
   assert(html.includes('application/ld+json') && html.includes('"@type":"Service"'), `${route} Service schema missing`);
 }
+const awsPage = page('/aws-rds-aurora-postgresql');
+assert(awsPage.includes('<title>AWS RDS &amp; Aurora PostgreSQL Performance Tuning Consultant</title>'), 'AWS service SEO title changed unexpectedly');
+assert(awsPage.includes('<meta name="description" content="Independent AWS RDS and Aurora PostgreSQL consultant: performance tuning for high CPU, slow queries, connection limits, RDS Proxy pinning and Aurora I/O cost."'), 'AWS service description changed unexpectedly');
+assert(awsPage.includes('<link rel="canonical" href="https://walstack.io/aws-rds-aurora-postgresql"'), 'AWS service canonical changed unexpectedly');
+assert(awsPage.includes('data-service-id="investigation"') && analyticsSource.includes('source_page: location.pathname'), 'AWS attribution must identify the investigation service and current page');
+assert(awsPage.includes('data-track="primary_cta_click"') && awsPage.includes('data-offer="investigation"'), 'AWS paid CTA attribution missing');
+assert(awsPage.includes('from=%2Faws-rds-aurora-postgresql'), 'AWS paid CTA must preserve the AWS page as its contact source');
+assert(page('/postgresql-performance-investigation').includes('from=%2Fpostgresql-performance-investigation'), 'Generic investigation CTA must preserve its distinct contact source');
+assert(awsPage.includes('RDS Proxy session-pinning investigation') && awsPage.includes('href="/insights/rds-proxy-postgresql-session-pinning"'), 'AWS page missing the RDS Proxy session-pinning guide');
+assert(awsPage.includes('What you need to start') && awsPage.includes('What you receive'), 'AWS page needs concise inputs and deliverables near its paid CTA');
+assert(awsPage.includes('one RDS for PostgreSQL DB instance or one Aurora PostgreSQL cluster') && awsPage.includes('applications or materially separate workloads require a revised scope'), 'AWS investigation boundary is unclear');
+assert(awsPage.includes('$450 for my first 3 clients, then $750') && awsPage.includes('3 business days'), 'AWS review price or turnaround changed unexpectedly');
+assert(awsPage.includes('<dt>Diagnostic SQL</dt>') && page('/query-rescue').includes('<dt>SQL fix</dt>'), 'AWS diagnostic SQL label or default SQL fix label missing');
 const contactSource = readFileSync(join(root, 'src/pages/contact.astro'), 'utf8');
 assert(contactSource.includes('successfulSubmissionEvent(response') && campaignSource.includes('if (!response.ok) throw'), 'Form submission must count only a successful response');
 assert(contactSource.includes("name: 'contact_start'") && contactSource.includes("data-track=\"book_call_click\""), 'Contact start and booking click must remain distinct');
