@@ -1,5 +1,5 @@
-// PR safeguard: every changed, sitemap-eligible Astro page needs a lastmod edit or a
-// route-specific documented non-material decision in page-date-review-exceptions.json.
+// PR safeguard: a changed sitemap page needs an explicit lastmod edit or a documented
+// route-specific review decision when its date is intentionally unchanged.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ if (!changed.length) {
 }
 const sourceDates = JSON.parse(readFileSync(new URL('../src/data/page-dates.json', import.meta.url), 'utf8'));
 const baseDates = JSON.parse(execFileSync('git', ['show', `${baseRef}:src/data/page-dates.json`], { encoding: 'utf8' }));
-const exceptions = JSON.parse(readFileSync(new URL('../src/data/page-date-review-exceptions.json', import.meta.url), 'utf8'));
+const decisions = JSON.parse(readFileSync(new URL('../src/data/page-date-review-decisions.json', import.meta.url), 'utf8'));
 const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
 const eligible = new Set([...sitemap.matchAll(/<loc>https:\/\/walstack\.io([^<]*)<\/loc>/g)].map(match => match[1] || '/'));
 const routeFor = file => {
@@ -32,9 +32,14 @@ for (const file of changed) {
   const route = routeFor(file);
   if (!eligible.has(route)) continue;
   if (sourceDates[route] !== baseDates[route]) continue;
-  const reason = exceptions[route];
-  if (typeof reason === 'string' && reason.trim().length >= 20) continue;
-  failures.push(`${route}: update src/data/page-dates.json, or add a specific >=20-character non-material reason to src/data/page-date-review-exceptions.json`);
+  const decision = decisions[route];
+  if (!decision || !['material_same_date', 'non_material'].includes(decision.decision) || typeof decision.reason !== 'string' || decision.reason.trim().length < 20) {
+    failures.push(`${route}: update its lastmod or record a specific material_same_date/non_material decision (>=20 characters) in src/data/page-date-review-decisions.json`);
+    continue;
+  }
+  if (decision.decision === 'material_same_date' && decision.date !== sourceDates[route]) {
+    failures.push(`${route}: material_same_date decision must name the unchanged current lastmod (${sourceDates[route]})`);
+  }
 }
 assert.equal(failures.length, 0, `Page-date review required for changed sitemap pages:\n${failures.join('\n')}`);
-console.log(`Page-date review passed: ${changed.length} changed Astro source(s), ${eligible.size} sitemap routes checked.`);
+console.log(`Page-date review passed: ${changed.length} changed Astro source(s), ${eligible.size} sitemap routes checked; unchanged dates have explicit review decisions.`);
