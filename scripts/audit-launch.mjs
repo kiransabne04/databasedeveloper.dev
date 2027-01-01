@@ -136,12 +136,35 @@ for (const key of ['query-rescue', 'database-code-review']) {
   assert(page('/').includes(`href="/${key}"`), `Homepage missing service path: ${key}`);
 }
 const baseSource = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+const analyticsSource = readFileSync(join(root, 'src/lib/analytics.mjs'), 'utf8');
 const campaignSource = readFileSync(join(root, 'src/lib/campaign-context.mjs'), 'utf8');
 for (const route of ['/query-rescue', '/database-code-review']) {
   const html = page(route);
   assert(html.includes(`data-service-id="${route.slice(1)}"`) && baseSource.includes("track('service_page_view'"), `${route} analytics hooks missing`);
   assert(html.includes('application/ld+json') && html.includes('"@type":"Service"'), `${route} Service schema missing`);
 }
+const awsPage = page('/aws-rds-aurora-postgresql');
+assert(awsPage.includes('<title>AWS RDS &amp; Aurora PostgreSQL Performance Tuning Consultant</title>'), 'AWS service SEO title changed unexpectedly');
+assert(awsPage.includes('<meta name="description" content="Independent AWS RDS and Aurora PostgreSQL consultant: performance tuning for high CPU, slow queries, connection limits, RDS Proxy pinning and Aurora I/O cost."'), 'AWS service description changed unexpectedly');
+assert(awsPage.includes('<link rel="canonical" href="https://walstack.io/aws-rds-aurora-postgresql"'), 'AWS service canonical changed unexpectedly');
+const awsSchemas = [...awsPage.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+const awsService = awsSchemas.find(node => node['@type'] === 'Service');
+assert.equal(awsService?.url, 'https://walstack.io/aws-rds-aurora-postgresql', 'AWS Service schema URL changed');
+assert.deepEqual(awsService?.offers.map(offer => offer.price), ['450.00', '750.00'], 'AWS Service offer pricing changed');
+assert.equal(awsService?.provider?.['@id'], 'https://walstack.io/#organization', 'AWS Service schema provider changed');
+assert(awsSchemas.some(node => node['@type'] === 'BreadcrumbList') && awsSchemas.some(node => node['@type'] === 'FAQPage'), 'AWS breadcrumb or FAQ schema missing');
+assert(awsPage.includes('data-service-id="investigation"') && analyticsSource.includes('source_page: location.pathname'), 'AWS attribution must identify the investigation service and current page');
+assert(awsPage.includes('data-track="primary_cta_click"') && awsPage.includes('data-offer="investigation"'), 'AWS paid CTA attribution missing');
+assert(awsPage.includes('from=%2Faws-rds-aurora-postgresql'), 'AWS paid CTA must preserve the AWS page as its contact source');
+assert(page('/postgresql-performance-investigation').includes('from=%2Fpostgresql-performance-investigation'), 'Generic investigation CTA must preserve its distinct contact source');
+assert(awsPage.includes('RDS Proxy session-pinning investigation') && awsPage.includes('href="/insights/rds-proxy-postgresql-session-pinning"'), 'AWS page missing the RDS Proxy session-pinning guide');
+assert(awsPage.includes('What you need to start') && awsPage.includes('What you receive'), 'AWS page needs concise inputs and deliverables near its paid CTA');
+assert(awsPage.includes('one identified RDS for PostgreSQL DB instance or one Aurora PostgreSQL cluster') && awsPage.includes('defined incident or comparison window') && awsPage.includes('multiple clusters, unrelated incidents'), 'AWS investigation boundary is unclear');
+assert(awsPage.includes('$450 for my first 3 clients, then $750') && awsPage.includes('3 business days'), 'AWS review price or turnaround changed unexpectedly');
+assert(awsPage.includes('RDS instance or Aurora cluster') && awsPage.includes('Recent deployments or parameter changes') && awsPage.includes('No AWS IAM credentials or production write access') && awsPage.includes('Do not send passwords, raw secrets'), 'AWS evidence checklist or safe-sharing guidance missing');
+assert(awsPage.includes('guided SQL-lock analysis for RDS and Aurora PostgreSQL') && awsPage.includes('guided execution-plan analysis is documented for Aurora PostgreSQL, not RDS PostgreSQL') && awsPage.includes('Feature support varies by engine, version, instance class, and Region'), 'Database Insights feature limits are inaccurate or missing');
+assert(awsPage.includes('does not prove the exact billed I/O for each SQL statement') && awsPage.includes('does not prove exact per-statement billing attribution or guarantee savings'), 'Aurora I/O cost claim overstates attribution or savings');
+assert(awsPage.includes('<dt>Diagnostic SQL</dt>') && awsPage.includes('it does not implement a fix') && awsPage.includes('can leave an invalid index if it fails') && page('/query-rescue').includes('<dt>SQL fix</dt>'), 'AWS diagnostic SQL label, index risks, or default SQL fix label missing');
 const contactSource = readFileSync(join(root, 'src/pages/contact.astro'), 'utf8');
 assert(contactSource.includes('successfulSubmissionEvent(response') && campaignSource.includes('if (!response.ok) throw'), 'Form submission must count only a successful response');
 assert(contactSource.includes("name: 'contact_start'") && contactSource.includes("data-track=\"book_call_click\""), 'Contact start and booking click must remain distinct');
