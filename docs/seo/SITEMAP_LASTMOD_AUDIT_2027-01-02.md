@@ -69,7 +69,7 @@ PR #65 merged at **2027-01-01 19:08:04 UTC (2027-01-02 00:38:04 Asia/Kolkata)** 
 
 ## PR #69 human-led content date reconciliation
 
-These seven visible page changes in PR #69 are material. The five pages whose dates advance below receive the current Asia/Kolkata date for this review. AWS and Supabase already have that date from PRs #65 and #66, so their same-day additions are documented in `src/data/page-date-review-decisions.json`. The draft dates should not be bumped every day while approval is pending. If PR #69 is approved or deployed after 2027-01-02, reassess the dates against the actual publication date before merge; do not leave a date in the future.
+These seven visible page changes in PR #69 are material. The five pages whose dates advance have `material_date_updated` decisions; AWS and Supabase have `material_same_date` decisions because PRs #65 and #66 already set their dates on January 2. The guard compares each decision with the PR base and requires its date to match the current Asia/Kolkata date. If approval or deployment moves past January 2, CI fails until dates and decisions are reassessed against the actual publication date. When an unchanged date is advanced, its obsolete `material_same_date` decision must be removed.
 
 | Page | Date before PR #69 | Significant PR #69 change | Appropriate date policy | Final expected lastmod |
 |---|---:|---|---|---:|

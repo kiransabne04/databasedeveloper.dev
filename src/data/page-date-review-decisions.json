@@ -8,5 +8,30 @@
     "decision": "material_same_date",
     "date": "2027-01-02",
     "reason": "PR #66 materially revised this page earlier on 2027-01-02; PR #69 adds human-led wording the same day, so the existing date already represents the final calendar day."
+  },
+  "/": {
+    "decision": "material_date_updated",
+    "date": "2027-01-02",
+    "reason": "PR #69 adds a substantive founder-led explanation to the homepage. The content update and this lastmod both reflect the current Asia/Kolkata publication date."
+  },
+  "/how-it-works": {
+    "decision": "material_date_updated",
+    "date": "2027-01-02",
+    "reason": "PR #69 materially clarifies the evidence-collection and human-review process. This lastmod reflects the current Asia/Kolkata publication date."
+  },
+  "/postgresql-performance-investigation": {
+    "decision": "material_date_updated",
+    "date": "2027-01-02",
+    "reason": "PR #69 materially revises the existing FAQ to explain who interprets evidence and prepares findings. This lastmod reflects today’s publication date."
+  },
+  "/postgresql-upgrade-readiness": {
+    "decision": "material_date_updated",
+    "date": "2027-01-02",
+    "reason": "PR #69 materially clarifies who reviews upgrade evidence and rehearsal results. This lastmod reflects the current Asia/Kolkata publication date."
+  },
+  "/snapshot": {
+    "decision": "material_date_updated",
+    "date": "2027-01-02",
+    "reason": "PR #69 materially clarifies the boundary between automated statistics collection and Kiran’s accepted-output review. This lastmod reflects today’s publication date."
   }
 }
