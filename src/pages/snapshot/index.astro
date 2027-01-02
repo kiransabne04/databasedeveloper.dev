@@ -10,7 +10,7 @@ const faq: Faq[] = [
   { q: 'Is the health check script safe to run on production?', a: 'It sets the session to read-only, gives each statement a 10-second timeout and a 1-second lock timeout, and reads only PostgreSQL statistics and catalogs. It creates nothing and changes no persistent setting.' },
   { q: 'Does the script send data anywhere?', a: 'No. It writes a text file on your machine. You read it, remove anything you do not want to share, and upload it yourself through the form.' },
   { q: 'Can I leave out query text and table structure?', a: 'Yes. Add -v show_query_text=off to omit query text and -v show_schema=off to omit the column listing. The findings are less specific without query text.' },
-  { q: 'Why only a few snapshots a month?', a: `Each one is read and written up by hand, by one person. I accept up to ${site.snapshotMonthlyCap} a month and tell you within 1 business day if the month is full or the output is not usable.` },
+  { q: 'Why only a few snapshots a month?', a: `I personally review each accepted output and write the three findings. The script collects PostgreSQL statistics; it does not generate the assessment or recommendations. I accept up to ${site.snapshotMonthlyCap} a month and tell you within 1 business day if the month is full or the output is not usable.` },
   { q: 'What happens after I get the findings?', a: 'Nothing, unless you ask. If a finding needs a deeper answer, I say whether the paid slowdown audit fits and what it would cover.' }
 ];
 const scriptPath = '/snapshot/walstack-snapshot.sql';
