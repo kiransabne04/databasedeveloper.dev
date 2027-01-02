@@ -1,0 +1,224 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+const description = "I ran Supabase's Advisor checks against a lab database. See the RLS leaks, slow policies, missed indexes and blocking migrations they don't flag.";
+const faq = [
+  { q: 'Is a clean Supabase Security Advisor enough to launch?', a: 'No. A clean result means none of its checks matched. It does not know which users should see which rows. Test your policies as a current member, a removed member, a member of another workspace and a signed-out visitor before launch.' },
+  { q: 'Does the Performance Advisor detect unwrapped auth.uid() calls?', a: 'Yes, in the common case. It flags a policy that calls auth.uid() without a SELECT wrapper. In this lab it did not flag a policy that wrapped one call and left another bare, or a policy that called auth.uid() through a helper function.' },
+  { q: 'Why is my Supabase query slow when the column is indexed?', a: 'RLS can change which conditions reach the index. In this lab, a filter on an enum column could not use its part of a composite index once RLS applied. Run EXPLAIN (ANALYZE, BUFFERS) as the authenticated role and compare Index Cond with Filter.' },
+  { q: 'Does port 6543 remove Supabase connection limits?', a: 'No. Transaction mode shares database connections between clients, but the pooler still limits how many clients can connect. That limit depends on your compute size. Serverless instances that each open several connections can reach it.' }
+];
+---
+<ArticleLayout title="What Supabase's Built-in Security & Performance Advisors Miss in Production" documentTitle="Supabase Security Advisor Limitations in Production | WalStack" description={description} eyebrow="Supabase · Lab-tested" published="2027-01-02" updated="2027-01-02" offer="supabase" schemaType="Article" faq={faq} ctaTitle="Launching soon, handing over an app, or chasing a slowdown?" ctaDescription="I review one Supabase project for $499: access rules, slow queries, connections and planned migrations. The review is read-only by default. I personally assess the evidence and write the report. You get written findings within 48 hours of sharing usable evidence or agreeing on access.">
+  <p><strong>Short answer:</strong> Supabase's Security and Performance Advisors catch common baseline problems, such as tables with RLS disabled and foreign keys without an index. They can't tell whether a policy matches your business rules, how a policy changes the plan of a real query, or whether your app will run out of pooler connections under load. Before launch, test access as real user types, read query plans as the <code>authenticated</code> role, and review connections and migrations separately.</p>
+
+  <p>To check this, I ran the <a href="https://github.com/supabase/splinter">open-source SQL behind the Advisors</a> against generated data in a local container running Supabase's PostgreSQL image (<code>17.11.0.004</code>). I built four of the five problems below and compared what the checks reported with what the database did. The connection section uses Supabase's documented limits instead. The <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/supabase-advisor-blind-spots">scripts and captured output</a> are public.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Production problem</th><th scope="col">Advisor result</th><th scope="col">What happened</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Policy checks the creator, not membership</th><td>No finding</td><td>A removed member still read 3 invoices</td></tr>
+      <tr><th scope="row">One wrapped <code>auth.uid()</code>, one bare</th><td>No finding</td><td>400 ms, against 40 ms with both wrapped</td></tr>
+      <tr><th scope="row"><code>auth.uid()</code> inside a helper function</th><td>No finding</td><td>1,597 ms, against 34 ms wrapped</td></tr>
+      <tr><th scope="row">Enum filter under RLS</th><td>No finding about the index</td><td>76 ms with a composite index, 0.03 ms with a partial index</td></tr>
+      <tr><th scope="row"><code>CREATE INDEX</code> on 5 million rows</th><td>Outside its scope</td><td>An insert waited 1.7 seconds</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Query times come from the second of two runs. The insert wait is the median of three. These results depend on my data and machine, so don't expect the same times on your project. The hosted Advisors may use a different version of the checks.</p>
+
+  <h2>What the Advisors do well</h2>
+  <p>Run them first. They are free, quick and good at finding problems you can see in the schema:</p>
+  <ul>
+    <li>tables in an exposed schema with RLS disabled</li>
+    <li>views that bypass the caller's RLS because they run with the owner's permissions (<code>security_definer_view</code>)</li>
+    <li>foreign keys without a covering index</li>
+    <li>policies that call <code>auth.uid()</code> directly for each row</li>
+    <li>duplicate indexes and overlapping permissive policies</li>
+  </ul>
+  <p>Fix or explain each finding before you look for anything subtler. Supabase lists every check in its <a href="https://supabase.com/docs/guides/observability/advisors">Advisors guide</a>.</p>
+
+  <h2>1. The policy is enabled, but the rule is wrong</h2>
+  <p>This policy looks safe. RLS is on, the call is wrapped and the column is indexed:</p>
+<pre><code>{`create policy invoices_read on invoices for select to authenticated
+using (created_by = (select auth.uid()));`}</code></pre>
+  <p>But invoices belong to a workspace, and people leave workspaces. In the lab, a user whose membership had ended could still read the 3 invoices they created. A current member saw only 2 of the workspace's 5. The policy was both too open and too strict, and the Advisor reported nothing for the table.</p>
+  <p>The Advisor can't know this is wrong, because "members lose access when they leave" isn't written in the schema. The policy has to say it:</p>
+<pre><code>{`alter policy invoices_read on invoices
+using (workspace_id in (
+  select m.workspace_id
+  from workspace_members m
+  where m.user_id = (select auth.uid())
+    and m.removed_at is null
+));`}</code></pre>
+  <p>After the change, the removed member saw 0 invoices and the current member saw all 5. Check the write policies too. An <code>INSERT</code> or <code>UPDATE</code> policy without the same membership check can let someone add a row to a workspace they don't belong to.</p>
+  <p>On large tables, this <code>IN</code> form can lead to a full scan. I tested the alternative in <a href="/insights/supabase-rls-in-vs-any-array">IN vs ANY(ARRAY) at 10 million rows</a>.</p>
+
+  <h2>2. Per-row function calls that pass the check</h2>
+  <p>The Performance Advisor does flag the best-known RLS mistake, a bare <code>auth.uid()</code>. Wrapping it lets PostgreSQL run it once, as an InitPlan, and reuse the value:</p>
+<pre><code>{`-- evaluated for each row the scan checks
+using (user_id = auth.uid())
+
+-- evaluated once per query
+using (user_id = (select auth.uid()))`}</code></pre>
+  <p>The check works by matching text in the policy. If it finds a wrapped <code>auth.uid()</code> anywhere in the expression, it treats the whole expression as fine. It also can't see inside your own functions. Both of these passed:</p>
+<pre><code>{`-- the second call is still bare
+using (user_id = (select auth.uid()) or reviewer_id = auth.uid())
+
+-- the call is hidden in a helper
+using (user_id = current_user_id())`}</code></pre>
+  <p>These are the timings for <code>count(*)</code> on 1 million rows with no index on the policy columns:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Policy</th><th scope="col">Advisor</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bare <code>auth.uid()</code></th><td>Warning</td><td>415 ms</td></tr>
+      <tr><th scope="row">Wrapped</th><td>No finding</td><td>34 ms</td></tr>
+      <tr><th scope="row">One wrapped, one bare</th><td>No finding</td><td>400 ms</td></tr>
+      <tr><th scope="row">Both wrapped</th><td>No finding</td><td>40 ms</td></tr>
+      <tr><th scope="row">Helper function, bare</th><td>No finding</td><td>1,597 ms</td></tr>
+      <tr><th scope="row">Helper function, wrapped</th><td>No finding</td><td>34 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>The plan shows the difference. <code>EXPLAIN</code> doesn't count the function calls, so look at where the function appears. Inside <code>Filter</code>, it is evaluated for the rows being checked:</p>
+<pre><code>{`-- bare helper
+Seq Scan on notes
+  Filter: (user_id = current_user_id())
+  Rows Removed by Filter: 999000
+
+-- wrapped helper
+InitPlan 1
+  ->  Result (actual rows=1 loops=1)
+Seq Scan on notes
+  Filter: (user_id = (InitPlan 1).col1)
+  Rows Removed by Filter: 999000`}</code></pre>
+  <p>The wrapped version still reads every row. It needs an index on <code>user_id</code> as well. Wrapping also only works when the function doesn't depend on the row, so <code>is_member(team_id)</code> needs a different rewrite.</p>
+  <p>The text match can be wrong in the other direction. It warned about <code>(select (auth.jwt() -&gt; 'app_metadata' -&gt;&gt; 'workspace_id')::int)</code>, which PostgreSQL already evaluates once.</p>
+
+  <h2>3. The index exists, but RLS changes how it is used</h2>
+  <p>Your app sends a simple query:</p>
+<pre><code>{`select id, title from tickets
+where status = 'open'
+order by created_at desc limit 50;`}</code></pre>
+  <p>With a tenant policy, PostgreSQL actually plans for <code>workspace_id = ... AND status = 'open'</code>. Nobody reading the app code sees the first condition. I tested this on 2 million tickets. The workspace owned 400,000 of them, and 4,000 of those were open.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Index</th><th scope="col">Buffers</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">None on <code>workspace_id</code></th><td>36,364</td><td>63 ms</td></tr>
+      <tr><th scope="row"><code>(workspace_id)</code></th><td>36,703</td><td>73 ms</td></tr>
+      <tr><th scope="row"><code>(workspace_id, status)</code>, text</th><td>4,006</td><td>2.3 ms</td></tr>
+      <tr><th scope="row"><code>(workspace_id, status)</code>, enum</th><td>36,703</td><td>76 ms</td></tr>
+      <tr><th scope="row">Partial index on open tickets, enum</th><td>52</td><td>0.03 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>The Advisor asked for an index on <code>workspace_id</code>, because it is a foreign key. Adding it cleared the finding and did not make this query faster. PostgreSQL still fetched all 400,000 of the workspace's tickets and discarded 396,000. The composite index solved it.</p>
+
+  <h3>Why the same index fails for an enum</h3>
+  <p>This one is easy to miss. When <code>status</code> is an enum, the composite index stops helping once RLS applies:</p>
+<pre><code>{`Bitmap Heap Scan on tickets (actual rows=4000 loops=1)
+  Recheck Cond: (workspace_id = (InitPlan 1).col1)
+  Filter: (status_enum = 'open'::ticket_status)
+  Rows Removed by Filter: 396000
+  ->  Bitmap Index Scan on tickets_ws_enum (actual rows=400000 loops=1)
+        Index Cond: (workspace_id = (InitPlan 1).col1)`}</code></pre>
+  <p><code>status_enum</code> is in the index, but it appears under <code>Filter</code> instead of <code>Index Cond</code>. PostgreSQL applies the policy before any condition from the query that might leak data about hidden rows. Only operators marked <a href="https://www.postgresql.org/docs/17/ddl-rowsecurity.html"><code>leakproof</code></a> can skip that rule. Equality on <code>text</code>, <code>integer</code> and <code>uuid</code> is leakproof. Equality on an enum is not, and neither are <code>ILIKE</code>, full-text <code>@@</code> or <code>jsonb</code> containment.</p>
+  <p>Run as the table owner, without RLS, the equivalent query used both columns and took 1.9 ms. That is why testing in the SQL Editor as <code>postgres</code> can hide the problem.</p>
+  <p>A partial index avoided it here, because the status condition is part of the index definition:</p>
+<pre><code>{`create index concurrently tickets_open_idx
+on tickets (workspace_id, created_at desc)
+where status_enum = 'open';`}</code></pre>
+  <p>It also returns rows in the right order, so PostgreSQL stops after 50. It suits a query with a fixed status. If the app passes the status as a parameter, check the plan it really uses.</p>
+
+  <h2>4. Connection limits are outside the schema</h2>
+  <p>The Security and Performance Advisors inspect the database. They can't see how many connections your Next.js functions open. Three different failures often get treated as one:</p>
+  <ul>
+    <li><strong>Too many clients at the pooler.</strong> <code>Max client connections reached</code> means too many clients are connected to the pooler. Supabase documents a limit of <a href="https://supabase.com/docs/guides/platform/compute-and-disk">200 pooler clients on Nano and Micro</a>, and 400 on Small.</li>
+    <li><strong>Too few database connections.</strong> Long transactions hold the pooler's database connections, so other requests queue or time out. The default pool size on those plans is 15.</li>
+    <li><strong>Prepared statement errors.</strong> The shared pooler doesn't support prepared statements in transaction mode. The result is a query error. It doesn't use up client connections by itself, though retries can add load.</li>
+  </ul>
+  <p>The first is usually arithmetic. If 50 warm function instances each keep an ORM pool of 5, that is 250 clients against a limit of 200. Port 6543 doesn't prevent it, because each instance still connects to the pooler.</p>
+  <p>For short-lived functions, start with one connection per instance on the transaction pooler, and turn off prepared statements for the shared pooler. With Postgres.js or Drizzle:</p>
+<pre><code>{`const client = postgres(process.env.DATABASE_URL, {
+  max: 1,
+  prepare: false
+});`}</code></pre>
+  <p>Prisma uses <code>pgbouncer=true&connection_limit=1</code> in the connection string. One connection per instance is a starting point, since a function that runs queries in parallel will now queue them. Then look for sessions holding connections without doing work:</p>
+<pre><code>{`select usename, application_name, state, count(*),
+       max(now() - xact_start) as longest_transaction
+from pg_stat_activity
+where backend_type = 'client backend'
+group by 1, 2, 3
+order by 4 desc;`}</code></pre>
+  <p>This shows database connections only. Use the pooler client connection reports in the Supabase dashboard for the other side. Raising the pool size won't fix a client limit, and it can take connections that Auth, Storage and the Data API need.</p>
+
+  <h2>5. Migrations that are only safe on small tables</h2>
+  <p>An Advisor looks at the schema you have now. It doesn't review the lock your next migration will take. I started each statement, then sent one insert to the same table about 150 ms later:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Statement</th><th scope="col">Insert time, 100 rows</th><th scope="col">Insert time, 5 million rows</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>CREATE INDEX</code></th><td>2 ms</td><td>1,738 ms</td></tr>
+      <tr><th scope="row"><code>CREATE INDEX CONCURRENTLY</code></th><td>2 ms</td><td>0.7 ms</td></tr>
+      <tr><th scope="row"><code>ALTER COLUMN ... TYPE bigint</code></th><td>2 ms</td><td>1,660 ms</td></tr>
+      <tr><th scope="row"><code>ADD COLUMN ... DEFAULT 'free'</code></th><td>2 ms</td><td>1.3 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>The index figures are the median of three runs. The other two statements ran once. At 100 rows, every statement had finished before the insert arrived, so nothing had to wait. That is how a blocking migration passes in staging. This was a narrow table on a fast local disk with one waiting query. Wider rows, more indexes and slower storage make the wait longer, and waiting requests pile up behind it.</p>
+  <p>Not every <code>ALTER TABLE</code> is slow. Adding a column with a constant default doesn't rewrite the table. Changing <code>int</code> to <code>bigint</code> does, and it blocks reads as well as writes. Even a quick <code>ALTER TABLE</code> can cause an outage if it queues behind a long-running query, as shown in <a href="/case-studies/lab-lock-queue">this lock queue lab</a>.</p>
+  <p>For live tables, set a limit on how long a migration may wait for its lock, and build indexes concurrently:</p>
+<pre><code>{`-- migration A
+set lock_timeout = '2s';
+alter table tickets add column plan text not null default 'free';
+
+-- migration B: cannot run inside a transaction block
+create index concurrently tickets_ws_status_idx
+on tickets (workspace_id, status);`}</code></pre>
+  <p>Check whether your migration tool wraps files in a transaction. If a concurrent build fails, it leaves an invalid index that you need to drop. See <a href="/insights/postgresql-create-index-concurrently-stuck">what to do when CREATE INDEX CONCURRENTLY is stuck</a>.</p>
+
+  <h2>How to check these yourself before launch</h2>
+  <ol>
+    <li>
+      <p><strong>Find the queries that matter.</strong> Sort by total time. A 5 ms query called a million times can matter more than one slow report.</p>
+<pre><code>{`select r.rolname, s.calls,
+       round(s.total_exec_time::numeric) as total_ms,
+       round(s.mean_exec_time::numeric, 1) as mean_ms,
+       s.shared_blks_hit + s.shared_blks_read as buffers,
+       left(s.query, 100) as query
+from pg_stat_statements s
+join pg_roles r on r.oid = s.userid
+where r.rolname in ('authenticated', 'anon', 'postgres')
+order by s.total_exec_time desc
+limit 20;`}</code></pre>
+    </li>
+    <li>
+      <p><strong>Read each plan as a signed-in user.</strong> Do this in staging with realistic row counts. <code>EXPLAIN ANALYZE</code> runs the query. Include every claim your policies read.</p>
+<pre><code>{`begin;
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"<test-user-uuid>","role":"authenticated"}';
+explain (analyze, buffers)
+select id, title from tickets
+where status = 'open' order by created_at desc limit 50;
+rollback;`}</code></pre>
+      <p>Look for a large <code>Rows Removed by Filter</code>, a function call inside <code>Filter</code>, and an indexed column missing from <code>Index Cond</code>.</p>
+    </li>
+    <li>
+      <p><strong>Test access by user type.</strong> Use the same role and claims setup to compare the rows seen by a current member, a removed member, a member of another workspace and a signed-out visitor. Write down the expected result first. Then try an insert, update and delete for each one.</p>
+    </li>
+  </ol>
+  <p>Separately, multiply your maximum function instances by the connections each one opens, and read every pending migration for locks. Supabase's <a href="https://supabase.com/docs/guides/deployment/going-into-prod">production checklist</a> covers the wider platform settings, such as backups, email and rate limits.</p>
+
+  <h2>When a second review is worth it</h2>
+  <p>If you have a small app, one access rule and time to run these checks, you may not need outside help. A review makes more sense when a mistake would expose customer data, when you are taking over or handing off an app built with Lovable, Bolt or v0, or when the Advisors are clean and production is still slow.</p>
+  <p>My <a href="/supabase-consulting" data-track="article_offer_click" data-offer="supabase">Supabase database audit and release readiness review</a> covers one project for $499. It is read-only by default. Diagnostic tools can collect the metrics, but I interpret the evidence and write the findings myself. You get a written report with ranked findings within 48 hours of sharing usable evidence or agreeing on access, plus a 30-minute call.</p>
+
+  <h2>How I tested</h2>
+  <p>I used the Advisor SQL as published on 2 January 2027 (commit <code>cc529aa</code>). Parallel query and JIT were off for the policy and index tests, and the container had 4 CPUs and 4 GB of memory. I left out "unused index" notices, because every index in a new lab is unused. The bare image lacks some parts of a hosted project, so the setup script adds <code>auth.jwt()</code>, a minimal Storage schema and the current <code>auth.uid()</code>. The <a href="https://github.com/kiransabne04/databasedeveloper.dev/blob/main/labs/supabase-advisor-blind-spots/README.md">lab README</a> explains how to rerun it.</p>
+
+  <section class="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Frequently asked questions</h2>
+    {faq.map((item) => (
+      <>
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </>
+    ))}
+  </section>
+</ArticleLayout>

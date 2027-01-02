@@ -176,7 +176,7 @@ const faq = [
   <h2 id="tools">What can Supabase's built-in tools tell you?</h2>
   <p>They show a lot about the database, and you should use them before paying anyone. They can't decide what your app is supposed to allow or which problem matters most to your business.</p>
   <ul>
-    <li><strong><a href="https://supabase.com/docs/guides/observability/advisors">Security Advisor</a></strong> finds known risk patterns, such as a table without RLS. You still need to check that a policy expresses the right rule.</li>
+    <li><strong><a href="https://supabase.com/docs/guides/observability/advisors">Security Advisor</a></strong> finds known risk patterns, such as a table without RLS. You still need to check that a policy expresses the right rule. I tested this in <a href="/insights/supabase-advisors-production-blind-spots">what the Advisors miss in production</a>.</li>
     <li><strong>Performance Advisor</strong> finds patterns such as foreign keys without an index. You still need to check whether a finding affects a query that matters.</li>
     <li><strong><a href="https://supabase.com/docs/guides/observability/reports">Reports</a> and <a href="https://supabase.com/docs/guides/database/extensions/pg_stat_statements">query statistics</a></strong> show resource use and which statements take the most time. Before launch, they only reflect the traffic you have generated.</li>
     <li><strong><a href="https://www.postgresql.org/docs/current/using-explain.html">Execution plans</a></strong> show how PostgreSQL ran one query with one set of values. Supabase's <a href="https://supabase.com/docs/guides/database/query-optimization">query optimization guide</a> is a good place to start.</li>

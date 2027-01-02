@@ -7,7 +7,7 @@
   "/supabase-consulting": {
     "decision": "non_material",
     "date": "2027-01-02",
-    "reason": "PR #70 adds one contextual link from the launch-readiness section to the new production readiness guide. Scope, pricing, claims and headings are unchanged, so the 2027-01-02 lastmod stays."
+    "reason": "PR #68 added one contextual link to the Advisor guide and PR #70 adds one to the production readiness guide. Scope, pricing, claims and headings are unchanged by both, so the 2027-01-02 lastmod stays."
   },
   "/": {
     "decision": "material_date_updated",
@@ -33,5 +33,10 @@
     "decision": "material_date_updated",
     "date": "2027-01-02",
     "reason": "PR #69 materially clarifies the boundary between automated statistics collection and Kiran’s accepted-output review. This lastmod reflects today’s publication date."
+  },
+  "/insights": {
+    "decision": "material_same_date",
+    "date": "2027-01-02",
+    "reason": "PR #68 dated this listing 2027-01-02 when it added the Advisor guide. PR #70 adds the production readiness guide on the same day, so the existing date is still correct."
   }
 }

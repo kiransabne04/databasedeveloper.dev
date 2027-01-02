@@ -1,0 +1,18 @@
+== 100 rows
+create index, run 1 | DDL Time: 7.479 ms | INSERT Time: 1.955 ms
+create index concurrently, run 1 | DDL Time: 3.074 ms | INSERT Time: 1.535 ms
+create index, run 2 | DDL Time: 2.203 ms | INSERT Time: 1.927 ms
+create index concurrently, run 2 | DDL Time: 3.497 ms | INSERT Time: 1.581 ms
+create index, run 3 | DDL Time: 2.253 ms | INSERT Time: 2.505 ms
+create index concurrently, run 3 | DDL Time: 3.593 ms | INSERT Time: 2.490 ms
+alter column int to bigint | DDL Time: 4.217 ms | INSERT Time: 1.682 ms
+add column with constant default | DDL Time: 1.386 ms | INSERT Time: 1.586 ms
+== 5000000 rows
+create index, run 1 | DDL Time: 3868.548 ms | INSERT Time: 3708.231 ms
+create index concurrently, run 1 | DDL Time: 2858.667 ms | INSERT Time: 0.787 ms
+create index, run 2 | DDL Time: 1824.400 ms | INSERT Time: 1670.290 ms
+create index concurrently, run 2 | DDL Time: 2417.221 ms | INSERT Time: 0.693 ms
+create index, run 3 | DDL Time: 1890.961 ms | INSERT Time: 1738.150 ms
+create index concurrently, run 3 | DDL Time: 2370.376 ms | INSERT Time: 0.669 ms
+alter column int to bigint | DDL Time: 1836.858 ms | INSERT Time: 1660.018 ms
+add column with constant default | DDL Time: 1.723 ms | INSERT Time: 1.345 ms
