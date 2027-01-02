@@ -5,9 +5,9 @@
     "reason": "PR #65 materially revised this page earlier on 2027-01-02; PR #69 adds human-led wording the same day, so the existing date already represents the final calendar day."
   },
   "/supabase-consulting": {
-    "decision": "material_same_date",
+    "decision": "non_material",
     "date": "2027-01-02",
-    "reason": "PR #66 materially revised this page earlier on 2027-01-02; PR #69 adds human-led wording the same day, so the existing date already represents the final calendar day."
+    "reason": "PR #68 adds one contextual link from the self-check list to the new Advisor guide. Scope, pricing, claims and headings are unchanged, so the 2027-01-02 lastmod stays."
   },
   "/": {
     "decision": "material_date_updated",

@@ -1,0 +1,156 @@
+=== 1. Ownership policy on a shared table
+Advisor findings for invoices
+(none)
+removed member sees 3 invoices
+current member sees 2 invoices
+--- after membership policy
+removed member sees 0 invoices
+current member sees 5 invoices
+=== 2. Per-row calls (1,000,000 rows, no index)
+{"sub" : "6bce05df-9831-da77-99a5-edc4f7abfbec", "role" : "authenticated"}
+--- 2a bare auth.uid()
+Advisor findings for notes
+auth_rls_initplan | WARN | Table \`public.notes\` has a row level security policy \`notes_read\` that re-evaluates current_setting() or auth.<function>() for each row. This produces suboptimal query performance at scale. Resolve t
+Aggregate  (cost=51396.49..51396.50 rows=1 width=8) (actual time=375.665..375.665 rows=1 loops=1)
+  Buffers: shared read=16394
+  ->  Seq Scan on notes  (cost=0.00..51394.00 rows=996 width=0) (actual time=0.017..375.592 rows=1000 loops=1)
+        Filter: (user_id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid)
+        Rows Removed by Filter: 999000
+        Buffers: shared read=16394
+Planning:
+  Buffers: shared hit=13 read=1
+Planning Time: 0.065 ms
+Execution Time: 375.676 ms
+Aggregate  (cost=51396.49..51396.50 rows=1 width=8) (actual time=414.690..414.693 rows=1 loops=1)
+  Buffers: shared hit=32 read=16362
+  ->  Seq Scan on notes  (cost=0.00..51394.00 rows=996 width=0) (actual time=0.012..414.566 rows=1000 loops=1)
+        Filter: (user_id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid)
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=32 read=16362
+Planning Time: 0.066 ms
+Execution Time: 414.712 ms
+--- 2b wrapped
+Advisor findings for notes
+(none)
+Aggregate  (cost=28896.53..28896.54 rows=1 width=8) (actual time=36.528..36.528 rows=1 loops=1)
+  Buffers: shared hit=64 read=16330
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.002..0.002 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..28894.00 rows=1000 width=0) (actual time=0.011..36.469 rows=1000 loops=1)
+        Filter: (user_id = (InitPlan 1).col1)
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=64 read=16330
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.049 ms
+Execution Time: 36.540 ms
+Aggregate  (cost=28896.53..28896.54 rows=1 width=8) (actual time=34.042..34.042 rows=1 loops=1)
+  Buffers: shared hit=96 read=16298
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.003..0.003 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..28894.00 rows=1000 width=0) (actual time=0.022..33.992 rows=1000 loops=1)
+        Filter: (user_id = (InitPlan 1).col1)
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=96 read=16298
+Planning Time: 0.058 ms
+Execution Time: 34.058 ms
+--- 2c one call wrapped, one bare
+Advisor findings for notes
+(none)
+Aggregate  (cost=53899.02..53899.03 rows=1 width=8) (actual time=384.759..384.760 rows=1 loops=1)
+  Buffers: shared hit=128 read=16266
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..53894.00 rows=1994 width=0) (actual time=0.021..384.665 rows=2002 loops=1)
+        Filter: ((user_id = (InitPlan 1).col1) OR (reviewer_id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))
+        Rows Removed by Filter: 997998
+        Buffers: shared hit=128 read=16266
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.066 ms
+Execution Time: 384.771 ms
+Aggregate  (cost=53899.02..53899.03 rows=1 width=8) (actual time=399.747..399.748 rows=1 loops=1)
+  Buffers: shared hit=160 read=16234
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..53894.00 rows=1994 width=0) (actual time=0.015..399.617 rows=2002 loops=1)
+        Filter: ((user_id = (InitPlan 1).col1) OR (reviewer_id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))
+        Rows Removed by Filter: 997998
+        Buffers: shared hit=160 read=16234
+Planning Time: 0.063 ms
+Execution Time: 399.764 ms
+--- 2d both wrapped
+Advisor findings for notes
+(none)
+Aggregate  (cost=31399.07..31399.08 rows=1 width=8) (actual time=41.387..41.388 rows=1 loops=1)
+  Buffers: shared hit=192 read=16202
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.004..0.004 rows=1 loops=1)
+  InitPlan 2
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..31394.00 rows=2002 width=0) (actual time=0.018..41.290 rows=2002 loops=1)
+        Filter: ((user_id = (InitPlan 1).col1) OR (reviewer_id = (InitPlan 2).col1))
+        Rows Removed by Filter: 997998
+        Buffers: shared hit=192 read=16202
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.063 ms
+Execution Time: 41.404 ms
+Aggregate  (cost=31399.07..31399.08 rows=1 width=8) (actual time=40.471..40.473 rows=1 loops=1)
+  Buffers: shared hit=224 read=16170
+  InitPlan 1
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.005..0.005 rows=1 loops=1)
+  InitPlan 2
+    ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..31394.00 rows=2002 width=0) (actual time=0.019..40.374 rows=2002 loops=1)
+        Filter: ((user_id = (InitPlan 1).col1) OR (reviewer_id = (InitPlan 2).col1))
+        Rows Removed by Filter: 997998
+        Buffers: shared hit=224 read=16170
+Planning Time: 0.069 ms
+Execution Time: 40.492 ms
+--- 2e call hidden in a helper function
+Advisor findings for notes
+(none)
+Aggregate  (cost=278896.49..278896.50 rows=1 width=8) (actual time=1674.045..1674.045 rows=1 loops=1)
+  Buffers: shared hit=256 read=16138
+  ->  Seq Scan on notes  (cost=0.00..278894.00 rows=996 width=0) (actual time=0.036..1673.876 rows=1000 loops=1)
+        Filter: (user_id = current_user_id())
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=256 read=16138
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.067 ms
+Execution Time: 1675.134 ms
+Aggregate  (cost=278896.49..278896.50 rows=1 width=8) (actual time=1595.768..1595.768 rows=1 loops=1)
+  Buffers: shared hit=288 read=16106
+  ->  Seq Scan on notes  (cost=0.00..278894.00 rows=996 width=0) (actual time=0.073..1595.636 rows=1000 loops=1)
+        Filter: (user_id = current_user_id())
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=288 read=16106
+Planning Time: 0.227 ms
+Execution Time: 1596.972 ms
+--- 2f helper wrapped
+Advisor findings for notes
+(none)
+Aggregate  (cost=28896.76..28896.77 rows=1 width=8) (actual time=51.323..51.324 rows=1 loops=1)
+  Buffers: shared hit=320 read=16074
+  InitPlan 1
+    ->  Result  (cost=0.00..0.26 rows=1 width=16) (actual time=0.055..0.055 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..28894.00 rows=1000 width=0) (actual time=0.081..51.217 rows=1000 loops=1)
+        Filter: (user_id = (InitPlan 1).col1)
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=320 read=16074
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.081 ms
+Execution Time: 51.341 ms
+Aggregate  (cost=28896.76..28896.77 rows=1 width=8) (actual time=34.055..34.056 rows=1 loops=1)
+  Buffers: shared hit=352 read=16042
+  InitPlan 1
+    ->  Result  (cost=0.00..0.26 rows=1 width=16) (actual time=0.052..0.052 rows=1 loops=1)
+  ->  Seq Scan on notes  (cost=0.00..28894.00 rows=1000 width=0) (actual time=0.076..34.003 rows=1000 loops=1)
+        Filter: (user_id = (InitPlan 1).col1)
+        Rows Removed by Filter: 999000
+        Buffers: shared hit=352 read=16042
+Planning Time: 0.037 ms
+Execution Time: 34.073 ms
