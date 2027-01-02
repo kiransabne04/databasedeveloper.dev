@@ -10,6 +10,21 @@ const origin = 'https://walstack.io';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const read = (name) => readFileSync(join(dist, name), 'utf8');
 const publishedDates = JSON.parse(readFileSync(new URL('../src/data/page-dates.json', import.meta.url), 'utf8'));
+const commercialRoutes = [
+  '/', '/about', '/aws-rds-aurora-postgresql', '/supabase-consulting',
+  '/postgresql-performance-investigation', '/postgresql-upgrade-readiness',
+  '/query-rescue', '/database-code-review', '/partners', '/pricing',
+  '/snapshot', '/sample-report', '/sample-upgrade-readiness-report', '/contact',
+  '/how-it-works', '/evidence-collection', '/pgvector-performance',
+  '/postgresql-14-eol', '/postgresql-14-upgrade-checklist',
+  '/problems/postgresql-high-cpu', '/problems/postgresql-connection-exhaustion',
+  '/problems/postgresql-lock-contention', '/problems/postgresql-plan-regression',
+  '/insights/rds-proxy-postgresql-session-pinning',
+  '/insights/supabase-rls-in-vs-any-array', '/insights/pg-upgrade-check-failures',
+  '/insights/rds-aurora-postgresql-14-extended-support-cost',
+  '/insights/rds-aurora-postgresql-14-to-18-blue-green',
+  '/insights/postgresql-14-minor-version-deadlines'
+];
 const aliases = { '/postgresql-query-rescue': '/query-rescue', '/postgresql-pr-review': '/database-code-review' };
 let checks = 0;
 const check = (value, message) => { assert(value, message); checks++; };
@@ -64,10 +79,21 @@ for (const file of files) {
     check(location === origin + route && !url.search && !url.hash && (route === '/' || !route.endsWith('/')), `Noncanonical sitemap URL: ${location}`);
     check(pages.has(route) && !pages.get(route).noindex && !aliases[route], `Sitemap includes a missing, excluded or aliased page: ${route}`);
     check(!sitemap.has(route), `Duplicate sitemap URL: ${location}`);
-    check(entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1].slice(0, 10) === publishedDates[route] && Boolean(publishedDates[route]), `Incorrect sitemap lastmod: ${route}`);
+    const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    check(Boolean(lastmod), `Missing sitemap lastmod: ${route}`);
+    const date = publishedDates[route];
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(`${date}T00:00:00Z`)) && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date;
+    check(validDate, `Missing or malformed page date: ${route}`);
+    check(lastmod?.slice(0, 10) === date, `Incorrect sitemap lastmod: ${route}`);
+    const todayParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const today = `${todayParts.find(part => part.type === 'year').value}-${todayParts.find(part => part.type === 'month').value}-${todayParts.find(part => part.type === 'day').value}`;
+    check(date <= today, `Future sitemap lastmod: ${route} (${date} > ${today})`);
     sitemap.add(route);
   }
 }
+for (const route of commercialRoutes) check(sitemap.has(route), `Commercial or supporting page missing from sitemap: ${route}`);
+check(publishedDates['/aws-rds-aurora-postgresql'] >= '2027-01-02', 'AWS lastmod must include the material 2027-01-02 update from PR #65');
+check(publishedDates['/supabase-consulting'] >= '2027-01-02', 'Supabase lastmod must include the owner-confirmed 2027-01-02 page update');
 const robots = read('robots.txt');
 check(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap-index.xml`), 'robots.txt does not point to the sitemap index');
 check(!/^Disallow:\s*\/\s*$/mi.test(robots), 'robots.txt blocks the entire site');
