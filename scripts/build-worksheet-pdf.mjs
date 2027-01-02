@@ -1,10 +1,13 @@
 // Regenerates public/downloads/supabase-launch-readiness-worksheet.pdf from the built CSV.
 // Run `npm run build` first. Needs Chrome; set CHROME to override its path.
+// Also records source and PDF hashes, which scripts/audit-worksheet.mjs uses to detect an outdated PDF.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { worksheetSourceHash } from './worksheet-hash.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const name = 'downloads/supabase-launch-readiness-worksheet';
@@ -39,4 +42,6 @@ try {
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
-console.log(`Wrote public/${name}.pdf`);
+const pdfSha256 = createHash('sha256').update(readFileSync(join(root, 'public', `${name}.pdf`))).digest('hex');
+writeFileSync(join(root, 'src/data/worksheet-pdf-manifest.json'), JSON.stringify({ sourceSha256: worksheetSourceHash(root), pdfSha256 }, null, 2) + '\n');
+console.log(`Wrote public/${name}.pdf and its manifest`);

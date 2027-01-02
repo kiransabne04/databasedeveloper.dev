@@ -7,7 +7,7 @@
   "/supabase-consulting": {
     "decision": "non_material",
     "date": "2027-01-02",
-    "reason": "Adds one contextual link from the launch-readiness section to the new production readiness guide. Scope, pricing, claims and headings are unchanged, so the 2027-01-02 lastmod stays."
+    "reason": "PR #70 adds one contextual link from the launch-readiness section to the new production readiness guide. Scope, pricing, claims and headings are unchanged, so the 2027-01-02 lastmod stays."
   },
   "/": {
     "decision": "material_date_updated",

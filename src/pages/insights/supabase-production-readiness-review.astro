@@ -31,29 +31,29 @@ const findings = [
       ['Recommended action', 'Pass the workspace ID explicitly to every query, and add an automated test with two workspaces.'],
       ['Verification', 'Each test report contains only its own workspace’s invoices, including when one workspace has none.']
     ],
-    decision: 'Hold the release of scheduled reports until the test passes. The rest of the app can launch if its own checks pass.'
+    decision: 'Hold scheduled reports until the test passes. The rest of the app can launch without them only if the feature can be fully disabled and everything else passes its own release checks.'
   },
   {
     title: 'The dashboard has only been tested with seed data',
     rows: [
       ['Finding', 'The dashboard totals all of a workspace’s invoices on each visit. Staging has a few sample invoices per workspace.'],
-      ['Evidence required', 'A plan run as a signed-in user, with as many invoices as the largest expected customer.'],
+      ['Evidence required', 'Plans run as a signed-in user at two sizes: the workload expected at launch, and the largest workspace expected later.'],
       ['Business impact', 'The largest customers could get the slowest first screen.'],
-      ['Recommended action', 'Load generated invoices into staging, save the plan, then decide whether an index or a stored summary is needed.'],
-      ['Verification', 'The dashboard meets the team’s agreed target for the largest expected workspace.']
+      ['Recommended action', 'Load generated invoices into staging at both sizes, save the plans, then decide whether an index or a stored summary is needed.'],
+      ['Verification', 'The dashboard meets the agreed target at the launch workload before release, and at the largest expected workspace before wider rollout.']
     ],
-    decision: 'Launch with a mitigation: invite smaller customers first, with a named owner and a date for the test.'
+    decision: 'Hold until the launch workload passes in staging. Then limit the initial rollout to that workload. Assign an owner, monitor dashboard latency and database load, and define when to pause onboarding. Expand only after the largest expected workspace meets the agreed target.'
   },
   {
     title: 'An internal usage export is slow',
     rows: [
       ['Finding', 'Staff run a monthly export that scans every invoice.'],
-      ['Evidence required', 'Its plan, run time and schedule, and whether it overlaps with busy hours.'],
-      ['Business impact', 'Staff wait longer. Customers are affected only if it competes with their requests.'],
+      ['Evidence required', 'Its plan, run time and resource use, when it runs, and when staff need the result.'],
+      ['Business impact', 'Staff wait longer. It matters more if it slows customer requests or makes staff miss a deadline.'],
       ['Recommended action', 'Run it outside busy hours and review the query after launch.'],
-      ['Verification', 'Customer-facing queries stay within target while the export runs.']
+      ['Verification', 'Customer-facing queries stay within target while the export runs, and it finishes before staff need it.']
     ],
-    decision: 'Can wait until after launch, as long as that verification passes.'
+    decision: 'Can wait until after launch only if the export does not materially affect customer workloads or operational deadlines. Otherwise, treat it as an issue that needs a mitigation.'
   }
 ];
 
@@ -105,7 +105,7 @@ const faq = [
   <ul>
     <li><strong>Grants and policies are separate checks.</strong> A grant decides whether a role can use a table at all. A policy decides which rows. Views can <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">bypass RLS by default</a>, so review them too.</li>
     <li><strong>Public buckets ignore download policies.</strong> Anyone with a file's path can <a href="https://supabase.com/docs/guides/storage/security/access-control">download it from a public bucket</a>, whatever policies you write.</li>
-    <li><strong>Secret keys bypass RLS.</strong> The same applies to the older <code>service_role</code> key. Supabase says it is <a href="https://supabase.com/docs/guides/getting-started/api-keys">deprecating the legacy keys in early 2027</a>, so check which ones your app uses.</li>
+    <li><strong>Secret keys bypass RLS.</strong> The same applies to the older <code>service_role</code> key. Supabase's <a href="https://supabase.com/docs/guides/getting-started/api-keys">API key documentation</a> lists <code>anon</code> and <code>service_role</code> as legacy keys and recommends publishable and secret keys instead. Check which ones your app uses, and see that page for the current deprecation timetable.</li>
     <li><strong>Database backups don't include stored files.</strong> They cover only the file metadata. Backup frequency and retention <a href="https://supabase.com/docs/guides/platform/backups">depend on your plan</a>, and a project is unavailable while it is being restored.</li>
     <li><strong>There are two connection limits.</strong> One covers clients connecting to the pooler. The other covers connections to PostgreSQL itself. Supabase documents <a href="https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits">how they work together</a>.</li>
   </ul>
@@ -122,7 +122,7 @@ const faq = [
 
   <h3>Issues that need a documented mitigation</h3>
   <ul>
-    <li>A dashboard is fast enough for launch customers but untested for larger ones. Limit who you invite and set a date for the test.</li>
+    <li>A dashboard has passed in staging at the launch workload but is untested for larger customers. Limit the rollout to what you have tested, and agree when to pause onboarding.</li>
     <li>Connection headroom is small. Cap the number of app instances, add an alert and agree what you will do if it fires.</li>
     <li>A restore has been tested, but it takes longer than you would like. Tell the people who need to know.</li>
   </ul>
@@ -130,7 +130,7 @@ const faq = [
 
   <h3>Improvements that can wait</h3>
   <ul>
-    <li>An internal report is slow, runs rarely and doesn't affect customers.</li>
+    <li>An internal report is slow, but it doesn't slow customer requests or make anyone miss a deadline.</li>
     <li>An index appears to be unused. New projects have little usage history, so wait for real traffic before removing it.</li>
     <li>Naming or structure could be tidier but doesn't affect access, recovery or performance.</li>
   </ul>
@@ -150,7 +150,7 @@ const faq = [
       </div>
     </section>
   ))}
-  <p>The team accepts the launch when the first check passes, the second has an owner and date, and members, admins and removed users all get the access described above in staging.</p>
+  <p>The team launches when scheduled reports are fixed or fully disabled, the dashboard has passed at the launch workload, and the export has been shown not to affect customers or deadlines. Members, admins and removed users must also get the access described above in staging.</p>
 
   <h2 id="performance">What should you check about database performance before launch?</h2>
   <p>Check your most important queries with realistic data, a signed-in user and the number of simultaneous requests you expect. Development traffic rarely shows these problems. One developer with a few hundred rows can make almost any query look fast.</p>
