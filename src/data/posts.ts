@@ -11,6 +11,7 @@ export interface FeedPost {
 }
 
 export const posts: FeedPost[] = [
+  { title: 'Is Your Supabase App Ready for Production? A Database Checklist Before Launch', path: '/insights/supabase-production-readiness-review', postgresql: true, description: 'Review Supabase RLS, slow queries, database connections, migrations and recovery before launching your SaaS app. Learn which issues should delay release.' },
   { title: 'Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows', path: '/insights/supabase-rls-in-vs-any-array', postgresql: true, description: 'A PostgreSQL 17 lab compares Supabase RLS policy patterns at 100K, 1M and 10M rows. See when ANY(ARRAY(...)) used the team index.' },
   { title: 'AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse', path: '/insights/rds-proxy-postgresql-session-pinning', postgresql: true, description: 'CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.' },
   { title: 'PostgreSQL 14 End of Life Date: RDS, Aurora and Azure', path: '/postgresql-14-eol', postgresql: true, description: 'PostgreSQL 14.25 was the final community release on 12 November 2026. Compare RDS, Aurora and Azure support deadlines, minor-version dates and a tested read-only upgrade inventory.' },

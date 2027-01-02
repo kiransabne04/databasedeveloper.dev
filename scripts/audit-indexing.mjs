@@ -124,7 +124,9 @@ const contextualLinks = [
   ['/insights/rds-aurora-postgresql-14-extended-support-cost', '/postgresql-14-eol'],
   ['/insights/rds-proxy-postgresql-session-pinning', '/aws-rds-aurora-postgresql'],
   ['/insights/supabase-rls-in-vs-any-array', '/supabase-consulting'],
-  ['/supabase-consulting', '/insights/supabase-rls-in-vs-any-array']
+  ['/supabase-consulting', '/insights/supabase-rls-in-vs-any-array'],
+  ['/insights/supabase-production-readiness-review', '/supabase-consulting'],
+  ['/supabase-consulting', '/insights/supabase-production-readiness-review']
 ];
 for (const [from, to] of contextualLinks) check(pages.get(from)?.mainLinks.has(to), `Missing contextual link: ${from} → ${to}`);
 

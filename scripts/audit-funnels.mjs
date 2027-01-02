@@ -34,7 +34,9 @@ const serviceJourneyLinks = [
   ['/postgresql-upgrade-readiness', '/sample-upgrade-readiness-report', 'sample_report_click', 'upgrade'],
   ['/sample-upgrade-readiness-report', '/contact?offer=upgrade&from=%2Fsample-upgrade-readiness-report', 'primary_cta_click', 'upgrade'],
   ['/insights/rds-proxy-postgresql-session-pinning', '/aws-rds-aurora-postgresql', 'article_offer_click', 'investigation'],
-  ['/insights/supabase-rls-in-vs-any-array', '/supabase-consulting', 'article_offer_click', 'supabase']
+  ['/insights/supabase-rls-in-vs-any-array', '/supabase-consulting', 'article_offer_click', 'supabase'],
+  ['/insights/supabase-production-readiness-review', '/supabase-consulting', 'article_offer_click', 'supabase'],
+  ['/insights/supabase-production-readiness-review', '/contact?offer=supabase&from=%2Finsights%2Fsupabase-production-readiness-review', 'primary_cta_click', 'supabase']
 ];
 for (const [route, href, event, offer] of serviceJourneyLinks) {
   const links = querySelectorAll(parse(main(route)), 'a[data-track]');
