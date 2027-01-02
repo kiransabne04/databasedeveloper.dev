@@ -1,6 +1,5 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import ArticleOffer from '../../components/ArticleOffer.astro';
 
 const description = "I ran Supabase's Advisor checks against a lab database. See the RLS leaks, slow policies, missed indexes and blocking migrations they don't flag.";
 const faq = [
@@ -13,7 +12,7 @@ const faq = [
 <ArticleLayout title="What Supabase's Built-in Security & Performance Advisors Miss in Production" documentTitle="Supabase Security Advisor Limitations in Production | WalStack" description={description} eyebrow="Supabase · Lab-tested" published="2027-01-02" updated="2027-01-02" offer="supabase" schemaType="Article" faq={faq} ctaTitle="Launching soon, handing over an app, or chasing a slowdown?" ctaDescription="I review one Supabase project for $499: access rules, slow queries, connections and planned migrations. The review is read-only by default. I personally assess the evidence and write the report. You get written findings within 48 hours of sharing usable evidence or agreeing on access.">
   <p><strong>Short answer:</strong> Supabase's Security and Performance Advisors catch common baseline problems, such as tables with RLS disabled and foreign keys without an index. They can't tell whether a policy matches your business rules, how a policy changes the plan of a real query, or whether your app will run out of pooler connections under load. Before launch, test access as real user types, read query plans as the <code>authenticated</code> role, and review connections and migrations separately.</p>
 
-  <p>To check this, I ran the <a href="https://github.com/supabase/splinter">open-source SQL behind the Advisors</a> against Supabase's PostgreSQL 17 image. I then built four of the five problems below and compared what the checks reported with what the database did. The connection section relies on Supabase's documented limits instead.</p>
+  <p>To check this, I ran the <a href="https://github.com/supabase/splinter">open-source SQL behind the Advisors</a> against generated data in a local container running Supabase's PostgreSQL image (<code>17.11.0.004</code>). I built four of the five problems below and compared what the checks reported with what the database did. The connection section uses Supabase's documented limits instead. The <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/supabase-advisor-blind-spots">scripts and captured output</a> are public.</p>
 
   <div class="table-wrap"><table>
     <thead><tr><th scope="col">Production problem</th><th scope="col">Advisor result</th><th scope="col">What happened</th></tr></thead>
@@ -25,6 +24,7 @@ const faq = [
       <tr><th scope="row"><code>CREATE INDEX</code> on 5 million rows</th><td>Outside its scope</td><td>An insert waited 1.7 seconds</td></tr>
     </tbody>
   </table></div>
+  <p class="small muted">Query times come from the second of two runs. The insert wait is the median of three. These results depend on my data and machine, so don't expect the same times on your project. The hosted Advisors may use a different version of the checks.</p>
 
   <h2>What the Advisors do well</h2>
   <p>Run them first. They are free, quick and good at finding problems you can see in the schema:</p>
@@ -127,8 +127,6 @@ on tickets (workspace_id, created_at desc)
 where status_enum = 'open';`}</code></pre>
   <p>It also returns rows in the right order, so PostgreSQL stops after 50. It suits a query with a fixed status. If the app passes the status as a parameter, check the plan it really uses.</p>
 
-  <ArticleOffer offer="supabase" title="Advisors are clean, but the app is still slow or you're not sure who can see what?" text="I compare your policies with the access you intend, read the plans behind your slowest requests, and rank what to fix before launch. Fixed price, read-only by default, and personally reviewed." />
-
   <h2>4. Connection limits are outside the schema</h2>
   <p>The Security and Performance Advisors inspect the database. They can't see how many connections your Next.js functions open. Three different failures often get treated as one:</p>
   <ul>
@@ -152,7 +150,7 @@ order by 4 desc;`}</code></pre>
   <p>This shows database connections only. Use the pooler client connection reports in the Supabase dashboard for the other side. Raising the pool size won't fix a client limit, and it can take connections that Auth, Storage and the Data API need.</p>
 
   <h2>5. Migrations that are only safe on small tables</h2>
-  <p>An Advisor looks at the schema you have now. It doesn't review the lock your next migration will take. I started each statement, then sent one insert to the same table:</p>
+  <p>An Advisor looks at the schema you have now. It doesn't review the lock your next migration will take. I started each statement, then sent one insert to the same table about 150 ms later:</p>
   <div class="table-wrap"><table>
     <thead><tr><th scope="col">Statement</th><th scope="col">Insert time, 100 rows</th><th scope="col">Insert time, 5 million rows</th></tr></thead>
     <tbody>
@@ -162,7 +160,7 @@ order by 4 desc;`}</code></pre>
       <tr><th scope="row"><code>ADD COLUMN ... DEFAULT 'free'</code></th><td>2 ms</td><td>1.3 ms</td></tr>
     </tbody>
   </table></div>
-  <p>The index figures are the median of three runs. The others ran once. This was a narrow table on a fast local disk with one waiting query. Wider rows, more indexes and slower storage make the wait longer, and waiting requests pile up behind it.</p>
+  <p>The index figures are the median of three runs. The other two statements ran once. At 100 rows, every statement had finished before the insert arrived, so nothing had to wait. That is how a blocking migration passes in staging. This was a narrow table on a fast local disk with one waiting query. Wider rows, more indexes and slower storage make the wait longer, and waiting requests pile up behind it.</p>
   <p>Not every <code>ALTER TABLE</code> is slow. Adding a column with a constant default doesn't rewrite the table. Changing <code>int</code> to <code>bigint</code> does, and it blocks reads as well as writes. Even a quick <code>ALTER TABLE</code> can cause an outage if it queues behind a long-running query, as shown in <a href="/case-studies/lab-lock-queue">this lock queue lab</a>.</p>
   <p>For live tables, set a limit on how long a migration may wait for its lock, and build indexes concurrently:</p>
 <pre><code>{`-- migration A
@@ -212,7 +210,7 @@ rollback;`}</code></pre>
   <p>My <a href="/supabase-consulting" data-track="article_offer_click" data-offer="supabase">Supabase database audit and release readiness review</a> covers one project for $499. It is read-only by default. Diagnostic tools can collect the metrics, but I interpret the evidence and write the findings myself. You get a written report with ranked findings within 48 hours of sharing usable evidence or agreeing on access, plus a 30-minute call.</p>
 
   <h2>How I tested</h2>
-  <p>I used Supabase's <code>postgres:17.11.0.004</code> image with the Advisor SQL downloaded on 2 January 2027. Parallel query and JIT were off, and the container had 4 CPUs and 4 GB of memory. Policy and index timings come from the second of two runs. They show the size of the difference on generated data, and your times will vary. The hosted dashboard may run a different version of the checks. The <a href="https://github.com/kiransabne04/databasedeveloper.dev/tree/main/labs/supabase-advisor-blind-spots">scripts and full output</a> are public.</p>
+  <p>I used the Advisor SQL as published on 2 January 2027 (commit <code>cc529aa</code>). Parallel query and JIT were off for the policy and index tests, and the container had 4 CPUs and 4 GB of memory. I left out "unused index" notices, because every index in a new lab is unused. The bare image lacks some parts of a hosted project, so the setup script adds <code>auth.jwt()</code>, a minimal Storage schema and the current <code>auth.uid()</code>. The <a href="https://github.com/kiransabne04/databasedeveloper.dev/blob/main/labs/supabase-advisor-blind-spots/README.md">lab README</a> explains how to rerun it.</p>
 
   <section class="faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Frequently asked questions</h2>
