@@ -9,6 +9,8 @@ interface Props {
   title: string;
   documentTitle?: string;
   description: string;
+  /** Opening line under the title; defaults to the meta description. */
+  lede?: string;
   eyebrow: string;
   published: string;
   updated: string;
@@ -28,7 +30,7 @@ interface Props {
   faq?: { q: string; a: string }[];
 }
 
-const { title, documentTitle = `${title} — WalStack`, description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, offerPanel = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
+const { title, documentTitle = `${title} — WalStack`, description, lede = description, eyebrow, published, updated, original = false, ctaTitle, ctaDescription, offer = 'investigation', offerLine = true, offerPanel = true, schemaType = 'BlogPosting', faq, noindexFollow = false } = Astro.props;
 const details = offers[offer];
 const step = nextStep(offer, Astro.url.pathname);
 
@@ -65,7 +67,7 @@ const faqSchema = faq?.length ? {
       <nav class="article-breadcrumb small muted" aria-label="Breadcrumb"><a href="/insights">Guides</a><span aria-hidden="true"> / </span><span aria-current="page">{title}</span></nav>
       <span class="eyebrow">{eyebrow}</span>
       <h1 class="article-title">{title}</h1>
-      <p class="lede">{description}</p>
+      <p class="lede">{lede}</p>
       <p class="small muted">By <a href="/about">{site.personName}</a> · Published <time datetime={published}>{published}</time> · Updated <time datetime={updated}>{updated}</time></p>
       {/lab/i.test(eyebrow) && <p class="small muted">I measured this example on generated data in a lab. It contains no client results.</p>}
       {offerLine && <p class="article-service small">Have a similar issue in production? <a href={step.href} data-track={step.track} data-offer={offer}>{step.label}</a> or <a href={site.bookingUrl} data-track="book_call_click" data-offer={offer}>book a 15-minute call</a>.</p>}

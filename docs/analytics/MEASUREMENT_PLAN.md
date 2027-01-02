@@ -19,6 +19,7 @@ Start the 30 days when the public snapshot script, upload delivery and booking c
 | --- | --- |
 | snapshot_page_view | Visit to /snapshot |
 | script_download | Click on the actual snapshot SQL download |
+| worksheet_csv_download, worksheet_pdf_download | Click on a Supabase launch worksheet download; not proof it was used |
 | snapshot_submitted | Formspree returned 2xx for the multipart request. The page waits for Plausible's callback (at most 1.5 s) before opening the receipt, so the event is not lost on navigation. Visiting or refreshing the receipt URL adds no submission. |
 | book_call_click | Click on Kiran’s scheduling link, including the upgrade and partner buttons |
 | sample_report_view | Visit to /sample-report |

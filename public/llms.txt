@@ -41,6 +41,7 @@ Kiran Sabne runs every review remotely from India. Engagements are scheduled. Sa
 - [PostgreSQL.org professional services directory, Asia](https://www.postgresql.org/support/professional_support/asia/): Listed as WalStack Labs.
 
 ## Guides
+- [Is Your Supabase App Ready for Production? A Database Checklist Before Launch](https://walstack.io/insights/supabase-production-readiness-review): Review Supabase RLS, slow queries, database connections, migrations and recovery before launching your SaaS app. Learn which issues should delay release.
 - [What Supabase's Built-in Security & Performance Advisors Miss in Production](https://walstack.io/insights/supabase-advisors-production-blind-spots): I ran Supabase's Advisor checks against a lab database. See the RLS leaks, slow policies, missed indexes and blocking migrations they don't flag.
 - [Supabase RLS Performance: IN vs ANY(ARRAY) at 10M Rows](https://walstack.io/insights/supabase-rls-in-vs-any-array): A PostgreSQL 17 lab compares Supabase RLS policy patterns at 100K, 1M and 10M rows. See when ANY(ARRAY(...)) used the team index.
 - [AWS RDS Proxy Session Pinning: How SET, Prepared Statements, and Advisory Locks Reduce Connection Reuse](https://walstack.io/insights/rds-proxy-postgresql-session-pinning): CloudWatch metrics, proxy log queries and SQL probes to distinguish PostgreSQL session pinning from open transactions and pool fragmentation.

@@ -111,7 +111,7 @@ const schema = [
   <section aria-labelledby="release-readiness">
     <div class="container prose">
       <h2 id="release-readiness">What should you check before launching a Supabase app?</h2>
-      <p>For a Supabase production readiness review, start with the access rules and database changes your release depends on. I use your intended permissions, staging evidence and expected workload to identify which findings should block launch.</p>
+      <p>For a Supabase production readiness review, start with the access rules and database changes your release depends on. I use your intended permissions, staging evidence and expected workload to identify which findings should block launch. To prepare, use my <a href="/insights/supabase-production-readiness-review">Supabase launch checklist and worksheet</a>.</p>
       <ul>
         <li><strong>Data access.</strong> Define which workspace roles can read or change each type of record. Verify those rules in staging using synthetic accounts and data.</li>
         <li><strong>Database performance.</strong> Identify the requests users will make most often. Check representative query plans and whether the app has connection headroom under expected traffic.</li>

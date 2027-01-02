@@ -1,0 +1,281 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { offers, contactHref } from '../../data/offers';
+import { site } from '../../config/site';
+import { worksheetColumns, worksheetRows, defaultStatus, defaultDecision, worksheetCsvPath, worksheetPdfPath } from '../../data/supabase-readiness-worksheet';
+
+const offer = offers.supabase;
+const review = site.supabaseOffer;
+const inquiry = contactHref('supabase', Astro.url.pathname);
+
+const areas = [
+  { area: 'User permissions and tenant isolation', verify: 'Each user type can reach only the records it should, including people who have left a workspace.', evidence: 'A written access table and staging test results for each user type.', delay: 'Customer isolation is required but has not been tested.' },
+  { area: 'RLS and database grants', verify: 'RLS is on for every table in an exposed schema. Grants allow only the operations each role needs. Views and functions follow the same rules.', evidence: 'Table, policy and grant definitions, plus open Security Advisor findings.', delay: 'A table with private data has no RLS, or nobody can explain why its policy is correct.' },
+  { area: 'Storage access', verify: 'Private files are in private buckets with policies that match the access table. Skip this if you do not use Storage.', evidence: 'Bucket settings and policies on storage.objects.', delay: 'Private customer files are in a public bucket.' },
+  { area: 'Privileged credentials', verify: 'Secret or service_role keys are used only in server-side code, and someone can rotate them.', evidence: 'A list of where each key is stored and used. Record locations, never key values.', delay: 'A privileged key has been included in browser or mobile code.' },
+  { area: 'Frequent queries', verify: 'You know which queries sign-in, the main screens and payment depend on, and how often they run.', evidence: 'Query statistics from a staging run that follows real user workflows.', delay: 'A critical workflow misses its agreed target under expected load.' },
+  { area: 'Indexes and query plans', verify: 'Important queries use suitable plans with realistic data and a signed-in user.', evidence: 'Saved plans with row counts, table sizes and index definitions.', delay: 'A critical query gets slower in proportion to total data, and launch will add a lot of it.' },
+  { area: 'Connections', verify: 'Peak app instances multiplied by connections per instance fits both the pooler client limit and the database limit.', evidence: 'App pool settings, expected peak instances and your compute size.', delay: 'The expected peak is above either limit.' },
+  { area: 'Migrations', verify: 'Every schema change is in version control, and pending ones have been rehearsed.', evidence: 'Migration files, rehearsal timings and recovery steps.', delay: 'A critical migration has no documented way to recover.' },
+  { area: 'Backup and recovery', verify: 'Your backups meet the data loss and downtime you have agreed to accept.', evidence: 'Backup settings, retention and the date of the last restore test.', delay: 'Customers will rely on the data and you have no backup you can restore.' },
+  { area: 'Monitoring and ownership', verify: 'Someone will notice a failure and has the access to respond.', evidence: 'Alerts, a named owner and a backup contact.', delay: 'Nobody is responsible for the database on launch day.' }
+];
+
+const findings = [
+  {
+    title: 'The reporting job bypasses RLS',
+    rows: [
+      ['Finding', 'The scheduled job connects with a secret key, so RLS does not limit what it reads. Its own workspace filter is the only separation between customers.'],
+      ['Evidence required', 'The job’s queries, and a staging run with two test workspaces that hold different invoices.'],
+      ['Business impact', 'A missing filter could put one customer’s invoices in another customer’s report.'],
+      ['Recommended action', 'Pass the workspace ID explicitly to every query, and add an automated test with two workspaces.'],
+      ['Verification', 'Each test report contains only its own workspace’s invoices, including when one workspace has none.']
+    ],
+    decision: 'Hold scheduled reports until the test passes. The rest of the app can launch without them only if the feature can be fully disabled and everything else passes its own release checks.'
+  },
+  {
+    title: 'The dashboard has only been tested with seed data',
+    rows: [
+      ['Finding', 'The dashboard totals all of a workspace’s invoices on each visit. Staging has a few sample invoices per workspace.'],
+      ['Evidence required', 'Plans run as a signed-in user at two sizes: the workload expected at launch, and the largest workspace expected later.'],
+      ['Business impact', 'The largest customers could get the slowest first screen.'],
+      ['Recommended action', 'Load generated invoices into staging at both sizes, save the plans, then decide whether an index or a stored summary is needed.'],
+      ['Verification', 'The dashboard meets the agreed target at the launch workload before release, and at the largest expected workspace before wider rollout.']
+    ],
+    decision: 'Hold until the launch workload passes in staging. Then limit the initial rollout to that workload. Assign an owner, monitor dashboard latency and database load, and define when to pause onboarding. Expand only after the largest expected workspace meets the agreed target.'
+  },
+  {
+    title: 'An internal usage export is slow',
+    rows: [
+      ['Finding', 'Staff run a monthly export that scans every invoice.'],
+      ['Evidence required', 'Its plan, run time and resource use, when it runs, and when staff need the result.'],
+      ['Business impact', 'Staff wait longer. It matters more if it slows customer requests or makes staff miss a deadline.'],
+      ['Recommended action', 'Run it outside busy hours and review the query after launch.'],
+      ['Verification', 'Customer-facing queries stay within target while the export runs, and it finishes before staff need it.']
+    ],
+    decision: 'Can wait until after launch only if the export does not materially affect customer workloads or operational deadlines. Otherwise, treat it as an issue that needs a mitigation.'
+  }
+];
+
+const faq = [
+  { q: 'How do I check if my Supabase app is production ready?', a: 'Write down who should access what, then test it in staging. Check plans for your most important queries with realistic data, compare peak connections with your limits, rehearse migrations and restore a backup. Record an owner and a release decision for each item.' },
+  { q: 'Should I review my Supabase database before accepting payments?', a: 'Yes. Check that customers can see only their own billing records, that a payment event processed twice does not create a duplicate, and that you could recover billing data after a failure. If a payment provider handles the card details, your database still holds the orders, invoices and access that depend on them.' },
+  { q: 'Is Supabase Security Advisor enough for a production launch?', a: 'It is a good first step, but it cannot confirm that your policies match your business rules. Resolve or explain its findings, then test access for each type of user. Performance, migrations and recovery need their own checks.' },
+  { q: 'Can someone review my Supabase database without write access?', a: 'Yes. Much of the work uses exported schema and policy definitions, query statistics, execution plans and connection metrics. If more is needed, agree on temporary read-only access first. Your own team can run any test that changes data in staging.' },
+  { q: 'What should I check before handing a Supabase app to a client?', a: 'Confirm who owns the Supabase organization and billing, who holds the keys, and who is responsible for backups and alerts. Hand over the access table, migration history, expected workload and a list of known problems. Get the client to confirm in writing that they have received them.' },
+  { q: 'How much does an independent Supabase database review cost?', a: `Prices vary with scope. WalStack charges a fixed ${offer.price} USD for one Supabase project, which includes a written report and a ${review.callMinutes}-minute walkthrough. Making the changes is not included and can be quoted separately.` },
+  { q: 'How long does a Supabase database review take?', a: `WalStack delivers the report within ${review.turnaround} of receiving usable evidence or agreeing on access. Allow extra time before that to collect the evidence, and after it to fix and retest anything that affects the launch.` },
+  { q: 'Can I get my Supabase app reviewed before launching to customers?', a: 'Yes, and that is a good time to do it, because changes to access rules and table structure are easier before customer data arrives. Book it once the main workflows and schema are stable, with enough time left to act on the findings.' }
+];
+---
+<ArticleLayout title="Is Your Supabase App Ready for Production? A Database Checklist Before Launch" documentTitle="Supabase Production Readiness Checklist Before Launch | WalStack" description="Review Supabase RLS, slow queries, database connections, migrations and recovery before launching your SaaS app. Learn which issues should delay release." lede="Your app is ready when you have tested access, important queries, connections, migrations and recovery, and someone has made a release decision on each one." eyebrow="Supabase · Launch checklist" published="2027-01-02" updated="2027-01-02" offer="supabase" offerPanel={false} schemaType="Article" faq={faq}>
+  <h2 id="ready">How do I know if my Supabase application is ready for production?</h2>
+  <p>Your Supabase app is ready when you have tested that each user sees only the data they should, important queries meet your targets with realistic data, peak connections fit your limits, and you can recover from a failed migration or lost data. A working app can still fail any of these checks. Each one needs evidence, an owner and a release decision.</p>
+  <p>You can use the <a href="#checklist">checklist</a> to gather evidence, then record your decisions in the <a href="#worksheet">free worksheet</a>.</p>
+
+  <h2 id="who">Who should do this review?</h2>
+  <p>It is most useful when the cost of a database mistake is about to go up:</p>
+  <ul>
+    <li><strong>A first paid version.</strong> Customers will expect their data to be private and recoverable.</li>
+    <li><strong>New workspaces or organizations.</strong> Rules written for single users now have to separate customers.</li>
+    <li><strong>An agency handover.</strong> The client needs to know what they are taking on.</li>
+    <li><strong>A prototype going live.</strong> Shortcuts that were reasonable in a demo need a second look.</li>
+    <li><strong>An app built with an AI-assisted tool.</strong> The tool doesn't make the app unsafe. But if nobody on the team wrote the policies, someone should read and test them.</li>
+    <li><strong>A large increase in usage.</strong> More customers bring more data, queries and connections.</li>
+  </ul>
+
+  <h2 id="checklist">Supabase production readiness checklist</h2>
+  <p>Run access tests in a staging project you control, with test accounts and generated data. The last column gives conditions for your team to judge, since the same problem can matter more in one app than another.</p>
+  <div class="table-wrap stack-table">
+    <table role="table" aria-labelledby="checklist">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Area</th><th role="columnheader" scope="col">What to verify</th><th role="columnheader" scope="col">Evidence to collect</th><th role="columnheader" scope="col">When to delay launch</th></tr></thead>
+      <tbody role="rowgroup">
+        {areas.map((row) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{row.area}</th>
+            <td role="cell"><span class="cell-label" aria-hidden="true">What to verify</span>{row.verify}</td>
+            <td role="cell"><span class="cell-label" aria-hidden="true">Evidence to collect</span>{row.evidence}</td>
+            <td role="cell"><span class="cell-label" aria-hidden="true">When to delay launch</span>{row.delay}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>Some Supabase details are easy to miss:</p>
+  <ul>
+    <li><strong>Grants and policies are separate checks.</strong> A grant decides whether a role can use a table at all. A policy decides which rows. Views can <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">bypass RLS by default</a>, so review them too.</li>
+    <li><strong>Public buckets ignore download policies.</strong> Anyone with a file's path can <a href="https://supabase.com/docs/guides/storage/security/access-control">download it from a public bucket</a>, whatever policies you write.</li>
+    <li><strong>Secret keys bypass RLS.</strong> The same applies to the older <code>service_role</code> key. Supabase's <a href="https://supabase.com/docs/guides/getting-started/api-keys">API key documentation</a> lists <code>anon</code> and <code>service_role</code> as legacy keys and recommends publishable and secret keys instead. Check which ones your app uses, and see that page for the current deprecation timetable.</li>
+    <li><strong>Database backups don't include stored files.</strong> They cover only the file metadata. Backup frequency and retention <a href="https://supabase.com/docs/guides/platform/backups">depend on your plan</a>, and a project is unavailable while it is being restored.</li>
+    <li><strong>There are two connection limits.</strong> One covers clients connecting to the pooler. The other covers connections to PostgreSQL itself. Supabase documents <a href="https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits">how they work together</a>.</li>
+  </ul>
+
+  <h2 id="delay">Which issues should delay a Supabase launch?</h2>
+  <p>Delay the launch when a problem could expose customer data, lose data you can't recover, or stop a workflow the business depends on. For anything else, ask who is affected, how likely it is, and how quickly you could respond.</p>
+
+  <h3>Release blockers</h3>
+  <ul>
+    <li>Customers must be kept separate, and nobody has verified that they are.</li>
+    <li>A critical migration has no documented recovery procedure.</li>
+    <li>Checkout misses the latency target your team agreed, under representative conditions.</li>
+  </ul>
+
+  <h3>Issues that need a documented mitigation</h3>
+  <ul>
+    <li>A dashboard has passed in staging at the launch workload but is untested for larger customers. Limit the rollout to what you have tested, and agree when to pause onboarding.</li>
+    <li>Connection headroom is small. Cap the number of app instances, add an alert and agree what you will do if it fires.</li>
+    <li>A restore has been tested, but it takes longer than you would like. Tell the people who need to know.</li>
+  </ul>
+  <p>A mitigation needs an owner, a review date and a condition that would make you stop or roll back. Without those, treat the issue as unresolved.</p>
+
+  <h3>Improvements that can wait</h3>
+  <ul>
+    <li>An internal report is slow, but it doesn't slow customer requests or make anyone miss a deadline.</li>
+    <li>An index appears to be unused. New projects have little usage history, so wait for real traffic before removing it.</li>
+    <li>Naming or structure could be tidier but doesn't affect access, recovery or performance.</li>
+  </ul>
+
+  <h2 id="example">Example: a fictional invoicing app preparing to launch</h2>
+  <p class="small muted">This is an illustrative example. The company, app and findings are invented, and it contains no measured results or client work.</p>
+  <p>The app lets businesses manage invoices. Each customer has one or more workspaces, and a user can belong to several. Members see their workspace's invoices. Only workspace admins can change billing details, and people lose access as soon as they are removed. A dashboard shows totals, and a scheduled job emails a weekly report to each workspace.</p>
+  <p>The team plans to open paid sign-ups. Its review report might look like this:</p>
+  {findings.map((finding, i) => (
+    <section class="report example-finding" aria-labelledby={`finding-${i + 1}`}>
+      <div class="report-head"><h3 id={`finding-${i + 1}`}>{i + 1}. {finding.title}</h3><span class="badge">Fictional example</span></div>
+      <div class="report-body">
+        <dl class="finding-grid">
+          {finding.rows.map(([term, text]) => <><dt>{term}</dt><dd>{text}</dd></>)}
+          <dt>Release decision</dt><dd><strong>{finding.decision}</strong></dd>
+        </dl>
+      </div>
+    </section>
+  ))}
+  <p>The team launches when scheduled reports are fixed or fully disabled, the dashboard has passed at the launch workload, and the export has been shown not to affect customers or deadlines. Members, admins and removed users must also get the access described above in staging.</p>
+
+  <h2 id="performance">What should you check about database performance before launch?</h2>
+  <p>Check your most important queries with realistic data, a signed-in user and the number of simultaneous requests you expect. Development traffic rarely shows these problems. One developer with a few hundred rows can make almost any query look fast.</p>
+  <ul>
+    <li><strong>Data volume changes the work.</strong> Reading a whole table is fine when it is small. The same query slows down as the table grows unless an index lets PostgreSQL skip most of it.</li>
+    <li><strong>Frequency matters as much as speed.</strong> A quick query that runs on every page load can use more of the database than one slow report.</li>
+    <li><strong>Plans depend on the data and the user.</strong> RLS adds conditions to each query, so a plan captured as an administrator can be misleading. In <a href="/insights/supabase-rls-in-vs-any-array">my Supabase RLS lab</a>, two ways of writing the same team rule produced very different plans as the table grew.</li>
+    <li><strong>Connections depend on the app.</strong> A single server can share a small pool. Serverless functions may each open their own connections, so the total rises with traffic.</li>
+    <li><strong>More compute may only help for a while.</strong> It helps when the workload really needs the resources. If a query reads far more rows than it returns, or requests are waiting on a lock, a larger instance may leave the cause in place.</li>
+  </ul>
+  <p>Supabase preview branches <a href="https://supabase.com/docs/guides/deployment/branching">start without production data</a>. They are useful for testing migrations, but load enough generated rows before you trust a query plan.</p>
+
+  <h3>What does a consultant need to investigate a slow request?</h3>
+  <ul>
+    <li>the page or API request, when it was slow and how often it runs</li>
+    <li>the SQL statement with sensitive values removed</li>
+    <li>its plan from <code>EXPLAIN (ANALYZE, BUFFERS)</code>, captured in staging as a signed-in test user (<code>ANALYZE</code> runs the statement)</li>
+    <li>table sizes, index definitions and the RLS policies involved</li>
+    <li>connection and compute metrics from the same period</li>
+    <li>recent releases, migrations or traffic changes</li>
+  </ul>
+
+  <h2 id="tools">What can Supabase's built-in tools tell you?</h2>
+  <p>They show a lot about the database, and you should use them before paying anyone. They can't decide what your app is supposed to allow or which problem matters most to your business.</p>
+  <ul>
+    <li><strong><a href="https://supabase.com/docs/guides/observability/advisors">Security Advisor</a></strong> finds known risk patterns, such as a table without RLS. You still need to check that a policy expresses the right rule. I tested this in <a href="/insights/supabase-advisors-production-blind-spots">what the Advisors miss in production</a>.</li>
+    <li><strong>Performance Advisor</strong> finds patterns such as foreign keys without an index. You still need to check whether a finding affects a query that matters.</li>
+    <li><strong><a href="https://supabase.com/docs/guides/observability/reports">Reports</a> and <a href="https://supabase.com/docs/guides/database/extensions/pg_stat_statements">query statistics</a></strong> show resource use and which statements take the most time. Before launch, they only reflect the traffic you have generated.</li>
+    <li><strong><a href="https://www.postgresql.org/docs/current/using-explain.html">Execution plans</a></strong> show how PostgreSQL ran one query with one set of values. Supabase's <a href="https://supabase.com/docs/guides/database/query-optimization">query optimization guide</a> is a good place to start.</li>
+    <li><strong>The <a href="https://supabase.com/docs/guides/deployment/going-into-prod">official production checklist</a></strong> covers platform settings this article doesn't, including email, rate limits and account security. Work through both.</li>
+  </ul>
+
+  <h2 id="handover">What should an agency verify before handing over a Supabase app?</h2>
+  <p>Make sure the client can run the app without you and knows about any open problems. Agree these points before the final invoice:</p>
+  <ul>
+    <li><strong>Ownership.</strong> The client owns the Supabase organization, billing and domain, and each administrator is named. If you need to <a href="https://supabase.com/docs/guides/platform/project-transfer">transfer the project</a>, check the requirements early. An existing GitHub connection blocks a transfer, and moving to a Free Plan organization removes add-ons.</li>
+    <li><strong>Access model.</strong> The client has approved a written table of user types and permissions, and has the test results.</li>
+    <li><strong>Migration history.</strong> The repository can rebuild the schema. Changes made directly in the production dashboard <a href="https://supabase.com/docs/guides/deployment/database-migrations">bypass the migration history</a>, so look for differences.</li>
+    <li><strong>Backups and recovery.</strong> The client knows what is backed up, for how long, what isn't covered and who would run a restore.</li>
+    <li><strong>Expected workload.</strong> You have written down the number of users, data size and peak activity the app was tested for.</li>
+    <li><strong>Known limitations.</strong> The client knows about plan limits, manual steps and unsupported uses.</li>
+    <li><strong>Open performance issues.</strong> Each one has an impact, a suggested next step and an owner.</li>
+    <li><strong>Keys and accounts.</strong> Your team's access has an end date, and the client knows which keys to rotate.</li>
+    <li><strong>Evidence.</strong> The client receives the completed worksheet, test results and saved plans, with secrets and personal data removed.</li>
+  </ul>
+
+  <h2 id="worksheet">Free launch-readiness worksheet</h2>
+  <p>Fill in one row per check. Use <strong>Ready</strong>, <strong>Hold</strong>, <strong>Mitigate</strong> or <strong>After launch</strong> as the release decision. The owners are suggestions, so replace them with names. The worksheet records your team's decisions and doesn't test the app for you.</p>
+  <p class="worksheet-actions">
+    <a class="button" href={worksheetCsvPath} download data-track="worksheet_csv_download" data-offer="supabase">Download the CSV</a>
+    <a class="button ghost" href={worksheetPdfPath} download data-track="worksheet_pdf_download" data-offer="supabase">Download the printable PDF</a>
+  </p>
+  <div class="table-wrap stack-table worksheet">
+    <table role="table" aria-labelledby="worksheet">
+      <thead role="rowgroup"><tr role="row">{worksheetColumns.map((c) => <th role="columnheader" scope="col">{c}</th>)}</tr></thead>
+      <tbody role="rowgroup">
+        {worksheetRows.map((r) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{r.check}</th>
+            {[r.owner, r.evidence, defaultStatus, defaultDecision, r.next].map((value, i) => (
+              <td role="cell"><span class="cell-label" aria-hidden="true">{worksheetColumns[i + 1]}</span>{value}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="hire">When should you hire a Supabase database consultant?</h2>
+  <p>Do the review yourselves if someone on the team understands RLS and query plans, has time before launch, and didn't write everything they would be checking. For a small app with simple access rules, the checklist above may be enough.</p>
+  <p>An independent review is more useful when:</p>
+  <ul>
+    <li>a mistake could expose one customer's data to another</li>
+    <li>nobody on the team can explain the current policies with confidence</li>
+    <li>an important request is slow and the cause is still unclear</li>
+    <li>a client, investor or buyer wants a second opinion before they accept the app</li>
+  </ul>
+  <p>I offer a <a href="/supabase-consulting" data-track="article_offer_click" data-offer="supabase">fixed-price Supabase database review</a> for {offer.price} USD. It covers one project and is read-only by default. I personally assess the evidence and write the report. It isn't a penetration test or a compliance certification, and it can't guarantee security or performance. It gives you ranked findings and checks your team can use to decide whether to launch.</p>
+
+  <section class="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Frequently asked questions</h2>
+    {faq.map((item) => (
+      <>
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </>
+    ))}
+  </section>
+
+  <section class="cta-panel readiness-cta" aria-labelledby="review-cta">
+    <div>
+      <h2 id="review-cta">Need an independent review before launch?</h2>
+      <p>I review one Supabase project for {offer.price} USD: access rules, slow queries, connections and release readiness. You get a written report within {review.turnaround} of sharing usable evidence or agreeing on access, plus a {review.callMinutes}-minute walkthrough.</p>
+    </div>
+    <div class="actions">
+      <a class="button primary" href={inquiry} data-track="primary_cta_click" data-offer="supabase">Request a Supabase database review</a>
+      <a class="button ghost" href="/supabase-consulting" data-track="article_offer_click" data-offer="supabase">See what the review covers</a>
+    </div>
+  </section>
+</ArticleLayout>
+
+<style>
+  .cell-label { display:none; }
+  .stack-table th[scope=row] { color:var(--text); font-size:.95rem; text-transform:none; letter-spacing:0; }
+  .stack-table th, .stack-table td { vertical-align:top; }
+  .worksheet th, .worksheet td { padding:.7rem .6rem; font-size:.88rem; }
+  .worksheet thead th { font-size:.72rem; letter-spacing:.04em; }
+  .worksheet th[scope=row] { font-size:.9rem; }
+  .worksheet-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+  .example-finding { padding:0; margin:1.2rem 0; }
+  .example-finding h3 { margin:0; }
+  .example-finding .finding-grid { margin-top:0; }
+  .readiness-cta { margin-top:2.5rem; grid-template-columns:1fr; }
+  .readiness-cta h2 { margin-top:0; }
+  @media (max-width: 760px) {
+    .stack-table table { min-width:0; }
+    .stack-table thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+    .stack-table tr { display:block; padding:1rem; border-bottom:1px solid var(--line); }
+    .stack-table tr:last-child { border-bottom:0; }
+    .stack-table th[scope=row], .stack-table td { display:block; border:0; padding:.3rem 0; }
+    .cell-label { display:block; color:var(--muted); font-size:.78rem; }
+  }
+  @media print {
+    .worksheet-actions { display:none; }
+    .stack-table table { min-width:0; }
+    .stack-table tr, .example-finding { break-inside:avoid; }
+  }
+</style>

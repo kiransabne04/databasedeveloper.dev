@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs && node --test scripts/audit-page-date-review.test.mjs && node scripts/audit-page-date-review.mjs && node scripts/audit-human-led.mjs && node scripts/audit-attribution.mjs",
+    "audit:content": "node scripts/audit-content.mjs && node scripts/audit-launch.mjs && node scripts/audit-funnels.mjs && node scripts/audit-indexing.mjs && node --test scripts/audit-page-date-review.test.mjs && node scripts/audit-page-date-review.mjs && node scripts/audit-human-led.mjs && node scripts/audit-attribution.mjs && node scripts/audit-worksheet.mjs",
     "test:page-date-review": "node --test scripts/audit-page-date-review.test.mjs",
     "audit:attribution": "node scripts/audit-attribution.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "worksheet-pdf": "node scripts/build-worksheet-pdf.mjs",
     "page-dates": "node scripts/page-dates.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "check:live": "node scripts/check-live-sitemap.mjs && node scripts/check-live-redirects.mjs"
